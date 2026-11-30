@@ -644,7 +644,7 @@ export const AdventurePlayer = {
 
         // 手機抽屜與桌面共用顯示狀態，避免縮放後遺留 hidden。
         function syncMobilePanels() {
-            const mobile = window.matchMedia('(max-width: 679px)').matches;
+            const mobile = window.matchMedia('(max-width: 600px)').matches;
             const showScene = !mobile || ['scene', 'log'].includes(currentMobileSub);
             if (advWorkspaceMain) advWorkspaceMain.hidden = !showScene;
             if (advMainStage) advMainStage.hidden = mobile && currentMobileSub !== 'scene';
@@ -662,7 +662,7 @@ export const AdventurePlayer = {
             advMobileTabs.querySelectorAll('.adventure-m-tab').forEach(b => b.classList.toggle('active', b === btn));
             syncMobilePanels();
         });
-        window.matchMedia('(max-width: 679px)').addEventListener('change', syncMobilePanels);
+        window.matchMedia('(max-width: 600px)').addEventListener('change', syncMobilePanels);
         adventureSection?.addEventListener('error', event => {
             if (event.target instanceof HTMLImageElement && !event.target.src.endsWith('/static/appicon.png')) event.target.src = 'static/appicon.png';
         }, true);

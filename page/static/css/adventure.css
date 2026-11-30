@@ -933,8 +933,8 @@
     border-bottom: none;
 }
 
-/* 響應式規則 (<= 980px, <= 680px) */
-@media (max-width: 980px) {
+/* 響應式規則 (<= 960px, <= 680px) */
+@media (max-width: 960px) {
     .adventure-slots-grid {
         grid-template-columns: 1fr;
     }
@@ -944,7 +944,7 @@
     }
 }
 
-@media (max-width: 679px) {
+@media (max-width: 600px) {
     #adventure {
         padding: 0.75rem;
     }
