@@ -609,23 +609,6 @@ section {
     color: var(--muted);
 }
 
-.day-section {
-    color: var(--on-brand-muted);
-    background: var(--brand-deep);
-}
-
-.day-section h2 {
-    color: var(--on-brand);
-}
-
-.day-section .section-intro p {
-    color: var(--on-brand-muted);
-}
-
-.day-section .eyebrow {
-    color: var(--on-brand-muted);
-}
-
 .day-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4042,8 +4025,7 @@ textarea::placeholder {
         min-height: 60vh;
     }
 
-    .public-hero,
-    .day-section {
+    .public-hero {
         padding-inline: var(--content-space);
     }
 }
