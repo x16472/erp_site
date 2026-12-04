@@ -1,4 +1,5 @@
 #teris .game-wrapper {
+    /* 遊戲主容器 */
     display: flex;
     gap: 30px;
     align-items: flex-start;
@@ -6,15 +7,18 @@
 
 #teris .left-panel,
 #teris .right-panel {
+    /* 左右面板*/
     display: flex;
     flex-direction: column;
     gap: 20px;
     min-width: 130px;
 }
 
+
 #teris .panel-box {
-    background: #16213e;
-    border: 2px solid #0f3460;
+    /* 面板容器 */
+    background: var(--surface);
+    border: 2px solid var(--border);
     border-radius: 12px;
     padding: 16px;
     text-align: center;
@@ -22,34 +26,41 @@
 }
 
 #teris .panel-box h3 {
+    /* 面板標題 */
     font-size: 13px;
-    color: #a0aec0;
+    color: var(--accent);
     letter-spacing: 2px;
     text-transform: uppercase;
     margin-bottom: 10px;
 }
 
 #teris .panel-box .value {
+    /* 面板數值 */
     font-size: 28px;
     font-weight: bold;
-    color: #e94560;
+    color: var(--detail);
 }
 
 #teris #teris-next-canvas,
 #teris #teris-hold-canvas {
+    /* 下個方塊與暫存方塊的畫布 */
+    background: var(--surface);
     display: block;
     margin: 0 auto;
     border-radius: 6px;
 }
 
 #teris #teris_canvas {
-    border: 3px solid #0f3460;
-    border-radius: 8px;
-    box-shadow: 0 0 30px rgba(233, 69, 96, 0.3);
+    /* 遊戲畫布 */
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 4px;
+    box-shadow: 0 0 30px var(--border-shadow);
     display: block;
 }
 
 #teris .btn {
+    /* 按鈕樣式 */
     width: 100%;
     padding: 12px;
     border: none;
@@ -62,49 +73,61 @@
 }
 
 #teris #teris-start-btn {
-    background: linear-gradient(135deg, #e94560, #c0392b);
-    color: white;
+    /*開始遊戲*/
+    background: var(--button-bg);
+    color: var(--button-text);
 }
 
 #teris #teris-start-btn:hover {
+    /* 滑鼠懸停時的效果 */
     transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(233, 69, 96, 0.5);
+    box-shadow: 0 4px 12px var(--border-shadow);
 }
 
 #teris #teris-pause-btn {
-    background: linear-gradient(135deg, #0f3460, #1a5276);
-    color: white;
+    /*暫停*/
+    background: var(--secondary-bg);
+    color: var(--button-text);
 }
 
 #teris #teris-pause-btn:hover {
+    /* 滑鼠懸停時的效果 */
     transform: scale(1.05);
+    box-shadow: 0 4px 12px var(--border-shadow);
 }
 
-#teris .controls-info {
-    background: #16213e;
-    border: 2px solid #0f3460;
+
+#teris .panel-box {
+    /* 抽離共用的面板卡片與標題樣式（可套用在分數、預覽、操作說明等區塊） */
+    background: var(--surface);
+    border: 2px solid var(--border);
     border-radius: 12px;
     padding: 16px;
-    font-size: 12px;
-    color: #a0aec0;
-    line-height: 2;
 }
 
-#teris .controls-info h3 {
+#teris .panel-box h3 {
     font-size: 13px;
-    color: #e94560;
+    color: var(--accent);
     letter-spacing: 2px;
     margin-bottom: 8px;
     text-transform: uppercase;
 }
 
+
+#teris .controls-info {
+    /* 2. 操作說明區塊只保留專屬的文字排版設定 */
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 2;
+}
+
 #teris .key {
     display: inline-block;
-    background: #0f3460;
+    background: var(--surface);
     border-radius: 4px;
     padding: 1px 6px;
     font-weight: bold;
-    color: #eee;
+    color: var(--text-secondary);
     font-size: 11px;
 }
 
@@ -114,9 +137,9 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background: rgba(0, 0, 0, 0.75);
+    background: var(--surface-overlay);
     border-radius: 8px;
-    color: white;
+    color: var(--text-secondary);
     font-size: 22px;
     font-weight: bold;
     gap: 10px;
@@ -126,7 +149,7 @@
 
 #teris #teris-overlay .sub {
     font-size: 14px;
-    color: #a0aec0;
+    color: var(--text-secondary);
 }
 
 #teris .canvas-container {
@@ -134,7 +157,7 @@
 }
 
 #teris .level-bar-container {
-    background: #0f3460;
+    background: var(--surface);
     border-radius: 6px;
     height: 8px;
     margin-top: 8px;

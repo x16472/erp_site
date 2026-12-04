@@ -102,6 +102,7 @@
 
 .public-body,
 .settings-preview.shield {
+    /*主題顏色*/
     --public-theme-dark: #101b2d;
     --public-theme-mid: #244a73;
     --public-theme-light: #41658f;
@@ -125,9 +126,11 @@
     --public-theme-dark: #252a31;
     --public-theme-mid: #4f5b68;
     --public-theme-light: #778492;
-    --public-theme-accent: #d7dde4;
+    /* 稍微加深，強化灰階區塊感 */
+    --public-theme-accent: #cfd6df;
     --public-theme-detail: #8e9aa6;
-    --public-theme-surface: #f1f3f5;
+    /* 調暗底色，跟 White 拉開背景差距 */
+    --public-theme-surface: #e6eaee;
 }
 
 .public-body[data-theme="white"],
@@ -135,9 +138,12 @@
     --public-theme-dark: #202833;
     --public-theme-mid: #425165;
     --public-theme-light: #78899c;
-    --public-theme-accent: #eef2f6;
-    --public-theme-detail: #7a7a7a;
-    --public-theme-surface: #f1f3f5;
+    /* 極淺灰白 */
+    --public-theme-accent: #f7fafc;
+    /* 改用更柔和的淺灰邊框，減少厚重感 */
+    --public-theme-detail: #cbd5e0;
+    /* 改為純白背景，符合 White 主題定位 */
+    --public-theme-surface: #ffffff;
 }
 
 * {
