@@ -61,7 +61,10 @@ export function createMediaPlayer(platform, config, { session, isActive, onStatu
             const payload = platform === 'youtube' ? { url: value } : { platform, url: value };
             const resolved = await apiData(config.endpoint, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': session.csrf },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': session.csrf
+                },
                 body: JSON.stringify(payload),
                 signal: controller.signal,
             }, '影片資訊取得失敗');
@@ -69,7 +72,7 @@ export function createMediaPlayer(platform, config, { session, isActive, onStatu
             if (!resolved?.watch_url || !resolved.title?.trim()) throw new Error('影音來源未回傳完整影片資訊。');
             video = resolved;
             title.textContent = resolved.title;
-            frame.title = `${config.name}：${resolved.title}`;
+            frame.title = `${config.name}:${resolved.title}`;
             original.href = resolved.watch_url;
             if (input.value.trim() === value) input.value = resolved.watch_url;
             metadataContainer.hidden = false;

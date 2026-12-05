@@ -1099,6 +1099,10 @@ footer a {
     grid-column: 1/-1;
 }
 
+.field p {
+    text-align: center;
+}
+
 .field label,
 .field>span {
     font-size: 13px;
@@ -2352,15 +2356,29 @@ footer a {
 
 .employee-access-card .live-clock {
     margin-bottom: 20px;
+
 }
 
+/* 設定員工的打卡操作區塊*/
 .employee-access-card .clock-actions {
+    /* 啟用 CSS Grid 網格佈局，方便排列子元素 */
     display: grid;
+    /* 將網格分為等寬的兩欄，左右各佔一半空間 (1:1 比例，例如：上班打卡、下班打卡按鈕）*/
     grid-template-columns: 1fr 1fr;
+    /* 設定與上方元素的間距為 18 像素，拉開視覺空間 */
     margin-top: 18px;
+    /*文字置中*/
+    text-align: center;
+}
+
+
+.employee-access-card h2 {
+    /*員工的打卡操作區標題置中*/
+    text-align: center;
 }
 
 .employee-access-card .btn {
+    /* 按鈕的樣式設定景*/
     min-height: 50px;
 }
 

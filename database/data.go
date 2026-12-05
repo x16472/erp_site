@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"erp-site/backend/rpc"
+
 	mssql "github.com/microsoft/go-mssqldb"
 )
 
@@ -122,6 +123,7 @@ func (s *Store) BeginScope(ctx context.Context, id string) func() {
 				delete(s.connections, key)
 			}
 		}
+		// 資料清理
 		s.mu.Unlock()
 		for _, c := range sessions {
 			if err := closeConnection(c); err != nil {
