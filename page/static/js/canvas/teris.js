@@ -3,7 +3,7 @@ import { Theme } from '../theme.js';
 
 export const TetrisGame = {
     initialized: false,
-    init({ onStatus = () => {} } = {}) {
+    init({ onStatus = () => { } } = {}) {
         if (this.initialized) return this.controller;
         const teris_canvas = document.getElementById('teris_canvas');
         if (!teris_canvas) return;
@@ -31,8 +31,17 @@ export const TetrisGame = {
             '#ff5f5f', // Z - 紅
             '#5f9fff', // J - 藍
             '#ff9f3f', // L - 橙
+            // --- 擴充 8~15 (搭配高辨識度霓虹色系) ---
+            '#adc000', // 8:  亮黃綠
+            '#ff66c4', // 9:  亮粉紅
+            '#38ef7d', // 10: 翡翠薄荷綠
+            '#ff2a85', // 11: 桃紅/洋紅
+            '#4deeea', // 12: 螢光水藍
+            '#ffbe0b', // 13: 琥珀金
+            '#8338ec', // 14: 電光靛紫
+            '#fb5607', // 15: 烈焰橘紅
         ];
-        // 方塊形狀
+        // 方塊形狀:二維陣列排列對應形狀，內含數字對應顏色
         const SHAPES = [
             null,
             [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]], // I
@@ -42,18 +51,28 @@ export const TetrisGame = {
             [[5, 5, 0], [0, 5, 5], [0, 0, 0]],                   // Z
             [[6, 0, 0], [6, 6, 6], [0, 0, 0]],                   // J
             [[0, 0, 7], [7, 7, 7], [0, 0, 0]],                   // L
+            // --- 擴充方塊 ---
+            [[8]],                                                    // 8:單點1x1
+            [[9, 9], [0, 0]],                                         // 9:雙格1x2
+            [[0, 0, 0], [10, 10, 10], [0, 0, 0]],                     // 10:三格1x3
+            [[11, 11, 11], [0, 11, 0], [0, 11, 0]],                   // 11:大T型(5格，壓平消行)
+            [[12, 0], [12, 12]],                                      // 12:小L型 (3格，補缺角神器)
+            [[13, 13, 0], [13, 13, 13], [0, 0, 0]],                   // 13:P型(5格，2x2旁邊多一格)
+            [[0, 14, 14], [14, 14, 14], [0, 0, 0]],                   // 14:反P型 (5格，左凸階梯，與 12 號對稱)
+            [[15, 15, 15], [15, 15, 15], [0, 0, 0]],                  // 15:寬矩形 (3x2，一次消兩行)
         ];
         let board, piece, nextPieces, heldType, holdUsed, score, highScore, level, lines, animId, lastTime, dropCounter, dropInterval;
         let gameOver = true;
         let paused = false;
-
+        // 初始化遊戲狀態
         highScore = parseInt(localStorage.getItem('tetrisHighScore')) || 0;
         document.getElementById('teris-high-score').textContent = highScore;
 
+        // 初始化遊戲板
         function createBoard() {
             return Array.from({ length: ROWS }, () => Array(COLS).fill(0));
         }
-
+        // 創建新的方塊
         function createPiece(type) {
             return {
                 type,
@@ -62,11 +81,11 @@ export const TetrisGame = {
                 y: 0
             };
         }
-
+        // 隨機生成方塊類型
         function randomType() {
-            return Math.floor(Math.random() * 7) + 1;
+            return Math.floor(Math.random() * (SHAPES.length - 1)) + 1;
         }
-
+        // 繪製單個方塊
         function drawBlock(context, x, y, colorIndex, alpha = 1) {
             if (!colorIndex) return;
             const color = COLORS[colorIndex];
@@ -113,7 +132,7 @@ export const TetrisGame = {
                 });
             });
         }
-
+        // 方塊預覽
         function drawGhost() {
             let ghost = { shape: piece.shape, x: piece.x, y: piece.y };
             while (!collide(board, { ...ghost, y: ghost.y + 1 })) ghost.y++;
@@ -131,7 +150,7 @@ export const TetrisGame = {
                 });
             });
         }
-
+        // 繪製預覽
         function drawPreview(type, context, canvas, offsetY = 0) {
             const shape = SHAPES[type];
             const cells = [];
@@ -146,20 +165,20 @@ export const TetrisGame = {
             const offY = (PREVIEW_HEIGHT / BLOCK - (maxY - minY + 1)) / 2 - minY;
             cells.forEach(cell => drawBlock(context, cell.x + offX, cell.y + offY + offsetY / BLOCK, type));
         }
-
+        // 繪製下一個方塊
         function drawNextPieces() {
             nextCtx.fillStyle = '#0d1b2a';
             nextCtx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
             nextPieces.forEach((type, index) => drawPreview(type, nextCtx, nextCanvas, index * PREVIEW_HEIGHT));
         }
-
+        // 繪製持有方塊
         function drawHoldPiece() {
             holdCtx.fillStyle = '#0d1b2a';
             holdCtx.fillRect(0, 0, holdCanvas.width, holdCanvas.height);
             if (heldType !== null) drawPreview(heldType, holdCtx, holdCanvas);
             holdCanvas.style.opacity = holdUsed ? '0.45' : '1';
         }
-
+        // 持有方塊
         function holdPiece() {
             if (holdUsed) return;
             const outgoingType = piece.type;
@@ -174,7 +193,7 @@ export const TetrisGame = {
             dropCounter = 0;
             drawHoldPiece();
         }
-
+        // 檢查碰撞
         function collide(board, p) {
             return p.shape.some((row, r) =>
                 row.some((val, c) => {
@@ -184,7 +203,7 @@ export const TetrisGame = {
                 })
             );
         }
-
+        // 合併方塊
         function merge() {
             piece.shape.forEach((row, r) => {
                 row.forEach((val, c) => {
@@ -192,7 +211,7 @@ export const TetrisGame = {
                 });
             });
         }
-
+        // 清除已填滿的行
         function clearLines() {
             let cleared = 0;
             for (let r = ROWS - 1; r >= 0; r--) {
@@ -215,7 +234,7 @@ export const TetrisGame = {
                 updateUI();
             }
         }
-
+        // 更新 UI
         function updateUI() {
             document.getElementById('teris-score').textContent = score;
             document.getElementById('teris-level').textContent = level;
@@ -228,7 +247,7 @@ export const TetrisGame = {
                 document.getElementById('teris-high-score').textContent = highScore;
             }
         }
-
+        // 旋轉方塊
         function rotate(shape) {
             const n = shape.length;
             const m = shape[0].length;
@@ -238,22 +257,30 @@ export const TetrisGame = {
                     rotated[c][n - 1 - r] = shape[r][c];
             return rotated;
         }
-
+        // 旋轉方塊並檢查碰撞
         function rotatePiece() {
-            const orig = piece.shape;
+            const origShape = piece.shape;
+            const origX = piece.x; // 1. 先記住原本的X座標
             piece.shape = rotate(piece.shape);
-            // 壁踢
-            let offset = 1;
-            while (collide(board, piece)) {
+            // 如果原地沒撞牆，直接完成旋轉
+            if (!collide(board, piece)) return;
+            // 2. 壁踢試探：依序嘗試左右偏移一格
+            // 壁踢Wall Kick
+            // 用變數與函式包裝條件與三元計算，讓for迴圈更精簡
+            const maxOffset = piece.shape[0].length; // 旋轉後的方塊寬度
+            const isWithinRange = (offset) => Math.abs(offset) <= maxOffset;
+            const getNextOffset = (offset) => -(offset < 0 ? offset - 1 : offset + 1);
+            for (let offset = 1; isWithinRange(offset); offset = getNextOffset(offset)) {
                 piece.x += offset;
-                offset = -(offset < 0 ? offset - 1 : offset + 1);
-                if (offset > piece.shape[0].length + 1) {
-                    piece.shape = orig;
-                    return;
-                }
+                if (!collide(board, piece)) return;
             }
+            // 3. 如果所有偏移都失敗，還原方塊
+            // 全部失敗：同時還原形狀與最初的X座標
+            piece.shape = origShape;
+            piece.x = origX;
         }
 
+        // 按下放置
         function drop() {
             piece.y++;
             if (collide(board, piece)) {
@@ -264,7 +291,7 @@ export const TetrisGame = {
             }
             dropCounter = 0;
         }
-
+        // 按空格直落
         function hardDrop() {
             while (!collide(board, { ...piece, y: piece.y + 1 })) piece.y++;
             merge();
@@ -272,7 +299,7 @@ export const TetrisGame = {
             spawnPiece();
             dropCounter = 0;
         }
-
+        // 生成新方塊
         function spawnPiece() {
             piece = createPiece(nextPieces.shift());
             nextPieces.push(randomType());
@@ -283,7 +310,7 @@ export const TetrisGame = {
                 endGame();
             }
         }
-
+        // 結算
         function endGame() {
             gameOver = true;
             cancelAnimationFrame(animId);
@@ -291,7 +318,7 @@ export const TetrisGame = {
             overlay.innerHTML = `<div>💥&nbsp;遊戲結束</div><div class="sub">分數：${score}</div><div class="sub">按「開始遊戲」重試</div>`;
             document.getElementById('teris-pause-btn').disabled = true;
         }
-
+        // 遊戲主迴圈
         function gameLoop(timestamp) {
             if (gameOver || paused) return;
             const delta = timestamp - lastTime;
@@ -303,7 +330,7 @@ export const TetrisGame = {
             drawPiece(piece);
             animId = requestAnimationFrame(gameLoop);
         }
-
+        // 開始遊戲
         function startGame() {
             cancelAnimationFrame(animId);
             board = createBoard();
@@ -326,7 +353,7 @@ export const TetrisGame = {
             teris_canvas.focus({ preventScroll: true });
             animId = requestAnimationFrame(gameLoop);
         }
-
+        // 暫停
         function togglePause() {
             if (gameOver) return;
             paused = !paused;
@@ -342,7 +369,7 @@ export const TetrisGame = {
                 animId = requestAnimationFrame(gameLoop);
             }
         }
-
+        // 鍵盤操作
         function handleKeydown(e) {
             if (gameOver || !terisPanel.classList.contains('active') || e.isComposing ||
                 e.target.closest('input, textarea, select, button, [contenteditable="true"]')) return;
@@ -382,7 +409,7 @@ export const TetrisGame = {
                     break;
             }
         }
-
+        // 事件綁定
         const startButton = document.getElementById('teris-start-btn');
         const pauseButton = document.getElementById('teris-pause-btn');
         startButton.addEventListener('click', startGame);
