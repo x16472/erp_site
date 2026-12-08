@@ -1495,7 +1495,7 @@ class UIManager {
         this.floatTexts = [];
     }
 }
-
+// FighterSession 類別
 class FighterSession {
     constructor(canvas, isActive) {
         this.canvas = canvas;
@@ -1554,16 +1554,16 @@ class FighterSession {
     setTimer(callback, delay) {
         this.pendingTimers.add({ callback, remaining: delay });
     }
-
+    // 遊戲循環中更新延遲事件，根據 CONFIG.FPS_TARGET 控制更新頻率。
     clearTimers() {
         this.pendingTimers.clear();
     }
-
+    // 遊戲循環開始，並根據 CONFIG.FPS_TARGET 控制更新頻率。
     stopLoop() {
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
     }
-
+    // 使用 requestAnimationFrame 進行遊戲循環，並根據 CONFIG.FPS_TARGET 控制更新頻率。
     startLoop() {
         this.stopLoop();
         this.lastTime = performance.now();
@@ -1580,7 +1580,7 @@ class FighterSession {
         };
         this.rafId = requestAnimationFrame(tick);
     }
-
+    // 開始遊戲，重置所有狀態並初始化遊戲循環。
     start() {
         if (!this.isActive()) return;
         this.stopLoop();
@@ -1634,7 +1634,7 @@ class FighterSession {
         this.ui.toast('🚀 遊戲開始！防禦銀河系！', '#00c8ff');
         this.startLoop();
     }
-
+    // 暫停或繼續遊戲，更新 UI 狀態並控制遊戲循環。
     togglePause() {
         if (!this.running) return;
         this.paused = !this.paused;
@@ -1646,7 +1646,7 @@ class FighterSession {
             this.startLoop();
         }
     }
-
+    // 遊戲結束，停止遊戲循環並顯示結算畫面。
     gameOver() {
         this.running = false;
         this.stopLoop();
@@ -1663,11 +1663,11 @@ class FighterSession {
             }
         );
     }
-
+    // 觸發畫面震動效果，根據 power 參數決定震動強度。
     screenShake(power) {
         this.shakePower = Math.max(this.shakePower, power);
     }
-
+    // 創建爆炸效果，根據位置、顏色和大小生成粒子和爆炸環。
     createExplosion(x, y, color, big = false) {
         const count = big ? 50 : 25;
         for (let i = 0; i < count; i++) {
@@ -1686,7 +1686,7 @@ class FighterSession {
         }
         this.explosions.push(new ExplosionRing(x, y, color, big));
     }
-
+    // 根據當前波次生成敵人類型，並將其加入遊戲中的敵人列表。
     spawnEnemy() {
         const types = this.wave <= 2
             ? ['fighter']
@@ -1698,21 +1698,21 @@ class FighterSession {
         const type = types[Math.floor(Math.random() * types.length)];
         this.enemies.push(Enemy.create(type, CONFIG.W, this.wave));
     }
-
+    // 根據當前波次生成 Boss，並顯示 Boss 血條和提示訊息。
     spawnBoss() {
         this.boss = new Boss(this.wave);
         this.ui.showBossBar(true);
         this.ui.toast('💀 BOSS 出現！', '#f43f5e');
         this.screenShake(12);
     }
-
+    // 檢查當前波次是否完成，若達到擊殺需求且敵人已清空，則生成 Boss。
     checkWaveComplete() {
         if (!this.bossSpawned && this.waveKills >= this.waveKillsNeeded && this.enemies.length === 0) {
             this.bossSpawned = true;
             this.spawnBoss();
         }
     }
-
+    // 開始下一波次，重置相關狀態並更新 UI。
     nextWave() {
         this.wave++;
         this.waveKills = 0;

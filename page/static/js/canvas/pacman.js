@@ -15,39 +15,37 @@ export const PacmanGame = {
         this.initialized = true;
 
         // 地圖定義
-        // 0=豆子, 1=牆壁, 2=空地, 3=大力丸, 4=鬼魂門
         const TILE = 20;
         const MAP_COLS = 21;
         const MAP_ROWS = 23;
-
-
+        // 0=豆子, 1=牆壁, 2=空地, 3=大力丸, 4=鬼魂門
         const BASE_MAP = [
             [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-            [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+            [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
             [1, 3, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 3, 1],
             [1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1],
             [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
             [1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1],
-            [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-            [1, 1, 1, 1, 0, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 0, 1, 1, 1, 1],
-            [2, 2, 2, 1, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 0, 1, 2, 2, 2],
+            [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+            [1, 1, 1, 1, 0, 1, 2, 1, 1, 1, 1, 1, 1, 1, 2, 1, 0, 1, 1, 1, 1],
+            [2, 2, 2, 2, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2],
             [1, 1, 1, 1, 0, 1, 2, 1, 1, 4, 4, 4, 1, 1, 2, 1, 0, 1, 1, 1, 1],
-            [2, 2, 2, 2, 0, 2, 2, 1, 2, 2, 2, 2, 2, 1, 2, 2, 0, 2, 2, 2, 2],
+            [2, 2, 2, 2, 0, 1, 2, 1, 2, 2, 2, 2, 2, 1, 2, 1, 2, 2, 2, 2, 2],
             [1, 1, 1, 1, 0, 1, 2, 1, 1, 1, 1, 1, 1, 1, 2, 1, 0, 1, 1, 1, 1],
-            [2, 2, 2, 1, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 0, 1, 2, 2, 2],
-            [1, 1, 1, 1, 0, 1, 2, 1, 1, 1, 1, 1, 1, 1, 2, 1, 0, 1, 1, 1, 1],
-            [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+            [2, 2, 2, 2, 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2],
+            [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
+            [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
             [1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1],
             [1, 3, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 3, 1],
             [1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1],
-            [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-            [1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1],
-            [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-            [1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1],
+            [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+            [1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1],
+            [1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1],
+            [1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1],
             [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         ];
 
-        // ─── 遊戲狀態 ─────────────────────────────────────────────
+        //  遊戲狀態
         let map, score, highScore, lives, level, gameOver, paused;
         let pacman, ghosts, powerTimer, blinkTimer;
         const GHOST_COLORS = ['#FF0000', '#FFB8FF', '#00FFFF', '#FFB852'];
@@ -465,30 +463,61 @@ export const PacmanGame = {
                 animId = requestAnimationFrame(gameLoop);
             }
         }
-
+        // 鍵盤操作
         function handleKeydown(event) {
             if (!isActive() || event.isComposing ||
                 event.target.closest('input, textarea, select, button, [contenteditable="true"]')) return;
-            if ((event.code === 'KeyP' || event.code === 'Pause') && !event.repeat) {
-                event.preventDefault();
-                togglePause();
-                return;
+            switch (event.code) {
+                case 'KeyP':
+                case 'Pause':
+                    if (!event.repeat) {
+                        event.preventDefault();
+                        togglePause();
+                    }
+                    break;
+
+                case 'Enter':
+                case 'Space':
+                    if (gameOver) {
+                        event.preventDefault();
+                        startGame();
+                    }
+                    break;
+
+                case 'ArrowUp':
+                case 'KeyW':
+                    if (gameOver || paused) return;
+                    event.preventDefault();
+                    pacman.nextDx = 0;
+                    pacman.nextDy = -1;
+                    break;
+
+                case 'ArrowDown':
+                case 'KeyS':
+                    if (gameOver || paused) return;
+                    event.preventDefault();
+                    pacman.nextDx = 0;
+                    pacman.nextDy = 1;
+                    break;
+
+                case 'ArrowLeft':
+                case 'KeyA':
+                    if (gameOver || paused) return;
+                    event.preventDefault();
+                    pacman.nextDx = -1;
+                    pacman.nextDy = 0;
+                    break;
+
+                case 'ArrowRight':
+                case 'KeyD':
+                    if (gameOver || paused) return;
+                    event.preventDefault();
+                    pacman.nextDx = 1;
+                    pacman.nextDy = 0;
+                    break;
             }
-            if ((event.code === 'Enter' || event.code === 'Space') && gameOver) {
-                event.preventDefault();
-                startGame();
-                return;
-            }
-            if (gameOver || paused) return;
-            const directions = {
-                ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
-                KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0],
-            };
-            const direction = directions[event.code];
-            if (!direction) return;
-            event.preventDefault();
-            [pacman.nextDx, pacman.nextDy] = direction;
         }
+
 
         function handleCanvasClick(event) {
             if (!isActive()) return;
