@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>企業宣導中心｜銀盾共同體營運中心</title>
     <link rel="stylesheet" href="./static/css/style.css">
+    <link rel="stylesheet" href="./static/css/canvas.css">
     <link rel="stylesheet" href="./static/css/teris.css">
     <link rel="stylesheet" href="./static/css/fight.css">
     <link rel="icon" href="./static/ico/Sinem-File-Movies.ico" type="image/x-icon">
@@ -41,7 +42,7 @@
                     <button data-panel="tiktok">Tiktok</button>
                     <button data-panel="teris">俄羅斯方塊</button>
                     <button data-panel="pacman">小精靈</button>
-                    <button data-panel="coin">硬幣收集</button>
+                    <button data-panel="fight">星際戰機</button>
                 </nav>
                 <span class="api-state ok" id="playerState">播放器就緒</span>
                 <button class="theme-toggle" type="button" data-theme-toggle aria-label="切換為深色模式"
@@ -274,7 +275,7 @@
                     </section>
                 </section>
                 <!-- 第六俄羅斯方塊-->
-                <section class="panel" id="teris">
+                <section class="panel canvas-game" id="teris">
                     <div class="game-wrapper">
                         <!-- 左側面板 -->
                         <div class="left-panel">
@@ -293,13 +294,13 @@
                                 <span class="key">P&nbsp;或&nbsp;Pause</span>暫停
                             </div>
                             <button class="btn" id="teris-start-btn">開始遊戲</button>
-                            <button class="btn" id="teris-pause-btn" disabled>暫停</button>
+                            <button class="btn second" id="teris-pause-btn" disabled>暫停</button>
                         </div>
                         <!-- 遊戲畫面 -->
                         <div class="canvas-container" id="teris-container">
-                            <canvas id="teris_canvas" width="300" height="600" tabindex="0"
+                            <canvas class="game-canvas" id="teris_canvas" width="300" height="600" tabindex="0"
                                 aria-label="俄羅斯方塊遊戲區"></canvas>
-                            <div id="teris-overlay" style="width:300px;height:600px;top:0;left:0;">
+                            <div class="game-overlay" id="teris-overlay">
                                 <div>🎮&nbsp;俄羅斯方塊</div>
                                 <div class="sub">按「開始遊戲」開始</div>
                             </div>
@@ -335,13 +336,134 @@
                         </div>
                     </div>
                 </section>
-                <!-- 第七小精靈-->
-                <section class="panel" id="pacman">
-                    <h1>🟡小精靈 PAC-MAN</h1>
+                <!-- 第七小精靈 -->
+                <section class="panel canvas-game" id="pacman">
+                    <div class="game-wrapper">
+                        <div class="left-panel">
+                            <div class="panel-box controls-info">
+                                <h3>操作說明</h3>
+                                <span class="key">WASD&nbsp;或&nbsp;方向鍵</span>移動<br />
+                                <span class="key">P&nbsp;或&nbsp;Pause</span>暫停<br />
+                                觸控：點選畫面上、下、左、右區域
+                            </div>
+                            <button type="button" class="btn" id="pacman-start-btn">開始遊戲</button>
+                            <button type="button" class="btn second" id="pacman-pause-btn" disabled>暫停</button>
+                        </div>
+                        <div class="canvas-container" id="pacman-container">
+                            <canvas class="game-canvas" id="pacman_canvas" width="420" height="460"
+                                tabindex="0" aria-label="小精靈遊戲區"></canvas>
+                            <div class="game-overlay" id="pacman-overlay">
+                                <div>🎮&nbsp;小精靈</div>
+                                <div class="sub">按「開始遊戲」開始</div>
+                            </div>
+                        </div>
+                        <div class="right-panel">
+                            <div class="panel-box">
+                                <h3>分數</h3>
+                                <div class="value" id="pacman-score">0</div>
+                            </div>
+                            <div class="panel-box">
+                                <h3>最高分</h3>
+                                <div class="value" id="pacman-high-score">0</div>
+                            </div>
+                            <div class="panel-box">
+                                <h3>生命</h3>
+                                <div class="value" id="pacman-lives">❤️❤️❤️</div>
+                            </div>
+                            <div class="panel-box">
+                                <h3>關卡</h3>
+                                <div class="value" id="pacman-level">1</div>
+                            </div>
+                            <p class="hint" id="pacman-message" role="status" aria-live="polite"></p>
+                        </div>
+                    </div>
                 </section>
-                <!-- 第八硬幣收集-->
-                <section class="panel" id="coin">
-                    <h1>🟡硬幣收集</h1>
+                <!-- 第八星際戰機 -->
+                <section class="panel canvas-game" id="fight">
+                    <div class="game-wrapper">
+                        <div class="left-panel">
+                            <div class="panel-box controls-info">
+                                <h3>操作說明</h3>
+                                <span class="key">WASD&nbsp;或&nbsp;方向鍵</span>移動<br />
+                                <span class="key">Space&nbsp;或&nbsp;Z</span>射擊<br />
+                                <span class="key">1–5</span>切換武器<br />
+                                <span class="key">Q / E / R / F</span>使用技能<br />
+                                <span class="key">P&nbsp;或&nbsp;Pause</span>暫停
+                            </div>
+                            <button type="button" class="btn" id="fight-start-btn">開始遊戲</button>
+                            <button type="button" class="btn second" id="fight-pause-btn" disabled>暫停</button>
+                            <div class="panel-box">
+                                <h3>武器</h3>
+                                <div class="game-options" id="fight-weapons">
+                                    <button type="button" class="btn second" data-weapon="0" aria-pressed="true">1&nbsp;一般</button>
+                                    <button type="button" class="btn second" data-weapon="1" aria-pressed="false">2&nbsp;散射</button>
+                                    <button type="button" class="btn second" data-weapon="2" aria-pressed="false">3&nbsp;雷射</button>
+                                    <button type="button" class="btn second" data-weapon="3" aria-pressed="false">4&nbsp;追蹤</button>
+                                    <button type="button" class="btn second" data-weapon="4" aria-pressed="false">5&nbsp;電漿</button>
+                                </div>
+                            </div>
+                            <div class="panel-box">
+                                <h3>技能冷卻</h3>
+                                <label for="fight-cd-bomb">Q&nbsp;炸彈</label>
+                                <progress id="fight-cd-bomb" max="100" value="100" aria-label="Q 炸彈就緒程度"></progress>
+                                <label for="fight-cd-laser">E&nbsp;雷射</label>
+                                <progress id="fight-cd-laser" max="100" value="100" aria-label="E 雷射就緒程度"></progress>
+                                <label for="fight-cd-shield">R&nbsp;護盾</label>
+                                <progress id="fight-cd-shield" max="100" value="100" aria-label="R 護盾就緒程度"></progress>
+                                <label for="fight-cd-time">F&nbsp;時停</label>
+                                <progress id="fight-cd-time" max="100" value="100" aria-label="F 時停就緒程度"></progress>
+                            </div>
+                        </div>
+                        <div class="canvas-container" id="fight-container">
+                            <canvas class="game-canvas" id="fight_canvas" width="520" height="720"
+                                tabindex="0" aria-label="星際戰機遊戲區"></canvas>
+                            <div class="game-overlay" id="fight-overlay">
+                                <div>🎮&nbsp;星際戰機</div>
+                                <div class="sub">按「開始遊戲」開始</div>
+                            </div>
+                        </div>
+                        <div class="right-panel">
+                            <div class="panel-box">
+                                <h3>分數</h3>
+                                <div class="value" id="fight-score">0</div>
+                            </div>
+                            <div class="panel-box">
+                                <h3>等級</h3>
+                                <div class="value" id="fight-level">1</div>
+                            </div>
+                            <div class="panel-box">
+                                <h3>波次</h3>
+                                <div class="value" id="fight-wave">1</div>
+                            </div>
+                            <div class="panel-box">
+                                <h3>生命</h3>
+                                <div class="value" id="fight-lives">❤️❤️❤️</div>
+                            </div>
+                            <div class="panel-box">
+                                <h3>機體耐久</h3>
+                                <div class="level-bar-container">
+                                    <div class="level-bar" id="fight-hp"></div>
+                                </div>
+                            </div>
+                            <div class="panel-box">
+                                <h3>護盾</h3>
+                                <div class="level-bar-container">
+                                    <div class="level-bar" id="fight-shield"></div>
+                                </div>
+                            </div>
+                            <div class="panel-box" id="fight-boss" hidden>
+                                <h3>BOSS 耐久</h3>
+                                <div class="level-bar-container">
+                                    <div class="level-bar" id="fight-boss-hp"></div>
+                                </div>
+                            </div>
+                            <div class="panel-box">
+                                <h3>連擊</h3>
+                                <div class="value" id="fight-combo">0</div>
+                            </div>
+                            <p class="hint" id="fight-message" role="status" aria-live="polite"></p>
+                        </div>
+                    </div>
                 </section>
             </div>
         </main>
