@@ -36,6 +36,7 @@
                     <button class="active" data-panel="pl1">SD參數讀取</button>
                     <button data-panel="pl2">Golang&nbsp;Playground</button>
                     <button data-panel="pl3">Python&nbsp;Playground</button>
+                    <button data-panel="pl4">SQL&nbsp;Playground</button>
                     <button data-panel="pl5">穿越冒險&nbsp;Adventure</button>
                 </nav>
                 <span class="api-state ok" id="playerState">工作區就緒</span>
@@ -157,7 +158,7 @@ func main() {
                         <p>執行環境使用瀏覽器快取；程式碼與輸入留在此瀏覽器，不會傳送到外部編譯服務或安裝到網站後端。</p>
                     </div>
                 </section>
-                <!-- 第三個分頁：俄羅斯方塊 Teris -->
+                <!-- 第三個分頁：Python Playground -->
                 <section class="panel workflow-panel" id="pl3">
                     <div id="python_canvas">
                         <div class="card-head">
@@ -206,8 +207,36 @@ for number in range(1, 4):
                         <p>pip install 只作用於此瀏覽器；Cookie 保留套件清單 30 天，套件檔案使用瀏覽器快取，重新開啟或重設時自動還原。</p>
                     </div>
                 </section>
+                <!-- 第三個分頁：SQL Playground -->
+                <section class="panel workflow-panel" id="pl4">
+                    <div id="sql_canvas">
+                        <div class="card-head">
+                            <h2>SQL Playground</h2>
+                            <p>上方撰寫&nbsp;SQL&nbsp;查詢，下方操作&nbsp;SQLite命令列&nbsp;。Ctrl&nbsp;/&nbsp;⌘&nbsp;+&nbsp;Enter&nbsp;執行。
+                            </p>
+                        </div>
+                        <div class="card-actions">
+                            <button type="submit" id="sql-run" disabled>執行 SQL</button>
+                            <button type="reset" id="sql-reset">重設資料庫</button>
+                            <button type="reset" id="sql-clear">清除命令列</button>
+                        </div>
+                        <label for="sql-code">SQL 查詢</label>
+                        <textarea id="sql-code" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off"
+                            autocorrect="off" aria-describedby="sql-help">SELECT * FROM users;</textarea>
+                        <label for="sql-output">命令列 / 輸出</label>
+                        <pre id="sql-output" role="log" aria-label="SQL 命令列輸出" aria-live="off" tabindex="0"></pre>
+                        <form id="sql-command-form">
+                            <label for="sql-command" id="sql-prompt">&gt;&gt;&gt;</label>
+                            <input id="sql-command" type="text" spellcheck="false" autocapitalize="off"
+                                autocomplete="off" autocorrect="off" aria-label="SQL 指令"
+                                placeholder="輸入 SQL 指令，或 .tables, .schema, .exit" disabled>
+                            <button type="submit" id="sql-send" disabled>送出</button>
+                        </form>
+                        <p>支援 SQLite 指令、多行區塊、.tables、.schema、.exit、clear、reset。</p>
+                        <p>程式在瀏覽器內執行，首次載入需要網路。資料庫使用 SQLite，資料保留在伺服器根目錄，不會傳送到外部伺服器。</p>
+                </section>
                 <section class="panel" id="pl5">
-                    <!-- 冒險入口：世界與存檔選擇 -->
+                    <!-- 第四個分頁：（冒險入口）世界與存檔選擇 -->
                     <div class="adventure-entry workflow-panel" id="adventureEntry">
                         <div class="adventure-hero">
                             <div class="adventure-hero-badge tag">RPG</div>

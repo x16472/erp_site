@@ -25,7 +25,7 @@ export const PythonPlayground = {
         let multiline = false;
         let loadingTimer;
         const packageCookie = 'python_playground_packages';
-
+        // 讀取已安裝套件清單，並回傳陣列。若 Cookie 無法解析或格式不正確，則回傳空陣列。
         function readPackages() {
             try {
                 const value = document.cookie.split('; ').find(item => item.startsWith(`${packageCookie}=`));
@@ -35,7 +35,7 @@ export const PythonPlayground = {
                 return [];
             }
         }
-
+        // 記憶已安裝套件清單，並儲存到 Cookie。若清單超過容量或瀏覽器未允許 Cookie，則顯示警告訊息。
         function rememberPackages(packages) {
             if (!packages.length) return;
             const saved = new Map(readPackages().map(name => [name.split('==')[0].toLowerCase().replace(/[-_.]+/g, '-'), name]));
@@ -52,7 +52,7 @@ export const PythonPlayground = {
                 appendOutput('套件已安裝，但瀏覽器未允許保存 Cookie；本次環境仍可使用。\n', 'stderr');
             }
         }
-
+        // 輸出命令列或程式執行結果到輸出區域，並自動捲動到最下方。若輸出超過限制，則保留最新部分並省略較早的內容。
         function appendOutput(text, kind = 'stdout') {
             const followOutput = output.scrollHeight - output.scrollTop - output.clientHeight < 40;
             const last = output.lastChild;
@@ -70,7 +70,7 @@ export const PythonPlayground = {
             }
             if (followOutput) output.scrollTop = output.scrollHeight;
         }
-
+        // 更新控制區狀態，根據執行環境是否就緒、是否忙碌、是否有 Worker 等條件，啟用或停用按鈕與輸入欄位，並更新狀態訊息。
         function updateControls(message) {
             state.textContent = message;
             state.classList.toggle('ok', ready && !busy);
@@ -80,7 +80,7 @@ export const PythonPlayground = {
             stopButton.disabled = !worker;
             python_canvas.setAttribute('aria-busy', String(busy));
         }
-
+        // 關閉 Worker，釋放資源，並重置狀態。若 Worker 尚未建立，則不執行任何操作。
         function disposeWorker() {
             clearTimeout(loadingTimer);
             worker?.terminate();
@@ -90,13 +90,13 @@ export const PythonPlayground = {
             multiline = false;
             prompt.textContent = '>>>';
         }
-
+        // 顯示錯誤訊息，並釋放 Worker 與資源。若 Worker 尚未建立，則不執行任何操作。
         function failRuntime(message) {
             disposeWorker();
             appendOutput(`${message}\n請確認網路連線，再按「重設環境」重試。\n`, 'stderr');
             updateControls('載入失敗');
         }
-
+        // 初始化 Python 執行環境，建立 Worker，並設定訊息處理。若 Worker 已建立，則不執行任何操作。
         function initialize() {
             if (worker) return;
             busy = true;
@@ -141,14 +141,14 @@ export const PythonPlayground = {
                 failRuntime(error.message);
             }
         }
-
+        // 偵錯：在 Worker 中執行程式碼，並將輸出附加到輸出區域。若 Worker 尚未建立或忙碌中，則不執行任何操作。
         function execute(type, code, packages) {
             if (!ready || busy) return;
             busy = true;
             updateControls(type === 'install' ? '正在安裝套件…' : '執行中…');
             worker.postMessage({ type, code, packages, stdin: stdin.value });
         }
-
+        // 執行 Python 程式碼，並將輸出附加到輸出區域。若 Worker 尚未建立或忙碌中，則不執行任何操作。
         function runFile() {
             if (!ready || busy) return;
             appendOutput('\n$ python main.py\n');

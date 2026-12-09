@@ -45,7 +45,7 @@ export const GoPlayground = {
             }
             if (follow) output.scrollTop = output.scrollHeight;
         }
-
+        // 更新控制項狀態，包含按鈕啟用、提示文字、忙碌狀態等。
         function updateControls(message) {
             state.textContent = message;
             state.classList.toggle('ok', ready && !busy);
@@ -56,7 +56,7 @@ export const GoPlayground = {
             stopButton.disabled = !worker;
             golang_canvas.setAttribute('aria-busy', String(busy));
         }
-
+        // 關閉 Worker，並重置狀態。
         function disposeWorker() {
             clearTimeout(loadingTimer);
             worker?.terminate();
@@ -67,20 +67,20 @@ export const GoPlayground = {
             currentAction = undefined;
             prompt.textContent = '>>>';
         }
-
+        // 重設 Go 執行環境，並顯示錯誤訊息。
         function failRuntime(message) {
             disposeWorker();
             appendOutput(`${message}\n請按「重設環境」重試。\n`, 'stderr');
             updateControls('Go 環境無法使用');
         }
-
+        // 格式化程式碼領域，將請求傳送給 Worker。
         function dispatch(request) {
             busy = true;
             currentAction = request.type;
             updateControls(request.type === 'format' ? '正在格式化…' : '執行中…');
             worker.postMessage(request);
         }
-
+        // 初始化 Go 執行環境，建立 Worker，並設定訊息處理。
         function initialize(pendingRequest, completionMessage, announce = false) {
             if (worker) return;
             busy = true;
@@ -135,7 +135,7 @@ export const GoPlayground = {
                 failRuntime(error.message);
             }
         }
-
+        // 偵錯：在 Worker 中執行程式碼，並將輸出附加到輸出區域。
         function runFile() {
             if (!ready || busy) return;
             const request = { type: 'run', code: editor.value, stdin: stdin.value };
@@ -149,7 +149,7 @@ export const GoPlayground = {
             formatSource = editor.value;
             dispatch({ type: 'format', code: formatSource, stdin: '' });
         }
-
+        // 重設環境，清除互動變數與背景工作，並重新初始化 Worker。
         function resetRuntime() {
             disposeWorker();
             appendOutput('\n[Go 環境已重設；互動變數與背景工作已清除]\n');

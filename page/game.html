@@ -350,12 +350,13 @@
                             <button type="button" class="btn second" id="pacman-pause-btn" disabled>暫停</button>
                         </div>
                         <div class="canvas-container" id="pacman-container">
-                            <canvas class="game-canvas" id="pacman_canvas" width="420" height="460"
-                                tabindex="0" aria-label="小精靈遊戲區"></canvas>
+                            <canvas class="game-canvas" id="pacman_canvas" width="420" height="460" tabindex="0"
+                                aria-label="小精靈遊戲區"></canvas>
                             <div class="game-overlay" id="pacman-overlay">
                                 <div>🎮&nbsp;小精靈</div>
                                 <div class="sub">按「開始遊戲」開始</div>
                             </div>
+                            <p class="hint" id="pacman-message" role="status" aria-live="polite"></p>
                         </div>
                         <div class="right-panel">
                             <div class="panel-box">
@@ -374,7 +375,7 @@
                                 <h3>關卡</h3>
                                 <div class="value" id="pacman-level">1</div>
                             </div>
-                            <p class="hint" id="pacman-message" role="status" aria-live="polite"></p>
+
                         </div>
                     </div>
                 </section>
@@ -382,24 +383,21 @@
                 <section class="panel canvas-game" id="fight">
                     <div class="game-wrapper">
                         <div class="left-panel">
-                            <div class="panel-box controls-info">
-                                <h3>操作說明</h3>
-                                <span class="key">WASD&nbsp;或&nbsp;方向鍵</span>移動<br />
-                                <span class="key">Space&nbsp;或&nbsp;Z</span>射擊<br />
-                                <span class="key">1–5</span>切換武器<br />
-                                <span class="key">Q / E / R / F</span>使用技能<br />
-                                <span class="key">P&nbsp;或&nbsp;Pause</span>暫停
-                            </div>
                             <button type="button" class="btn" id="fight-start-btn">開始遊戲</button>
                             <button type="button" class="btn second" id="fight-pause-btn" disabled>暫停</button>
                             <div class="panel-box">
                                 <h3>武器</h3>
                                 <div class="game-options" id="fight-weapons">
-                                    <button type="button" class="btn second" data-weapon="0" aria-pressed="true">1&nbsp;一般</button>
-                                    <button type="button" class="btn second" data-weapon="1" aria-pressed="false">2&nbsp;散射</button>
-                                    <button type="button" class="btn second" data-weapon="2" aria-pressed="false">3&nbsp;雷射</button>
-                                    <button type="button" class="btn second" data-weapon="3" aria-pressed="false">4&nbsp;追蹤</button>
-                                    <button type="button" class="btn second" data-weapon="4" aria-pressed="false">5&nbsp;電漿</button>
+                                    <button type="button" class="btn second" data-weapon="0"
+                                        aria-pressed="true">1&nbsp;一般</button>
+                                    <button type="button" class="btn second" data-weapon="1"
+                                        aria-pressed="false">2&nbsp;散射</button>
+                                    <button type="button" class="btn second" data-weapon="2"
+                                        aria-pressed="false">3&nbsp;雷射</button>
+                                    <button type="button" class="btn second" data-weapon="3"
+                                        aria-pressed="false">4&nbsp;追蹤</button>
+                                    <button type="button" class="btn second" data-weapon="4"
+                                        aria-pressed="false">5&nbsp;電漿</button>
                                 </div>
                             </div>
                             <div class="panel-box">
@@ -413,43 +411,38 @@
                                 <label for="fight-cd-time">F&nbsp;時停</label>
                                 <progress id="fight-cd-time" max="100" value="100" aria-label="F 時停就緒程度"></progress>
                             </div>
+                            <div class="panel-box controls-info">
+                                <h3>操作說明</h3>
+                                <span class="key">WASD&nbsp;或&nbsp;方向鍵</span>移動<br />
+                                <span class="key">Space&nbsp;或&nbsp;Z</span>射擊<br />
+                                <span class="key">1–5</span>切換武器<br />
+                                <span class="key">Q / E / R / F</span>使用技能<br />
+                                <span class="key">P&nbsp;或&nbsp;Pause</span>暫停
+                            </div>
                         </div>
                         <div class="canvas-container" id="fight-container">
-                            <canvas class="game-canvas" id="fight_canvas" width="520" height="720"
-                                tabindex="0" aria-label="星際戰機遊戲區"></canvas>
+                            <canvas class="game-canvas" id="fight_canvas" width="520" height="720" tabindex="0"
+                                aria-label="星際戰機遊戲區"></canvas>
                             <div class="game-overlay" id="fight-overlay">
                                 <div>🎮&nbsp;星際戰機</div>
                                 <div class="sub">按「開始遊戲」開始</div>
                             </div>
+                            <div>
+                                <p class="hint" id="fight-message" role="status" aria-live="polite"></p>
+                            </div>
                         </div>
                         <div class="right-panel">
                             <div class="panel-box">
-                                <h3>分數</h3>
-                                <div class="value" id="fight-score">0</div>
-                            </div>
-                            <div class="panel-box">
-                                <h3>等級</h3>
-                                <div class="value" id="fight-level">1</div>
-                            </div>
-                            <div class="panel-box">
-                                <h3>波次</h3>
-                                <div class="value" id="fight-wave">1</div>
-                            </div>
-                            <div class="panel-box">
-                                <h3>生命</h3>
-                                <div class="value" id="fight-lives">❤️❤️❤️</div>
-                            </div>
-                            <div class="panel-box">
-                                <h3>機體耐久</h3>
+                                <h3>機體耐久度</h3>
                                 <div class="level-bar-container">
                                     <div class="level-bar" id="fight-hp"></div>
                                 </div>
-                            </div>
-                            <div class="panel-box">
-                                <h3>護盾</h3>
+                                <h3>護盾能量值</h3>
                                 <div class="level-bar-container">
                                     <div class="level-bar" id="fight-shield"></div>
                                 </div>
+                                <h3>生命數</h3>
+                                <div class="value" id="fight-lives">❤️❤️❤️</div>
                             </div>
                             <div class="panel-box" id="fight-boss" hidden>
                                 <h3>BOSS 耐久</h3>
@@ -458,10 +451,17 @@
                                 </div>
                             </div>
                             <div class="panel-box">
+                                <h3>分數</h3>
+                                <div class="value" id="fight-score">0</div>
+                            </div>
+                            <div class="panel-box">
                                 <h3>連擊</h3>
                                 <div class="value" id="fight-combo">0</div>
+                                <h3>波次</h3>
+                                <div class="value" id="fight-wave">1</div>
+                                <h3>等級</h3>
+                                <div class="value" id="fight-level">1</div>
                             </div>
-                            <p class="hint" id="fight-message" role="status" aria-live="polite"></p>
                         </div>
                     </div>
                 </section>
