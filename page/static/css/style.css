@@ -146,36 +146,8 @@
     --public-theme-surface: #ffffff;
 }
 
-/* 插圖外層卡片容器 */
-.illustration {
-    /* 啟用 Grid 排版 */
-    display: grid;
-    /* 讓內部元素水平與垂直皆置中 */
-    place-items: center;
-    /* 設定與下方元素的間距 */
-    margin-bottom: 0px;
-    /* 固定容器寬度*/
-    width: 55px;
-    /* 固定容器高度*/
-    height: 55px;
-    /* 確保陰影不會被裁切 */
-    overflow: visible;
-}
-
-/* 容器內的 SVG 圖形 */
-.illustration svg {
-    /* 寬度隨外層容器撐滿（360px） */
-    width: 100%;
-    /* 高度自動 */
-    height: auto;
-    display: block;
-}
-
-* {
-    box-sizing: border-box;
-}
-
 html {
+    box-sizing: border-box;
     scroll-behavior: smooth;
 }
 
@@ -191,18 +163,48 @@ textarea {
     resize: vertical;
 }
 
-button,
 a {
     touch-action: manipulation;
-}
-
-a {
     color: inherit;
 }
 
 img,
 iframe {
     max-width: 100%;
+}
+
+/* 盾牌外層卡片容器（同時負責外框與陰影） */
+.illustration {
+    position: relative;
+    width: 45px;
+    /* 依原 SVG 230:300 比例調整，在 55px 高度下寬度約 42~45px 最協調 */
+    height: 55px;
+    /* 對應原本的 silverEdge (垂直漸層) */
+    background: linear-gradient(180deg,
+            var(--public-theme-light) 0%,
+            var(--public-theme-accent)25%,
+            var(--public-theme-mid) 50%,
+            var(--public-theme-dark) 100%);
+    /* 盾牌外框裁切路徑 */
+    clip-path: path('M 22.5 1.5 C 31.3 1.5 41 5.8 41 13.6 C 41 27.2 35.2 38.9 22.5 52.5 C 9.8 38.9 4 27.2 4 13.6 C 4 5.8 13.7 1.5 22.5 1.5 Z');
+    /* 對應原本的 feDropShadow 陰影（注意：clip-path 會裁切 box-shadow，所以改用 filter） */
+    filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--public-theme-detail) 15%, transparent));
+}
+
+/* 盾牌內層本體 */
+.illustration::before {
+    content: "";
+    position: absolute;
+    /* 內縮 1.5px 模擬原本 stroke-width="6" 縮放後的邊框厚度 */
+    inset: 1.5px;
+    /* 對應原本的 silverGrad (125度對角漸層) */
+    background: linear-gradient(125deg,
+            var(--public-theme-light) 0%,
+            var(--public-theme-detail)25%,
+            var(--public-theme-mid) 50%,
+            var(--public-theme-dark) 100%);
+    /* 內縮後的盾牌裁切路徑 */
+    clip-path: path('M 21 1.5 C 29.2 1.5 38.2 5.5 38.2 12.8 C 38.2 25.5 32.8 36.4 21 49.2 C 9.2 36.4 3.8 25.5 3.8 12.8 C 3.8 5.5 12.8 1.5 21 1.5 Z');
 }
 
 /* 視覺隱藏原生元件，但保留無障礙與鍵盤操作（用於自訂檔案上傳按鈕） */
@@ -216,9 +218,8 @@ iframe {
 
 .btn.second {
     /*次要按鈕*/
-    background: var(--accent-soft);
     color: var(--ink);
-    padding: 6px 12px;
+    padding: 8px 10px;
     font-size: 16px;
     min-width: 64px;
     white-space: nowrap;
@@ -466,7 +467,7 @@ iframe {
     place-items: center;
     border: 1px solid var(--brand-line);
     border-radius: var(--radius);
-    background: linear-gradient(145deg, color-mix(in srgb, var(--public-theme-dark) 82%, transparent), color-mix(in srgb, var(--public-theme-light) 78%, transparent)), url("../appicon.png") center / min(65%, 360px) no-repeat;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--public-theme-dark) 70%, transparent), color-mix(in srgb, var(--public-theme-light) 78%, transparent)), url("../appicon.png") center / min(65%, 360px) no-repeat;
     box-shadow: var(--shadow);
     overflow: hidden;
 }
