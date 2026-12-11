@@ -146,8 +146,11 @@
     --public-theme-surface: #ffffff;
 }
 
-html {
+* {
     box-sizing: border-box;
+}
+
+html {
     scroll-behavior: smooth;
 }
 
@@ -337,7 +340,7 @@ iframe {
 }
 
 /* 首頁主視覺區塊（Hero Section）容器設定 */
-.public-hero {
+.public-bg {
     /* 作為內部絕對定位偽元素（:before, :after）的基準點 */
     position: relative;
     /* 啟用 CSS Grid 網格佈局 */
@@ -352,57 +355,35 @@ iframe {
     padding: 70px max(24px, 7vw);
     /* 裁切超出區塊範圍的裝飾性幾何圖形與背景大字，避免產生水平捲軸 */
     overflow: hidden;
-    /* 雙層背景疊加：
-       1. 右上角（80% 10%）的微光放射狀漸層（將主題亮色混入 38% 透明度）
-       2. 120 度斜向的線性漸層（從主題深色過渡到主題中間色） */
-    background: radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--public-theme-light) 38%, transparent) 0, transparent 35%), linear-gradient(120deg, var(--public-theme-dark) 0%, var(--public-theme-mid) 100%);
+    /* 主圖背景圖片 + 半透明主題漸層色罩（若只需純霧氣，可把 linear-gradient 這行拿掉） */
+    background:
+        linear-gradient(145deg,
+            color-mix(in srgb, var(--public-theme-light) 25%, transparent),
+            color-mix(in srgb, var(--public-theme-dark) 45%, transparent)),
+        url("../background.png")center / cover no-repeat;
     /* 設定文字顏色為品牌背景上的標準對比色 */
     color: var(--on-brand);
-
 }
 
-/* 右上角的幾何裝飾方框 */
-.public-hero:before {
-    /* 偽元素必填屬性，留空以純粹繪製圖形 */
+.public-bg::before {
     content: "";
-    /* 絕對定位，脫離一般文件流 */
     position: absolute;
-    /* 裝飾框寬度 */
-    width: 450px;
-    /* 裝飾框高度 */
-    height: auto;
-    /* 使用 65px 寬的半透明強調色粗邊框，製造出空心幾何塊的視覺效果 */
-    border: 65px solid var(--accent-soft);
-    /* 向右偏移超出邊界，僅露出部分邊角 */
-    right: -180px;
-    /* 向上偏移超出邊界 */
-    top: -190px;
-    /* 順時針旋轉 20 度，增加畫面動態感 */
-    transform: rotate(30deg);
+    inset: 0;
+    /* 將主題細節色調成 55% 半透明，才能透出底圖並產生霧霾質感 */
+    background: color-mix(in srgb, var(--public-theme-detail) 5%, transparent);
+    /* 霧霾模糊程度，數字越大越模糊 */
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    /* 相容 Safari 瀏覽器 */
+    z-index: 0;
+    /* 避免遮罩層擋住滑鼠點擊事件 */
+    pointer-events: none;
 }
 
-/* 左下角的背景浮水印大字 */
-.public-hero:after {
-    /* 顯示的裝飾性背景文字 */
-    content: "SILVER SHIELD";
-    /* 絕對定位於底部 */
-    position: absolute;
-    /* 與主內容的左側內距（padding-left）保持精準對齊 */
-    left: max(24px, 7vw);
-    /* 向下微調超出底邊，營造文字被裁切的現代設計感 */
-    bottom: -42px;
-    /* 使用極淡的品牌對比色，避免干擾前景主要文字閱讀 */
-    color: var(--on-brand-faint);
-    /* 字體縮寫設定：
-       - 字重：900（最粗）
-       - 字級：clamp(90px, 16vw, 220px) 隨視窗寬度縮放（16vw），限制在 90px 至 220px 之間
-       - 行高：1（緊貼文字上下緣，方便精準控制 bottom 裁切位置）
-       - 字型：無襯線字體 */
-    font: 900 clamp(90px, 16vw, 220px)/1 ui-sans-serif, sans-serif;
-    /* 緊縮字距，讓大型標題視覺更緊湊有力 */
-    letter-spacing: -.07em;
-    /* 穿透滑鼠事件，確保這層大字不會遮擋或干擾使用者點擊、選取前景內容 */
-    pointer-events: none;
+/* 確保區塊內的文字與內容浮在霧氣上方 */
+.public-bg>* {
+    position: relative;
+    z-index: 1;
 }
 
 .hero-copy-public {
@@ -434,27 +415,6 @@ iframe {
     margin-top: 28px;
 }
 
-.announcement {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 15px;
-    padding: 5px 15px;
-    border: 1px solid var(--brand-line);
-    border-radius: var(--radius-xs);
-    background: var(--brand-overlay);
-    color: var(--on-brand-muted);
-    font-size: 13px;
-}
-
-.announcement:before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--red);
-}
-
 .hero-stage {
     position: relative;
     min-height: 530px;
@@ -467,7 +427,12 @@ iframe {
     place-items: center;
     border: 1px solid var(--brand-line);
     border-radius: var(--radius);
-    background: linear-gradient(145deg, color-mix(in srgb, var(--public-theme-dark) 70%, transparent), color-mix(in srgb, var(--public-theme-light) 78%, transparent)), url("../appicon.png") center / min(65%, 360px) no-repeat;
+    /* 主圖背景圖片 + 半透明主題漸層色罩 */
+    background:
+        linear-gradient(145deg,
+            color-mix(in srgb, var(--public-theme-light) 25%, transparent),
+            color-mix(in srgb, var(--public-theme-dark) 45%, transparent)),
+        url("../hero-card.png")center / cover no-repeat;
     box-shadow: var(--shadow);
     overflow: hidden;
 }
