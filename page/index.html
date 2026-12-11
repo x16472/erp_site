@@ -7,6 +7,7 @@
     <title>企業入口網站&nbsp;Silver&nbsp;Shield</title>
     <meta name="description" content="銀盾共同體以家族為核心，以誠信與慷慨連結商務、製造、服務與資源產業。">
     <link rel="stylesheet" href="./static/css/style.css">
+    <link rel="icon" href="./static/ico/Business-Company-building.ico" type="image/x-icon">
     <script type="module" src="./static/js/script.js"></script>
 </head>
 
@@ -16,7 +17,8 @@
             <header class="portal-topbar public-header">
                 <a class="public-logo" href="/">
                     <div class="illustration">
-                        <svg viewBox="0 0 230 280" aria-hidden="true">
+                        <!-- 使用CSS繪製縮圖 -->
+                        <svg viewBox="0 0 230 300" aria-hidden="true">
                             <!-- 銀色盾牌外框 -->
                             <defs>
                                 <linearGradient id="silverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -53,9 +55,9 @@
                 <nav class="public-nav" id="publicNav">
                     <a href="#about">企業宗旨</a>
                     <a href="#industries">產業據點</a>
-                    <a href="#team">專業團隊</a>
-                    <a href="#meet">商務合作</a>
+                    <a href="#service">服務內容</a>
                     <a href="#visit">聯絡我們</a>
+                    <a href="#team">專業團隊</a>
                     <a class="btn second" href="home.html">員工入口</a>
                     <button class="theme-toggle" type="button" data-theme-toggle aria-label="切換為深色模式"
                         aria-pressed="false">切換深色</button>
@@ -67,6 +69,7 @@
                         <span class="eyebrow">企業形象網站</span>
                         <h1 id="heroTitle">銀盾共同體：公告</h1>
                         <p id="heroSubtitle">以家族為核心、誠信與慷慨為本，整合行政、商務、生產與資源服務，讓成員共享成果並拓展事業。</p>
+                        <p id="announcement"></p>
                         <div class="actions">
                             <a class="btn red" href="#visit">商務合作</a>
                             <a class="btn ghost" href="#industries">探索旗下產業</a>
@@ -74,7 +77,7 @@
                     </div>
                     <div class="hero-stage">
                         <div class="hero-card">
-                            <p class="announcement" id="announcement"></p>
+
                         </div>
                         <div class="public-stats" id="campus">
                             <div class="public-stat">專業成員</div>
@@ -151,30 +154,11 @@
                         </article>
                     </div>
                 </section>
-                <section class="section-intro" id="team">
-                    <div>
-                        <span class="eyebrow">Our&nbsp;Partner</span>
-                        <h2>專業後勤團隊，成為客戶最強力的支柱</h2>
-                        <p>各領域的夥伴將會以專業能力支援客戶。</p>
-                    </div>
-                    <div class="team-toolbar">
-                        <label class="field">
-                            <span>依部門查看</span>
-                            <select id="departmentFilter">
-                                <option value="">全部部門</option>
-                            </select>
-                        </label>
-                        <span id="teamCount">正在整理團隊資料</span>
-                    </div>
-                    <div class="staff-grid" id="staffGrid">
-                        <div class="empty">正在載入專業團隊…</div>
-                    </div>
-                </section>
-                <section id="meet">
+                <section id="service">
                     <div class="section-intro">
                         <div>
-                            <span class="eyebrow">Business&nbsp;Partnership</span>
-                            <h2>讓專業團隊成為您的可靠後盾</h2>
+                            <span class="eyebrow">Our&nbsp;Service</span>
+                            <h2>讓專業團隊為您服務</h2>
                             <p>歡迎商業夥伴提出採購、製造、場域、技術或長期合作需求，由營運團隊安排專責窗口。</p>
                         </div>
                     </div>
@@ -197,6 +181,25 @@
                                 referrerpolicy="strict-origin-when-cross-origin">
                             </iframe>
                         </div>
+                    </div>
+                </section>
+                <section class="section-intro" id="team">
+                    <div>
+                        <span class="eyebrow">Our&nbsp;Partner</span>
+                        <h2>專業後勤團隊，成為客戶最強力的支柱</h2>
+                        <p>各領域的夥伴將會以專業能力支援客戶。</p>
+                    </div>
+                    <div class="team-toolbar">
+                        <label class="field">
+                            <span>依部門查看</span>
+                            <select id="departmentFilter">
+                                <option value="">全部部門</option>
+                            </select>
+                        </label>
+                        <span id="teamCount">正在整理團隊資料</span>
+                    </div>
+                    <div class="staff-grid" id="staffGrid">
+                        <div class="empty">正在載入專業團隊…</div>
                     </div>
                 </section>
             </div>
