@@ -638,7 +638,7 @@ def validate_media(payload: dict[str, Any]) -> dict[str, str]:
             )
             match host:
                 case "www.bilibili.com" | "bilibili.com" | "m.bilibili.com":
-                    match = re.fullmatch(r"/video/(BV[A-Za-z0-9]{10}|av[1-9]\d*)/?", path)
+                    match = re.fullmatch(r"/(?:zh-Hant/)?video/(BV[A-Za-z0-9]{10}|av[1-9]\d*)/?", path)
                     video_id = match[1] if match else ""
                 case "player.bilibili.com" if path == "/player.html":
                     bvid = query.get("bvid", [""])[0]
@@ -690,10 +690,11 @@ def validate_media(payload: dict[str, Any]) -> dict[str, str]:
             match host:
                 case "www.douyin.com" | "douyin.com":
                     match = re.fullmatch(r"/video/([1-9]\d*)/?", path)
+                    modal_id = query.get("modal_id", [""])[0]
                     video_id = (
                         match[1]
                         if match
-                        else query.get("modal_id", [""])[0] if path == "/" else ""
+                        else (re.fullmatch(r"/[a-z]*/?", path) and modal_id) or ""
                     )
                 case "www.iesdouyin.com" | "iesdouyin.com":
                     match = re.fullmatch(r"/share/video/([1-9]\d*)/?", path)

@@ -106,8 +106,8 @@
     --public-theme-dark: #101b2d;
     --public-theme-mid: #244a73;
     --public-theme-light: #41658f;
-    --public-theme-accent: #d8b66e;
-    --public-theme-detail: #8f2634;
+    --public-theme-accent: #c7c7c7;
+    --public-theme-detail: #26288f;
     --public-theme-surface: #f4f5f6;
 }
 
@@ -116,8 +116,8 @@
     --public-theme-dark: #3a1117;
     --public-theme-mid: #8f2634;
     --public-theme-light: #c2555f;
-    --public-theme-accent: #e1bd71;
-    --public-theme-detail: #c79b42;
+    --public-theme-accent: #e17171;
+    --public-theme-detail: #b10808;
     --public-theme-surface: #f8f2f1;
 }
 
@@ -374,9 +374,9 @@ iframe {
     /* 霧霾模糊程度，數字越大越模糊 */
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    /* 相容 Safari 瀏覽器 */
+    /* 設定元素在 Z 軸（前後堆疊順序） */
     z-index: 0;
-    /* 避免遮罩層擋住滑鼠點擊事件 */
+    /* 相容 Safari 瀏覽器，避免遮罩層擋住滑鼠點擊事件 */
     pointer-events: none;
 }
 
@@ -387,40 +387,59 @@ iframe {
 }
 
 .hero-copy-public {
-    position: relative;
+    /* 它是 .public-bg 的直接子元素，省略 position: relative; */
     z-index: 2;
-}
 
-.hero-copy-public h1 {
-    max-width: 760px;
-    margin: 14px 0 22px;
-    font-size: clamp(46px, 6.3vw, 84px);
-    line-height: 1.05;
-    letter-spacing: -.035em;
-}
+    & h1 {
+        max-width: 760px;
+        margin: 14px 0 22px;
+        font-size: clamp(46px, 6.3vw, 84px);
+        line-height: 1.05;
+        letter-spacing: -0.035em;
+    }
 
-.hero-copy-public h1 span {
-    color: var(--public-theme-accent);
-}
+    & .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 28px;
+    }
 
-.hero-copy-public p {
-    max-width: 660px;
-    color: var(--on-brand-muted);
-    font-size: 19px;
-}
+    /* 右下角裝飾幾何框線（共用樣式） */
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        width: 270px;
+        height: 270px;
+        border: 45px solid;
+        opacity: 0.8;
+        right: -100px;
+        bottom: -250px;
+        pointer-events: none;
+        /* 避免裝飾圖形擋住下方按鈕點擊 */
+    }
 
-.hero-copy-public .actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 28px;
+    /* 淺色裝飾框 */
+    &::before {
+        border-color: var(--public-theme-light);
+        transform: rotate(20deg);
+    }
+
+    /* 強調色裝飾框 */
+    &::after {
+        border-color: var(--public-theme-mid);
+        transform: rotate(60deg);
+    }
 }
 
 .hero-stage {
+    /*前台公告區*/
     position: relative;
     min-height: 530px;
 }
 
 .hero-card {
+    /*前台宣傳卡片*/
     position: absolute;
     inset: 38px 22px 18px 70px;
     display: grid;
@@ -435,29 +454,6 @@ iframe {
         url("../hero-card.png")center / cover no-repeat;
     box-shadow: var(--shadow);
     overflow: hidden;
-}
-
-.hero-card:after {
-    content: "";
-    position: absolute;
-    width: 270px;
-    height: 270px;
-    border: 45px solid var(--public-theme-detail);
-    opacity: .8;
-    transform: rotate(45deg);
-    right: -100px;
-    bottom: -150px;
-}
-
-.hero-card img {
-    position: relative;
-    z-index: 2;
-    width: 300px;
-    height: 230px;
-    object-fit: cover;
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow);
 }
 
 .floating-note {
@@ -505,34 +501,26 @@ iframe {
     overflow: hidden;
 }
 
+/* 主選單資訊 */
 .public-stat {
-    position: relative;
     padding: 25px 30px;
+    border-left: 4px solid var(--button-bg);
     border-right: 1px solid var(--line);
-    background: linear-gradient(180deg, var(--surface), var(--surface));
-}
 
-.public-stat:last-child {
-    border: 0;
-}
+    &:last-child {
+        border-right: 0;
+    }
 
-.public-stat:before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 4px;
-    background: var(--button-bg);
-}
+    b {
+        font-size: 34px;
+        color: var(--heading);
+    }
 
-.public-stat b {
-    font-size: 34px;
-    color: var(--heading);
-}
-
-.public-stat span {
-    display: block;
-    color: var(--muted);
-    font-size: 13px;
+    span {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+    }
 }
 
 /* 區段共用基礎格式；卡片與工作區依現有元件設定內距。 */
@@ -712,8 +700,7 @@ section {
     padding: 52px;
     border: 1px solid var(--brand-line);
     border-radius: var(--radius-md);
-    background: linear-gradient(120deg, var(--public-theme-dark), var(--public-theme-mid));
-    color: var(--on-brand);
+    background: linear-gradient(120deg, var(--public-theme-dark), var(--public-theme-mid)), url("../background.png") center / cover no-repeat;
 }
 
 .cta-banner:after {
@@ -748,8 +735,11 @@ section {
     grid-template-columns: 1.2fr 1fr 1fr;
     gap: 40px;
     padding: 50px max(28px, 7vw);
-    background: var(--public-theme-dark);
     color: var(--on-brand);
+    background: linear-gradient(145deg,
+            color-mix(in srgb, var(--public-theme-dark) 70%, transparent),
+            color-mix(in srgb, var(--public-theme-light) 78%, transparent)),
+        url("../public-footer.jpg") center / cover no-repeat;
 }
 
 footer h3 {
@@ -3536,7 +3526,7 @@ textarea::placeholder {
         box-shadow: var(--shadow);
     }
 
-    .public-hero {
+    .public-bg {
         grid-template-columns: 1fr;
         padding-top: 50px;
     }
@@ -3734,8 +3724,11 @@ textarea::placeholder {
 
 /*手機版（600px 以下）*/
 @media (max-width: 600px) {
-    .public-hero {
+    .public-bg {
         min-height: auto;
+        user-select: none;
+        /* 禁止 iOS Safari 長按彈出選單 */
+        -webkit-touch-callout: none;
     }
 
     .hero-stage {
@@ -4082,7 +4075,7 @@ textarea::placeholder {
         min-height: 60vh;
     }
 
-    .public-hero {
+    .public-bg {
         padding-inline: var(--content-space);
     }
 }
@@ -4102,7 +4095,7 @@ textarea::placeholder {
     scroll-margin-top: 100px;
 }
 
-.public-body .public-content>.public-hero {
+.public-body .public-content>.public-bg {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 32px 48px;
     min-height: 0;
@@ -4267,7 +4260,7 @@ textarea::placeholder {
 }
 
 @media (max-width: 960px) {
-    .public-body .public-content>.public-hero {
+    .public-body .public-content>.public-bg {
         grid-template-columns: minmax(0, 1fr);
         gap: 24px;
     }
