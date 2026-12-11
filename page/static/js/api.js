@@ -35,7 +35,7 @@ export async function apiData(path, options = {}, fallbackMessage = DEFAULT_API_
     }
     return body.data;
 }
-
+// 員工驗證
 export async function requireEmployee() {
     const session = await apiData('/api/employee/session');
     if (!session?.authenticated) {

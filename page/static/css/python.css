@@ -1,38 +1,44 @@
-/* Python 與 Go 共用編輯器、命令列排版，保持各自的根元素與 ID 隔離。 */
-:is(#python_canvas, #golang_canvas) {
+/* Python、Go 與 SQL 共用編輯器、命令列排版，保持各自的根元素與 ID 隔離。 */
+:is(#python_canvas, #golang_canvas,
+    #sql-canvas) {
     min-width: 0;
 }
 
-:is(#python_canvas, #golang_canvas) .card-head,
-:is(#python_canvas, #golang_canvas) .card-actions {
+:is(#python_canvas, #golang_canvas,
+    #sql-canvas) .card-head,
+:is(#python_canvas, #golang_canvas,
+    #sql-canvas) .card-actions {
     flex-wrap: wrap;
     gap: 12px;
 }
 
-:is(#python_canvas, #golang_canvas) textarea,
-:is(#python-output, #golang-output),
-:is(#python-command-form, #golang-command-form) {
+:is(#python_canvas, #golang_canvas, #sql-canvas) textarea,
+:is(#python-output, #golang-output, #sql-ourput),
+:is(#python-command-form, #golang-command-form,
+    #sql-command-form) {
     font-family: Consolas, "Cascadia Code", monospace;
     font-size: 14px;
     line-height: 1.65;
     tab-size: 4;
 }
 
-:is(#python_canvas, #golang_canvas) textarea {
+:is(#python_canvas, #golang_canvas, #sql-canvas) textarea {
     width: 100%;
     resize: vertical;
 }
 
-:is(#python-code, #golang-code) {
+:is(#python-code, #golang-code, #sql-code) {
     white-space: pre;
     overflow-wrap: normal;
 }
 
-:is(#python_canvas, #golang_canvas) :is(#python-stdin, #golang-stdin) {
+:is(#python_canvas, #golang_canvas,
+    #sql-canvas) :is(#python-stdin, #golang-stdin,
+    #sql-stdin) {
     min-height: 90px;
 }
 
-:is(#python-output, #golang-output) {
+:is(#python-output, #golang-output, #sql-output) {
     height: 260px;
     overflow: auto;
     padding: 12px;
@@ -45,7 +51,7 @@
     overflow-wrap: anywhere;
 }
 
-:is(#python-output, #golang-output) :is(.python-error, .golang-error) {
+:is(#python-output, #golang-output, #sql-output) :is(.python-error, .golang-error, .sql-error) {
     color: var(--danger-text);
 }
 

@@ -16,3 +16,4 @@ data/raw/
 data/processed/
 bin/
 agents/images/
+secrets/cloudflared-token.txt

@@ -13,6 +13,7 @@ export const Theme = {
         } catch {
             // 儲存空間受限時，仍可在目前頁面切換。
         }
+        // 使用事件委派
         this.apply();
         document.querySelectorAll('[data-theme-toggle]').forEach(button => {
             button.addEventListener('click', () => this.toggle());
@@ -26,7 +27,7 @@ export const Theme = {
             this.apply();
         });
     },
-
+    // 深淺色優先跟隨使用者設定
     apply() {
         const mode = this.manualMode || (this.systemPreference.matches ? 'dark' : 'light');
         document.documentElement.dataset.colorMode = mode;
@@ -47,7 +48,7 @@ export const Theme = {
             // 不讓儲存失敗中斷使用者操作。
         }
     },
-
+    // 取得目前主題的CSS變數色碼（適合提供給Chart.js/Canvas等繪圖元件動態讀色）
     colors() {
         const style = getComputedStyle(document.documentElement);
         return {

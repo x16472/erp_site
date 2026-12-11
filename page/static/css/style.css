@@ -146,6 +146,31 @@
     --public-theme-surface: #ffffff;
 }
 
+/* 插圖外層卡片容器 */
+.illustration {
+    /* 啟用 Grid 排版 */
+    display: grid;
+    /* 讓內部元素水平與垂直皆置中 */
+    place-items: center;
+    /* 設定與下方元素的間距 */
+    margin-bottom: 0px;
+    /* 固定容器寬度*/
+    width: 55px;
+    /* 固定容器高度*/
+    height: 55px;
+    /* 確保陰影不會被裁切 */
+    overflow: visible;
+}
+
+/* 容器內的 SVG 圖形 */
+.illustration svg {
+    /* 寬度隨外層容器撐滿（360px） */
+    width: 100%;
+    /* 高度自動 */
+    height: auto;
+    display: block;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -932,10 +957,12 @@ footer a {
 }
 
 .portal-card.wide {
+    /*較寬的區域*/
     grid-column: span 8;
 }
 
 .portal-card.narrow {
+    /*較窄的區域*/
     grid-column: span 4;
 }
 
@@ -3551,9 +3578,11 @@ textarea::placeholder {
         grid-template-columns: repeat(2, 1fr);
     }
 
+
     .portal-card,
     .portal-card.wide,
     .portal-card.narrow {
+        /* 從最左邊一路橫跨到最右邊 */
         grid-column: 1/-1;
     }
 
