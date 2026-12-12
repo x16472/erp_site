@@ -2,7 +2,7 @@
 
 銀盾共同體營運中心整合企業官網、員工工作台與 MIS 後台，提供出勤管理、營運填報、教育訓練與企業宣導功能。前端使用原生 HTML、CSS 與 JavaScript，後端由 Go 提供 HTTP、程序管理與 SQL Server 存取，Python 3.11 透過私有 gRPC 執行既有業務邏輯，業務資料存放於 SQL Server。
 
-目前以 OMV 上的 Alpine Linux 容器部署網站，搭配 Cloudflare Tunnel 與既有 MSSQL 容器。Go 管理 Python 3.11 gRPC 工作程序，Jenkins 在容器內執行測試及映像建置，詳見 [Jenkins 與 OMV 容器部署](backend/docs/jenkins-omv.md)。另保留 Windows 本機啟動與 [OMV systemd 替代部署方式](backend/docs/omv-systemd.md)。
+目前提供 OMV 上的 Alpine Linux 容器部署設定，搭配 Cloudflare Tunnel 與既有 MSSQL 容器。Go 管理 Python 3.11 gRPC 工作程序，Jenkins 在容器內執行靜態檢查及映像建置，詳見 [Jenkins 與 OMV 容器部署](backend/docs/jenkins-omv.md)。另保留 Windows 本機啟動與 [OMV systemd 替代部署方式](backend/docs/omv-systemd.md)。本文件依專案原始碼與設定整理，不代表已確認正式環境的部署狀態。
 
 ## 功能總覽
 
@@ -13,10 +13,10 @@
 | 工作台與出勤 | 伺服器校時、出勤狀態、上下班打卡與常用入口 |
 | 員工管理 | 組織架構、員工搜尋與明細、員工照片、部門維護及打卡紀錄查詢 |
 | 營運填報 | 日報提交、個人紀錄搜尋、日期／狀態篩選、重新整理、補件回覆及管理端審閱 |
-| 教育訓練 | 分類練習、伺服器校時倒數模擬考、自動儲存與到期交卷、續作、錯題本及術科申論 |
+| 教育訓練 | 分類練習、伺服器校時倒數模擬考、自動儲存與到期交卷、續作、錯題本、術科申論及 SOP 文件查閱 |
 | 文件與題庫 | 來源文件同步與狀態維護、題目草稿審核、科目與章節維護、題目發布與停用 |
-| 工作面板 | SD 參數讀取、Python 3.11 瀏覽器 Playground、Go WASM Playground 與俄羅斯方塊 |
-| 企業宣導 | YouTube、BiliBili、ニコニコ、Douyin、TikTok 分頁播放與標題解析，以及 YouTube 縮圖下載 |
+| 工作面板 | SD 參數讀取、Go WASM Playground、Python 3.11 瀏覽器 Playground；SQL Playground 目前為未完成的介面骨架 |
+| 企業宣導與遊戲 | YouTube、BiliBili、ニコニコ、Douyin、TikTok 分頁播放與標題解析、YouTube 縮圖下載，以及俄羅斯方塊、小精靈與星際戰機 |
 | 穿越冒險 RPG | 員工身分穿越異世界冒險，同事映射為劇中 NPC，包含探險、對話、生活打工、回合戰鬥與多結局章節；MIS 提供視覺化劇本工作區 |
 | MIS 後台 | 官網設定、資料表查閱、營運與申論審核、教育資料管理、冒險世界劇本設計與版本發布 |
 
@@ -64,14 +64,13 @@ Python 保留輸入驗證、工作階段、CSRF、教育訓練、文件解析及
 
 ```text
 erp_site/
-├─ backend/                      # Go／Python 後端、gRPC、測試、部署及後端文件
+├─ backend/                      # Go／Python 後端、gRPC、部署及後端文件
 │  ├─ cmd/erp/main.go            # Go 網站入口
 │  ├─ internal/                  # 設定、HTTP 與程序管理
 │  ├─ rpc/、proto/               # Go／Python 共用 gRPC 契約
 │  ├─ src/erp/                   # Python 業務與文件解析
-│  ├─ tests/                     # Python 單元測試
 │  ├─ deploy/、docs/             # 部署範本與操作文件
-│  └─ tools/generate_rpc.py      # gRPC 程式產生器
+│  └─ tools/                     # gRPC 程式產生器與手動打卡工具
 ├─ page/                         # 官網、前後台頁面與靜態資源
 │  ├─ static/
 │  │  ├─ css/                   # 共用與各頁樣式表
@@ -88,7 +87,7 @@ erp_site/
 └─ dockerfile、docker-compose.yml # Alpine Linux 與 Cloudflare Tunnel 容器
 ```
 
-資料庫實體表遵循*專案內*`DATABASE.md`的開發規範，既有`API`使用的`Company_*`名稱由相容檢視表提供。資料庫重新建置，搬移、回復、盤點及演練工具已移除；建表與初始資料保留於 database/。
+資料庫實體表遵循 [資料庫規範](agents/DATABASE.md)，既有 API 使用的 `Company_*` 名稱由相容檢視表提供。資料庫搬移、回復、盤點及演練工具已移除；建表與初始資料保留於 `database/`。專案目前不保留自動測試目錄。
 
 ## 環境設定
 
@@ -117,7 +116,7 @@ erp_site/
 - Jenkins agent 標籤為 `linux-docker`，安裝 Git、Docker Engine 與 Compose v2。pipeline 執行 Go vet 靜態檢查與網站映像建置，自動測試檔案及其 CI 階段已依指示移除。
 - `.env` 於執行時唯讀掛載到 `/app/.env`，不進入映像；資料庫位址使用容器可連線的 OMV 主機位址與 MSSQL 已發布埠，不能使用 `127.0.0.1` 代表另一個容器。
 - `data/` 掛載至 `/app/data`；員工照片使用 `staff_photos` named volume，保留重建後的資料。
-- Go 監聽 `8080`，主機也發布 `8080`。Cloudflare Tunnel 使用同一 Compose 網路的 `http://erp_service:8080`。
+- Go 監聽 `8080`，主機僅發布 `127.0.0.1:8080`，供主機本機存取。Cloudflare Tunnel 使用同一 Compose 網路的 `http://erp_service:8080`。
 - Tunnel token 存放於未納入版控的 `secrets/cloudflared-token.txt`；Cloudflare 後台設定公開網域路由。外部 HTTPS 由 Cloudflare 提供，容器之間使用 HTTP。
 - 容器包含 LibreOffice Writer、Tesseract 英文與繁體中文資料；PyMuPDF 1.26.4 在 Alpine 由原始碼編譯，首次建置需較多時間與記憶體。
 - 健康檢查使用 `/api/health`，涵蓋 Python 與 SQL Server；網站健康後才啟動 Tunnel。Docker 健康檢查失敗本身不會觸發容器重啟。
@@ -150,7 +149,7 @@ go build -trimpath -o bin/erp-site.exe ./backend/cmd/erp
 
 `--check` 檢查 Python 版本與套件匯入，不連線資料庫。一般啟動必須先備妥既有或已初始化的 SQL Server。`start.bat` 預設使用 `0.0.0.0:80`，`start.sh` 預設使用 `0.0.0.0:8080`；命令列 `--host`／`--port` 優先於作業系統環境變數 `WEB_HOST`／`WEB_PORT`。`ERP_PYTHON` 或 `--python` 可指定 Python 3.11 的絕對路徑；這些啟動變數不從 `.env` 載入。
 
-Windows 的 `start.bat` 預設啟用 `--allow-lan-http`，供內網 IP 直接使用 HTTP。此模式只接受私有或回送來源，登入 Cookie 保留 HttpOnly 與 SameSite，讓一般 HTTP 可以保存工作階段。使用 TLS 憑證或 `--tls-proxy` 時會自動停用內網 HTTP 模式並使用 Secure Cookie；不要把沒有 HTTPS 代理的直接內網連線當成 TLS 代理。
+`start.bat` 與 `start.sh` 都會傳入 `--allow-lan-http`，供 HTTP 啟動使用。命令列解析仍限制此模式的監聽位址，但目前 Go HTTP 層的私有／回送來源檢查已註解停用，不能視為來源存取控制。登入 Cookie 保留 HttpOnly 與 SameSite；目前只有 Go 直接處理 TLS 時設定 Secure，`--tls-proxy` 或 Cloudflare Tunnel 的 HTTP 轉送不會使其自動帶上 Secure。部署時的來源隔離由實際網路設定負責，Compose 主機埠僅綁定回送位址。
 
 啟動紀錄會列出實際 `.env` 路徑及資料庫主機／名稱，不輸出帳密。網站使用專案根目錄的 `.env`，不自動切換或建立其他資料庫。若 Python 來源路徑失效，先修復 `.venv`，再以 `start.bat --check` 檢查；本機目前的 Python 3.11.9 來源位於 `.deps/python-runtime/`，此目錄已是執行相依，不能當成臨時測試檔刪除。
 
@@ -185,10 +184,10 @@ Windows 的 `start.bat` 預設啟用 `--allow-lan-http`，供內網 IP 直接使
 網站仍在執行時，可先產生待替換檔案，避免直接覆寫使用中的執行檔：
 
 ```powershell
-go build -trimpath -o bin/erp-site.exe ./backend/cmd/erp
+go build -trimpath -o bin/erp-site-next.exe ./backend/cmd/erp
 ```
 
-編譯成功後，於維護時段停止原服務、保留原執行檔備份，將待替換檔改為 `bin/erp-site.exe`，再沿用原本參數啟動。重啟後檢查 `/api/health` 並重新登入。`.codex-tmp/erp-site-publish.exe` 是先前排查發布問題時的暫存編譯產物，不會被 `start.bat` 自動選用；`.codex-tmp/` 已排除於 Git 與 Docker 建置內容。
+編譯成功後，於維護時段停止原服務、保留原執行檔備份，將 `bin/erp-site-next.exe` 改為 `bin/erp-site.exe`，再沿用原本參數啟動。重啟後檢查 `/api/health` 並重新登入。`start.bat` 固定使用 `bin/erp-site.exe`，不會自動選用其他編譯產物；`.codex-tmp/` 已排除於 Git 與 Docker 建置內容。
 
 協作時若要執行 `go build`，應事先提醒 Phoenix，完成後說明編譯入口、輸出路徑，以及是否已替換執行檔或重啟；編譯成功不代表已部署。
 
@@ -200,9 +199,9 @@ go build -trimpath -o bin/erp-site.exe ./backend/cmd/erp
 | `/employee-login.html` | 員工登入，選擇上班打卡或僅進入系統 |
 | `/home.html` | 員工工作台、出勤狀態與常用入口 |
 | `/sales.html` | 提交營運日報、查看審閱結果與回覆補件 |
-| `/exam.html` | 學科刷題、模擬考、未完成題組續作、錯題本與術科申論 |
-| `/workflow.html` | SD 參數讀取、Python 3.11 與 Go 瀏覽器 Playground、俄羅斯方塊、穿越冒險 RPG（`pl5`） |
-| `/game.html` | 五個影音平台分頁、影片標題、原站連結與 YouTube 縮圖下載 |
+| `/exam.html` | 學科刷題、模擬考、未完成題組續作、錯題本、術科申論與 SOP 文件查閱 |
+| `/workflow.html` | SD 參數讀取、Go 與 Python 3.11 瀏覽器 Playground、SQL Playground 骨架（`pl4`）、穿越冒險 RPG（`pl5`） |
+| `/game.html` | 五個影音平台、影片標題、原站連結、YouTube 縮圖下載，以及俄羅斯方塊、小精靈與星際戰機 |
 | `/staff.html` | 員工組織、明細、部門與打卡紀錄管理 |
 | `/mis.html` | 官網設定、資料查閱、營運與教育訓練管理、冒險世界劇本設計與版本發布 |
 
@@ -214,7 +213,9 @@ go build -trimpath -o bin/erp-site.exe ./backend/cmd/erp
 
 工作面板可由側邊導覽及員工工作台的快捷入口開啟。包含 [Python Playground](page/docs/python-playground.md) 與 [Go Playground](page/docs/golang-playground.md)。兩者在瀏覽器執行，套件安裝／快取不會修改後端環境；Go WASM 為附屬程式，來源檔是 `page/tools/go-playground/playground_js_wasm.go`，與網站入口 `backend/cmd/erp/main.go` 分開建置。
 
-俄羅斯方塊提供接下來五個方塊預覽，以及 `C`／`Shift` 儲存或交換方塊；每次方塊落定前只能儲存／交換一次。方向鍵控制移動與旋轉，空白鍵直落，`P` 暫停。切離遊戲分頁會自動暫停，輸入欄位取得焦點時不接管鍵盤事件。穿越冒險入口為 `/workflow.html` 的第五分頁（`pl5`），與其他工作面板共用分頁切換控制器。
+SQL Playground 位於第四分頁（`pl4`），目前 `canvas/sql.js` 只有初始化骨架，`canvas/sql-worker.js` 為空檔，尚未實作 SQL 執行、重設或資料持久化。頁面上列出的 SQLite 指令與伺服器根目錄儲存文字不代表已提供功能；詳見 [SQL Playground 現況](page/docs/sql-playground.md)。穿越冒險入口為第五分頁（`pl5`），與其他工作面板共用分頁切換控制器。
+
+`/game.html` 另有 `teris`、`pacman`、`fight` 三個遊戲分頁，由 `game.js` 依首次切入載入對應模組，切走時暫停遊戲。俄羅斯方塊提供接下來五個方塊預覽與儲存／交換；小精靈提供方向鍵／WASD 與觸控移動；星際戰機提供移動、射擊、五種武器與技能。操作鍵與檔案位置見 [前端版面與主題維護](page/docs/frontend-layout.md)。
 
 ### 多平台宣導影音
 
@@ -344,8 +345,9 @@ docker compose config --quiet
 | 影音無法取得標題或回傳 503 | 確認員工登入、平台與網址是否相符，以及伺服器至來源平台的網路連線；來源拒絕存取時可稍後重試 |
 | 影片有標題但無法播放，或只顯示原站連結 | 使用各平台的原站連結；短網址可改貼完整影片網址，並確認來源的登入、地區與嵌入限制 |
 | Playground 無法載入 | 依 Python／Go Playground 文件確認瀏覽器執行環境與 WASM 資源 |
+| SQL Playground 無法執行 | 目前僅有介面與初始化骨架，SQL Worker 尚未實作；不是 SQL Server 連線設定問題 |
 | YouTube 縮圖沒有部分尺寸或無法下載 | 僅顯示實際可用尺寸；確認可連線至 `i.ytimg.com`，直接下載失敗時使用「開啟縮圖」另存圖片 |
-| 修改程式或 `.env` 後容器仍使用舊設定 | 重新建置 image 並更新容器 |
+| 修改程式或 `.env` 後容器仍使用舊設定 | 程式與靜態資源須重新建置映像並更新容器；僅更新掛載的 `.env` 時重啟網站容器即可 |
 
 特別感謝 Codex、ChatGPT 與 Grok 在開發過程中提供協助。
 

@@ -37,7 +37,7 @@
 
 ## 工作面板的穿越冒險
 
-穿越冒險位於 `page/workflow.html` 的第五分頁 `section#pl5`，由 `panel.js` 與其他工作面板分頁共同控制顯示；`workflow.js` 組合 SD 工具、Canvas 及冒險控制器；`adventure.js` 以 ES Module 載入，首次切入才取得員工、世界與存檔資料。`game.html` 保留五個影音分頁，不載入冒險或俄羅斯方塊腳本。
+穿越冒險位於 `page/workflow.html` 的第五分頁 `section#pl5`，由 `panel.js` 與其他工作面板分頁共同控制顯示；`workflow.js` 依序對應 SD 工具、Go、Python、SQL Playground 與冒險控制器。SQL 分頁目前只有介面與初始化骨架，詳見 [SQL Playground 現況](sql-playground.md)。`adventure.js` 以 ES Module 載入，首次切入才取得員工、世界與存檔資料。`game.html` 提供五個影音與三個遊戲分頁，不載入冒險腳本。
 
 存檔選擇區使用 `style.css` 的 `workflow-panel`；進入存檔後使用題庫維護及員工管理的 `staff-manager-workspace workspace-layout`，側欄沿用 `organization-pane`，主區沿用 `staff-master-detail`、`staff-directory-pane` 與 `staff-detail-pane`，分別顯示角色資訊、場景操作與敘事歷程。卡片、按鈕、表單與分頁沿用 `portal-card`、`card-head`、`btn`、`form-grid` 與 `admin-tabs`，不再引用 `adventure.css`。共用樣式表只補充 `pl5` 的排列、進度條、原生建立角色對話框及手機內容切換。MIS 的流程畫布仍使用 `adventure-editor.css`，維持原有縮放、節點與連線樣式。
 
@@ -53,8 +53,20 @@ MIS 題庫的檢視篩選與批次分類操作分開。先選科目才啟用章�
 
 `panel.js` 完成顯示切換後發出 panelchange，影音與工作面板依目標分頁更新。workflow.js 只載入目前開啟的工具模組，各分頁初始化失敗互不阻擋；Go／Python 的實際執行環境狀態顯示於各自面板。穿越冒險的頭像為選用元素，缺少圖片區域時仍可呈現角色與存檔。
 
-`game.js` 比照 `workflow.js` 依 `panelchange` 動態載入目前影音分頁，快取各分頁的載入結果，避免重複綁定。五個平台模組為 `media/youtube.js`、`media/bilibili.js`、`media/niconico.js`、`media/douyin.js`、`media/tiktok.js`；共用播放器位於 `media/player.js`，YouTube 縮圖模組位於 `media/youtube_thumbnail.js`。單一平台載入失敗不會阻擋其他分頁；離頁時中止已載入播放器的請求。
+`game.js` 先透過 `requireEmployee()` 確認員工身分，再依 `panelchange` 動態載入目前影音或遊戲分頁，快取各分頁的載入結果，避免重複綁定。五個平台模組為 `media/youtube.js`、`media/bilibili.js`、`media/niconico.js`、`media/douyin.js`、`media/tiktok.js`；共用播放器位於 `media/player.js`，YouTube 縮圖模組位於 `media/youtube_thumbnail.js`。單一分頁載入失敗不會阻擋其他分頁；切換時呼叫其他控制器的 `deactivate()`，離頁呼叫 `dispose()`。
 
 影音頁五個平台使用相同的請求與播放器生命週期。首次開啟分頁會載入保存或表單預填的網址；切換時卸載隱藏播放器，避免背景聲音。新的解析請求取消舊請求，失敗時清除舊播放器及影片資訊；縮圖工具保留獨立操作。PNG 參數讀取會驗證完整檔頭與區塊邊界，切換檔案捨棄過期結果，預覽網址於替換或離開頁面時釋放。
 
 Go 對 HTML、JavaScript、CSS 回傳 Cache-Control: no-cache，讓瀏覽器重新驗證未帶版本號的模組，避免新 HTML 搭配舊 JS。套用此後端設定需重建及重啟 Go；首次切換既有舊快取時可使用強制重新整理。
+
+## 影音頁的 Canvas 遊戲
+
+三個遊戲位於 `game.html`，與影音共用分頁生命週期；原始碼位於 `page/static/js/canvas/`，共用畫布工具為 `setup.js`。版面使用 `canvas.css`、`teris.css` 與 `fight.css`。
+
+| 分頁 ID | 模組 | 操作 |
+| --- | --- | --- |
+| `teris` | `teris.js` 的 `TetrisGame` | WASD／方向鍵移動與旋轉，空白鍵直落，C／R 儲存或交換，P／Pause 暫停 |
+| `pacman` | `pacman.js` 的 `PacmanGame` | WASD／方向鍵移動，觸控畫面四個方向區域，P／Pause 暫停 |
+| `fight` | `fight.js` 的 `StarFighterGame` | WASD／方向鍵移動，空白鍵／Z 射擊，1～5 切換武器，Q／E／R／F 使用技能，P／Pause 暫停 |
+
+遊戲事件須限制在自己的啟用分頁；切換分頁暫停，離頁釋放事件及動畫資源。以上依 HTML 與控制器原始碼整理，未在本次文件更新重新驗證實際遊戲操作。

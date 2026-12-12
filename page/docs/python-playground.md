@@ -23,11 +23,11 @@
 
 ## 檔案與隔離
 
-- `page/workflow.html`：保留原有外殼與分頁，僅填入第三分頁及調整遊戲相關 ID、資源引用。
+- `page/workflow.html`：Python 位於第三分頁 `pl3`，Go 位於 `pl2`，SQL 骨架位於 `pl4`，穿越冒險位於 `pl5`。
 - `page/static/js/canvas/python.js`：`python_canvas` 介面、Worker 生命週期、命令歷史與 Cookie。
 - `page/static/js/canvas/python-worker.js`：Python 執行、套件安裝、標準輸入、輸出上限與公開資產快取。
 - `page/static/css/python.css`：限定 `python_canvas` 的少量排版，沿用共用色彩與元件。
-- `page/static/js/canvas/teris.js` 與 `page/static/css/teris.css`：畫布為 `teris_canvas`，其他 ID 使用 `teris-` 前綴；JavaScript 使用區域作用域，CSS 限定第四分頁。離開遊戲會暫停，鍵盤事件只作用於遊戲分頁。
+- 遊戲入口目前位於 `page/game.html`，由 `game.js` 載入 `canvas/teris.js`、`canvas/pacman.js` 與 `canvas/fight.js`；不由 Python 分頁載入。Canvas 畫布與鍵盤事件維持各遊戲的範圍，詳見 [前端版面與主題維護](frontend-layout.md)。
 
 ## 已驗證
 

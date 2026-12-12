@@ -26,7 +26,7 @@ Cloudflared 映像以非 root 使用者執行；Compose 的檔案型 secret 直�
 
 在 Cloudflare Tunnel 後台新增網站的公開網域路由，Service 設為 `HTTP`，URL 設為 `erp_service:8080`。不使用 `localhost:8080`，因為 localhost 在 cloudflared 容器內指向自身。Tunnel 需要 OMV 對外連線；不需要為 Tunnel 額外發布主機連接埠。此設定使用官方 [`--token-file`](https://developers.cloudflare.com/tunnel/reference/run-parameters/) 參數。
 
-Compose 設定 `ERP_TLS_PROXY=1`，容器內的 HTTP 只供受隔離的反向代理使用；主機埠僅發布於 `127.0.0.1:8080`，供 OMV 本機健康檢查，不再向內網公開明文登入入口。瀏覽器請使用 Tunnel 的 HTTPS 網域，工作階段 Cookie 強制設定 Secure。Cloudflare 的帳號、網域與路由需在實際後台設定，本次程式修改不會自動建立。
+Compose 設定 `ERP_TLS_PROXY=1`，容器內的 HTTP 供反向代理使用；主機埠僅發布於 `127.0.0.1:8080`，供 OMV 本機健康檢查。瀏覽器請使用 Tunnel 的 HTTPS 網域。目前 Go 僅在直接收到 TLS 請求時設定 Secure Cookie；本配置由 cloudflared 以 HTTP 轉送，因此 Go 回傳的工作階段 Cookie 不會自動包含 Secure。`--tls-proxy` 目前控制監聽設定，不能視為 Cookie Secure 或來源過濾的保證，詳見 [Go 後端設計](go-backend.md)。Cloudflare 的帳號、網域與路由需在實際後台設定，專案設定不會自動建立。
 
 ## 建置與啟動
 

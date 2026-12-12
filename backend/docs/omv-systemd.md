@@ -2,7 +2,7 @@
 
 此文件保留為主機直接執行的替代方案。2026-11-03 起主要部署改為 Alpine Linux 容器與 Cloudflare Tunnel，請見 [Jenkins 與 OMV 容器部署](jenkins-omv.md)；兩種方案不可同時占用 8080。
 
-部署目標為 OMV 主機 `10.10.0.4`，網站由主機上的 Go 提供，Python 3.11 由 Go 以 gRPC 管理，連線至同一主機 Docker 容器對外發布的 MSSQL `10.10.0.4:1433`。網站預設只監聽 `127.0.0.1:8080`，由 HTTPS 反向代理提供瀏覽器入口；HTTPS／tls-proxy 模式的工作階段 Cookie 會設定 Secure；內網 HTTP 模式不設定 Secure。若直接由 Go 提供 HTTPS，請設定 `WEB_HOST`、`ERP_TLS_CERT` 與 `ERP_TLS_KEY`，並確認憑證對應實際網域。目前 start.sh 明確啟用內網 HTTP 模式，僅供直接私有／回送來源測試；正式 HTTPS 代理部署仍須設定 `ERP_TLS_PROXY=1` 並隔離代理至網站之間的連線。
+部署目標為 OMV 主機 `10.10.0.4`，網站由主機上的 Go 提供，Python 3.11 由 Go 以 gRPC 管理，連線至同一主機 Docker 容器對外發布的 MSSQL `10.10.0.4:1433`。systemd 範本設定只監聽 `127.0.0.1:8080`，由 HTTPS 反向代理提供瀏覽器入口。若直接由 Go 提供 HTTPS，請設定 `WEB_HOST`、`ERP_TLS_CERT` 與 `ERP_TLS_KEY`，並確認憑證對應實際網域。目前只有 Go 直接收到 TLS 請求才設定 Secure Cookie；代理以 HTTP 轉送時，即使設定 `ERP_TLS_PROXY=1` 也不會自動加入 Secure。`start.sh` 傳入 `--allow-lan-http`，但 HTTP 層來源檢查目前已註解停用；代理至網站之間的來源隔離仍須由監聽位址、網路與防火牆實際設定，詳見 [Go 後端設計](go-backend.md)。
 
 以下為在 OMV 上手動執行的部署步驟，範例專案路徑為 `/opt/erp_site`。若使用 OMV 資料磁碟的實際路徑，請一併調整所有命令，以及服務範本中的 `RequiresMountsFor`、`WorkingDirectory` 和 `ExecStart`。
 

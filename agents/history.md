@@ -469,3 +469,15 @@ Phoenix 確認 game.html 的 JS 比照 workflow.js，依影音分頁拆分並延
 各分頁快取同一份初始化 Promise；快速切換時不重複綁定，不讓晚到的載入結果啟動隱藏播放器。切換先卸載舊 iframe，返回時恢復已取得的影片；模組失敗只影響該平台，離頁時中止已載入播放器的請求。同步 README、前端版面與頁面維護文件，修正舊縮圖模組路徑與現行載入行為。
 
 驗證：8 份本次 ESM 語法、13 處相對模組引用與大小寫檢查通過。以本機假資料與真實瀏覽器確認初次僅載入 YouTube／共用依賴，其他四平台首次切入才載入；第一輪所有平台及共用模組皆只請求一次。檢查快速切換、舊 iframe 卸載、返回還原、縮圖無效輸入、影片解析失敗後恢復。另模擬 Douyin 模組 HTTP 503，確認顯示該平台錯誤後仍能切入 BiliBili；未連線正式 API／資料庫或實際第三方影音。未新增自動測試檔、未改動後端或部署；預覽截圖存於 .codex-tmp/media-lazy-preview.png。
+
+## 2026-12-12｜依目前專案內容同步 README 與操作文件
+
+依 Phoenix 要求核對實際目錄、Go／Python 入口、前端控制器、Compose、Dockerfile 與 Jenkinsfile，只更新文件。
+
+- README 修正已移除測試目錄、CI 靜態檢查、Compose 回送位址埠映射、待替換執行檔名稱及設定更新方式。
+- 工作面板第四分頁改列 SQL Playground 骨架；新增 page/docs/sql-playground.md，說明空 Worker、尚無 SQL 執行或持久化，避免把 HTML 提示當成完成的功能。
+- 同步前端版面、Python Playground 與頁面維護指引，將俄羅斯方塊、小精靈、星際戰機列於 game.html；補齊 SOP、MIS 分頁與模組入口現況。
+- 後端與兩份部署文件如實描述目前 Secure Cookie 只依直接 TLS 設定，以及來源檢查已註解停用；未修改安全機制或其他程式。
+- CHANGELOG 保留既有歷史版本內容，不將舊 Windows 容器紀錄覆寫為現行配置。
+
+驗證範圍：核對文件中的本機連結、分頁與模組對應，執行 git diff --check。未執行編譯、自動測試、服務啟動、資料庫存取、容器建置或遠端部署；未修改 .env、執行檔與資料。

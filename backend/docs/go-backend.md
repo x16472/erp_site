@@ -2,7 +2,7 @@
 
 `backend/cmd/erp/main.go` 是唯一服務入口，`page/tools/go-playground/playground_js_wasm.go` 僅供瀏覽器 WASM 工具。舊 backend/app.py 的 HTTP 服務由 Go 取代；API 業務轉移至 backend/src/erp/api.py、domain.py，其他文件／影音／輸入模組一併搬到 backend/src/erp。backend/data.py 的 SQL 驅動與 DDL 已由 database/data.go 與 database 腳本取代。
 
-Go 提供頁面白名單、靜態檔案邊界檢查、HTTP 限流、請求大小與期限；API 的方法、路徑、標頭與本文透過 protobuf 傳給 Python。重複 Set-Cookie 逐筆保留，並強制加入 Secure，瀏覽器登入需使用 HTTPS。GET、POST、DELETE 沿用既有契約，工作階段與 CSRF 驗證仍由 Python 業務層執行。
+Go 提供頁面白名單、靜態檔案邊界檢查、HTTP 限流、請求大小與期限；API 的方法、路徑、標頭與本文透過 protobuf 傳給 Python。重複 Set-Cookie 逐筆保留，目前 Secure 旗標只依 Go 收到的請求是否具有 TLS（`r.TLS != nil`）設定；反向代理以 HTTP 轉送時不會自動加入 Secure。GET、POST、DELETE 沿用既有契約，工作階段與 CSRF 驗證仍由 Python 業務層執行。
 
 HTTP 預設只監聽 `127.0.0.1`。直接提供 HTTPS 時設定 `--host`、`--port`、`--tls-cert` 與 `--tls-key`；憑證與私鑰也可透過 `ERP_TLS_CERT`、`ERP_TLS_KEY` 指定，最低支援 TLS 1.2。由 Cloudflare Tunnel 等反向代理提供 HTTPS 時，使用 `--tls-proxy` 或 `ERP_TLS_PROXY=1` 明確允許非回送位址的 HTTP 監聽，並以容器網路或防火牆隔離後端埠；程式不依據用戶端傳入的轉送標頭判定信任。HTTP 監聽衝突與 TLS 憑證錯誤會在資料庫工作前回報。
 
@@ -13,6 +13,8 @@ HTTP 預設只監聽 `127.0.0.1`。直接提供 HTTPS 時設定 `--host`、`--po
 兩個 gRPC 服務綁定 IPv4 回送位址，不公開容器連接埠。每次啟動使用隨機權杖驗證，資料庫操作還需符合 Go 發出的 request scope。日期、小數、位元組與大整數採明確 JSON 型別標記，不用浮點數承載奈秒時間戳。Go 私有端點提供管理員驗證資料給可信任的 Python 程序，HTTP 回應不含帳密或 SQL 錯誤細節。
 
 Go 停止時先停止背景 SOP 同步與長時間同步請求，取消其資料庫範圍並回復未提交交易；已提交的變更仍會保留。一般 API 等待完成，HTTP 清理期限為 90 秒；之後通知 Python 停止，逾時則回收子程序。systemd 與 Compose 的停止期限為 110 秒，涵蓋 HTTP 與子程序清理。Python 監測父程序 stdin EOF 防止孤兒程序。Python 意外停止會讓 Go 結束，由 systemd／Compose 重新啟動。單一服務目前仍只使用一個 Python 工作程序；不支援共享記憶體工作階段的多副本部署。
+
+`start.bat` 預設監聽 `0.0.0.0:80`，`start.sh` 預設監聽 `0.0.0.0:8080`，兩者都傳入 `--allow-lan-http`。目前 HTTP 層的私有／回送來源檢查已註解停用，命令列的監聽位址限制仍保留；此旗標不能取代防火牆或代理網路隔離。以上依 2026-12-12 原始碼核對，未在本次修改 HTTP 或 Cookie 行為。
 
 ## 資料庫相容性
 
