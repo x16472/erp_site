@@ -44,6 +44,7 @@ COPY backend/__init__.py ./backend/__init__.py
 FROM app_base AS runtime
 COPY --from=go_build /out/erp-site ./bin/erp-site
 COPY page/ ./page/
+COPY database/ ./database/
 COPY start.sh ./start.sh
 RUN sed -i 's/\r$//' start.sh \
     && chmod 755 start.sh bin/erp-site \

@@ -720,7 +720,6 @@ def validate_media(payload: dict[str, Any]) -> dict[str, str]:
                         path,
                     )
                     video_id = match[1] if match else ""
-
             if video_id:
                 embed_url = f"https://www.tiktok.com/player/v1/{video_id}?autoplay=0"
                 watch_url = (
@@ -728,7 +727,6 @@ def validate_media(payload: dict[str, Any]) -> dict[str, str]:
                     if path.startswith("/@")
                     else f"https://www.tiktok.com/share/video/{video_id}"
                 )
-
     if original_only:
         return {
             "platform": platform,

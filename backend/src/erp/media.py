@@ -24,7 +24,6 @@ class _NoRedirect(HTTPRedirectHandler):
         """拒絕外部來源重新導向，避免繞過網址限制。"""
         return None
 
-
 class _TikTokScripts(HTMLParser):
     def __init__(self):
         """建立標題解析器的緩衝與解析狀態。"""
@@ -118,35 +117,36 @@ def video_metadata(item: dict[str, str]) -> dict[str, str]:
     deadline = time.monotonic() + 10
     title = None
     try:
-        if platform == "bilibili":
-            params = {"bvid": video_id} if video_id.startswith("BV") else {"aid": video_id[2:]}
-            payload = _read_json(_fetch("https://api.bilibili.com/x/web-interface/view?" + urlencode(params), deadline))
-            if payload.get("code") != 0:
-                raise MetadataUnavailable("BiliBili 無法提供這部影片的標題，影片可能不公開或來源限制存取")
-            title = payload.get("data", {}).get("title")
-        elif platform == "niconico":
-            content = _fetch(f"https://ext.nicovideo.jp/api/getthumbinfo/{video_id}", deadline)
-            if b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper():
-                raise MetadataUnavailable("ニコニコ回傳的影片資訊格式不正確")
-            root = ElementTree.fromstring(content)
-            if root.get("status") != "ok":
-                raise MetadataUnavailable("ニコニコ找不到這部影片，或影片未公開")
-            title = root.findtext("./thumb/title")
-        elif platform == "douyin":
-            endpoint = "https://open.douyin.com/api/douyin/v1/video/get_iframe_by_video?"
-            payload = _read_json(_fetch(endpoint + urlencode({"video_id": video_id}), deadline))
-            if payload.get("err_no") != 0:
-                raise MetadataUnavailable("Douyin 無法提供這部影片的標題，影片可能未公開或已移除")
-            title = payload.get("data", {}).get("video_title")
-        elif platform == "tiktok":
-            content = _fetch(f"https://www.tiktok.com/embed/v2/{video_id}", deadline)
-            title = _tiktok_caption(content, video_id)
-            if title is None:
-                endpoint = "https://www.tiktok.com/oembed?" + urlencode({"url": item["watch_url"]})
+        match platform:
+            case "bilibili":
+                params = {"bvid": video_id} if video_id.startswith("BV") else {"aid": video_id[2:]}
+                payload = _read_json(_fetch("https://api.bilibili.com/x/web-interface/view?" + urlencode(params), deadline))
+                if payload.get("code") != 0:
+                    raise MetadataUnavailable("BiliBili 無法提供這部影片的標題，影片可能不公開或來源限制存取")
+                title = payload.get("data", {}).get("title")
+            case"niconico":
+                content = _fetch(f"https://ext.nicovideo.jp/api/getthumbinfo/{video_id}", deadline)
+                if b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper():
+                    raise MetadataUnavailable("ニコニコ回傳的影片資訊格式不正確")
+                root = ElementTree.fromstring(content)
+                if root.get("status") != "ok":
+                    raise MetadataUnavailable("ニコニコ找不到這部影片，或影片未公開")
+                title = root.findtext("./thumb/title")
+            case "douyin":
+                endpoint = "https://open.douyin.com/api/douyin/v1/video/get_iframe_by_video?"
+                payload = _read_json(_fetch(endpoint + urlencode({"video_id": video_id}), deadline))
+                if payload.get("err_no") != 0:
+                    raise MetadataUnavailable("Douyin 無法提供這部影片的標題，影片可能未公開或已移除")
+                title = payload.get("data", {}).get("video_title")
+            case "tiktok":
+                content = _fetch(f"https://www.tiktok.com/embed/v2/{video_id}", deadline)
+                title = _tiktok_caption(content, video_id)
+                if title is None:
+                    endpoint = "https://www.tiktok.com/oembed?" + urlencode({"url": item["watch_url"]})
                 payload = _read_json(_fetch(endpoint, deadline))
                 title = payload.get("title")
-        else:
-            raise MetadataUnavailable("不支援的影音平台")
+            case 0:
+                raise MetadataUnavailable("不支援的影音平台")
     except (ValueError, UnicodeError, TypeError, AttributeError, ElementTree.ParseError) as exc:
         raise MetadataUnavailable("影音來源回傳的影片資訊格式不正確，請稍後重試") from exc
     if not isinstance(title, str):
