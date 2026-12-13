@@ -4,15 +4,56 @@
 
 瀏覽器經 Cloudflare HTTPS → `cloudflare/cloudflared:2026.10.5` → `http://erp_service:8080` → Go／Python → 既有 MSSQL 容器。網站映像使用 `python:3.11-alpine3.22`，目前限定 Linux x86-64（`linux/amd64`）。不需要 IIS，也不需要在 OMV 主機安裝 Go 或 Python。
 
-## Jenkins 設定
+## Jenkins 自動更新設定
 
-1. 建立標籤為 `linux-docker` 的 Linux x86-64 agent，準備 Git、Docker Engine（Linux 容器）及 Docker Compose v2；Jenkins 執行帳號需能操作 Docker daemon。
-2. 安裝 Jenkins Pipeline 與 Git 外掛。建立 Pipeline from SCM，或使用 Multibranch Pipeline，Script Path 設為根目錄 `Jenkinsfile`。私有 repository 的 SCM 憑證在 Jenkins 設定。
-3. agent 需能下載官方 Go／Python 映像、Alpine 套件、Go modules、PyPI 套件及 MuPDF 原始碼。預留原生編譯所需記憶體與磁碟空間。
-4. pipeline 依序 checkout、檢查 Compose、執行 `go_check` 的 go vet 靜態檢查，再透過 `docker compose build erp_service` 建置 `runtime`。檢查或建置失敗會停止；同一 job 不並行，整體逾時為 120 分鐘。
-5. 成功後網站映像保留於 agent 使用的 Docker daemon，標籤為 `erp-site:ci-<BUILD_NUMBER>-<完整 Git commit>`。Jenkins 保存 `image-tag.txt`、`image-id.txt`，不保存映像 tar、不推送 registry、不自動部署。Docker 建置階段可使用快取；相關來源或套件變更時會重新執行。
+Phoenix 已確認網站 Docker 部署於 OMV `10.10.0.4`。流程為 GitHub 有新提交 → Go 靜態檢查 → 建置 Alpine 映像 → 更新既有 `erp_service` → 等待健康檢查。Jenkins agent 直接使用 OMV 的既有 Docker daemon，不透過 SSH。
 
-建置不需要網站 `.env`、MSSQL 連線或 Cloudflare token。靜態檢查與建置在容器中執行，agent 不需安裝 Go 或 Python。自動測試程式及其 Docker 目標已依 Phoenix 指示移除。`.dockerignore` 排除 `.env`、`secrets/`、本機 venv 與 CI 中繼檔案。Jenkins 的紀錄保留設定不會清除 Docker 映像或快取，磁碟清理由維運規劃。
+1. 在 OMV 準備專用的 `linux-docker` agent，提供 Git、Docker CLI 及支援 `up --wait --wait-timeout` 的 Compose v2 或更新版本。不要將同標籤指派給其他 Docker 主機；Jenkins 帳號需可操作 daemon、讀取設定及寫入部署目錄。
+2. Jenkins 安裝 Pipeline 與 Git 外掛，建立一個專用 Pipeline Job，Definition 選 `Pipeline script from SCM`，SCM 選 Git。不要同時建立多個正式部署 Job。
+3. 以下資訊依本機 `origin` 與預設分支核對；無法確認的憑證 ID 留空，由管理員在 Jenkins 選取：
+
+| Job 欄位 | 設定 |
+| --- | --- |
+| Repository URL | `https://github.com/x16472/erp_site.git` |
+| Credentials ID | 留空；私有儲存庫需選取已建立的 Jenkins Git 憑證 |
+| Branch Specifier | `*/main` |
+| Script Path | `Jenkinsfile` |
+
+4. 將本次修改提交並推送 GitHub 後，手動執行一次 Job，讓 Jenkins 載入參數與輪詢設定。首次參數未填妥時，流程會在部署檢查停止；再以 `Build with Parameters` 填入下表並執行。參數宣告保留上次填入值，供後續自動觸發使用。
+
+| Pipeline 參數 | 初始值 | 用途 |
+| --- | --- | --- |
+| `OMV_DEPLOY_DIR` | 留空 | 既有 Compose 專案絕對路徑，內有 `.env`、`data/`、`secrets/` |
+| `OMV_COMPOSE_PROJECT` | 留空 | 既有 `ERP_Site` 的 Compose project 名稱，不能另外取新名稱 |
+
+可在 OMV 本機查詢 project 與掛載來源，以下不顯示 `.env` 內容：
+
+```bash
+docker inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' ERP_Site
+docker inspect --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' ERP_Site
+docker inspect --format '{{range .Mounts}}{{println .Destination .Source .Name}}{{end}}' ERP_Site
+```
+
+`OMV_DEPLOY_DIR` 以實際 `.env`、`data/` 掛載來源為準。若 agent 本身在容器內，需掛載 Docker socket，並將部署目錄以 OMV 上相同的絕對路徑掛入 agent；不能只掛入 `/workspace` 或其他別名。這些設定由 Jenkins／OMV 管理員完成，本專案不另建 Jenkins 容器。
+
+5. 初次手動執行成功後，Pipeline 約每五分鐘查詢 GitHub，只有 SCM 有新提交才觸發建置；不必設定 webhook 或將 Jenkins 對外公開。正式流程只接受 `main`；Multibranch Job 應另設 branch filter 只包含 `main`。
+6. agent 需能下載官方 Go／Python 映像、Alpine 套件、Go modules、PyPI 套件及 MuPDF 原始碼。整體逾時 120 分鐘，同一 Job 不並行；Go／Python 工具在建置容器內執行，agent 不需安裝這兩者。
+
+SCM 輪詢與 Git 憑證設定依 [Jenkins Pipeline 語法](https://www.jenkins.io/doc/book/pipeline/syntax/) 及 [Git 外掛文件](https://plugins.jenkins.io/git/)。GitHub 認證只放 Jenkins Credentials，不放網址、`.env` 或原始碼。
+
+## 自動部署的範圍與紀錄
+
+部署前核對 `ERP_Site` 的 project／service 標籤、`.env`／`data/` 掛載來源，以及 `${OMV_COMPOSE_PROJECT}_staff_photos` volume；不符即停止。如果現有照片使用自訂 volume，先確認實際配置並調整對應設定，不能為了通過檢查而建立空 volume。建置期間若容器 ID 改變，也會停止此次部署。
+
+映像標籤為 `erp-site:ci-<BUILD_NUMBER>-<完整 Git commit>`，在同一 OMV daemon 建置及執行，不推送 registry。Jenkins 保存 `image-tag.txt`、`image-id.txt` 與更新前的 `previous-image-id.txt`。不自動清除舊映像或快取；Jenkins 建置紀錄保留設定不會清除 Docker 資源。
+
+每次更新前，在 `OMV_DEPLOY_DIR/.jenkins-deploy/<BUILD_NUMBER>-<commit>/` 保存該版 `docker-compose.yml`、僅含映像標籤的 `image.env` 與更新前映像 ID。目錄排除 Git 與 build context；既有 `.env`、`data/`、token 及照片 volume 不搬入工作區或映像。`--project-directory` 固定相對掛載來源，`--env-file` 只載入映像標籤，不把網站帳密當成 Compose 插值。
+
+更新命令只指定 `erp_service`，使用 `--no-deps --no-build --pull never --wait --wait-timeout 300`。現有 cloudflared 與 MSSQL 不停止、重建或更新；不執行 `down`、`down -v`、`--remove-orphans` 或資料庫初始化。因此 GitHub 若修改 Tunnel 配置，仍須由維運另行套用。新版網站一般啟動仍依既有程式準備必要初始資料與背景同步文件。
+
+網站在 300 秒內通過健康檢查後，才更新 `.jenkins-deploy/current-release.txt` 為成功發布目錄。等待行為見 [Docker Compose up 文件](https://docs.docker.com/reference/cli/docker/compose/up/)。失敗會使 Job 失敗，但不會自動切回舊版，新容器可能仍在執行或重新啟動；先檢查狀態，再使用舊映像／上一個成功發布目錄回復。重建會中斷服務片刻，記憶體工作階段失效，員工需重新登入。
+
+Compose 保留既有 `mem_limit: 100m`、`cpus: 2`；若出現 OOM 或健康檢查失敗，由維運依實際用量判斷資源額度。自動測試程式及 Docker 測試目標仍依原指示不保留。
 
 PyMuPDF 1.26.4 的 [PyPI 發行檔](https://pypi.org/project/pymupdf/1.26.4/#files) 未提供 musllinux wheel，因此 `python_build` 階段安裝編譯工具建立 wheel，最終映像不帶入編譯工具。未更動既有 Python 相依版本；不能將此配置視為已支援 ARM。
 
@@ -38,14 +79,16 @@ docker compose build erp_service
 docker compose up -d
 ```
 
-若 Jenkins 與 OMV 共用同一個 Docker daemon，從成功建置的 `image-tag.txt` 取得映像名稱，部署時使用該標籤：
+上述直接建置方式供手動維護使用；Jenkins 已會自動部署網站。維護最近一次成功發布的版本時，先設定實際的 `OMV_DEPLOY_DIR`、`OMV_COMPOSE_PROJECT`，再使用保存配置，避免根目錄 Compose 預設標籤將網站切回舊映像：
 
 ```bash
-export ERP_IMAGE='erp-site:ci-建置編號-完整commit'
-docker compose up -d --no-build
+unset ERP_IMAGE
+release_dir=$(cat "$OMV_DEPLOY_DIR/.jenkins-deploy/current-release.txt")
+docker compose --env-file "$release_dir/image.env" --project-name "$OMV_COMPOSE_PROJECT" \
+  --project-directory "$OMV_DEPLOY_DIR" -f "$release_dir/docker-compose.yml" ps
 ```
 
-上述值必須換成實際標籤。如果 Jenkins 使用另一台 Docker 主機，需先透過既有私有 registry 或 `docker save`／`docker load` 將映像交付至 OMV；本 pipeline 未預設 registry 或傳輸帳密。
+回復先前成功版本時，將 `release_dir` 指定為該版本目錄，以相同 Compose 前置參數執行 `up -d --no-deps --no-build --pull never --wait --wait-timeout 300 erp_service`。首次接管若尚無先前發布目錄，由 Jenkins artifact 或失敗版本目錄取得 `previous-image-id.txt`，確認映像仍存在並建立回復標籤，再以原部署 Compose 明確指定該標籤；不要只重新執行失敗版本。回復不會回復已寫入的業務資料。
 
 第一次切換容器前，確認既有 systemd 網站沒有占用 8080，並由維運人員將原服務的員工照片複製至本 Compose 的 `staff_photos` volume。新的 named volume 不會自動取得舊服務檔案。`data/` 包含來源文件與快取，應放在固定且備份的 OMV 資料路徑。
 

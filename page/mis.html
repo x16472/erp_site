@@ -212,17 +212,26 @@
                         </section>
                     </section>
                     <section class="admin-panel" id="trainingPanel">
-                        <div class="queue-head">
-                            <div>
-                                <h2>來源同步與題庫分類</h2>
-                                <span class="eyebrow"> 同步&nbsp;Word、Excel&nbsp;與&nbsp;PDF；題目解析後一律進入草稿，不會直接發布。 </span>
-                            </div>
-                            <button class="btn" id="syncTraining" type="button">同步文件與題目草稿</button>
+                        <div class="portal-grid workspace-layout">
+                            <form class="portal-card">
+                                <div>
+                                    <h2>上傳來源文件</h2>
+                                    <span class="eyebrow">檔案支援&nbsp;Word、Excel&nbsp;與&nbsp;PDF</span>
+                                    <label class="btn second" for="SopDoc">上傳文件</label>
+                                    <input class="sr-only" name="doc" id="uploadDoc" type="file"></input>
+                                </div>
+                                <div>
+                                    <h2>來源同步與題庫分類</h2>
+                                    <span class="eyebrow"> 同步&nbsp;Word、Excel&nbsp;與&nbsp;PDF；題目解析後一律進入草稿，不會直接發布。
+                                    </span>
+                                    <button class="btn" id="syncTraining" type="button">同步文件與題目草稿</button>
+                                </div>
+                                <p id="syncStatus" aria-live="polite"></p>
+                            </form>
+                            <form id="trainingDocumentList">
+                                <div class="empty">載入中…</div>
+                            </form>
                         </div>
-                        <p id="syncStatus" aria-live="polite"></p>
-                        <form id="trainingDocumentList">
-                            <div class="empty">載入中…</div>
-                        </form>
                     </section>
                     <section class="admin-panel" id="partPanel">
                         <div class="portal-grid workspace-layout">

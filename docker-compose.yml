@@ -5,10 +5,13 @@ services:
       context: .
       dockerfile: dockerfile
       target: runtime
+    # Jenkins 以每次 commit 的映像標籤更新網站，手動操作則沿用預設標籤。
     image: ${ERP_IMAGE:-erp-site:alpine}
     container_name: ERP_Site
     restart: unless-stopped
-    stop_grace_period: 110s
+    stop_grace_period: 110s # Go 關閉 HTTP 與 Python 子程序的清理延遲時間。
+    mem_limit: 100m # 不可低於MEMORY的數值，限制容器的最大記憶體；若出現 OOM，需依實際用量評估。
+    cpus: 2 # 限制容器可使用的核心數量
     environment:
       NAME: ERP_Site
       WEB_HOST: '0.0.0.0'
@@ -19,6 +22,7 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
+      # Jenkins 部署時由 --project-directory 指回 OMV 既有目錄，避免掛到工作區。
       - type: bind
         source: ./.env
         target: /app/.env
@@ -32,8 +36,13 @@ services:
 
   cloudflared:
     image: cloudflare/cloudflared:2026.10.5
+    container_name: ERP_Cloudflared
     restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.5
     command: ["tunnel", "--no-autoupdate", "run", "--token-file", "/run/secrets/cloudflared_token"]
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARED_TOKEN}
     depends_on:
       erp_service:
         condition: service_healthy
@@ -45,4 +54,5 @@ secrets:
     file: ./secrets/cloudflared-token.txt
 
 volumes:
+  # 必須沿用既有 Compose project 名稱，讓員工照片繼續使用原 volume。
   staff_photos:

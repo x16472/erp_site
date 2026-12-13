@@ -481,3 +481,15 @@ Phoenix 確認 game.html 的 JS 比照 workflow.js，依影音分頁拆分並延
 - CHANGELOG 保留既有歷史版本內容，不將舊 Windows 容器紀錄覆寫為現行配置。
 
 驗證範圍：核對文件中的本機連結、分頁與模組對應，執行 git diff --check。未執行編譯、自動測試、服務啟動、資料庫存取、容器建置或遠端部署；未修改 .env、執行檔與資料。
+
+## 2026-12-12｜GitHub 更新觸發 Jenkins 建置與 OMV 網站更新
+
+Phoenix 確認 Docker 已部署於 OMV 10.10.0.4，並明確選擇自動抓取、建置及更新容器。依本機 origin 確認儲存庫 https://github.com/x16472/erp_site.git、預設 main；未知憑證 ID、OMV 目錄與 Compose project 保留空值。
+
+- Jenkinsfile 保留 checkout scm，由 Pipeline script from SCM Job 提供來源與憑證；加入約每五分鐘 pollSCM、main 限制、可沿用上次值的部署參數。
+- 部署前核對 Linux amd64、既有 ERP_Site 標籤、資料掛載及照片 volume；建置後再確認容器 ID 未變。Go vet 與映像建置成功才只更新 erp_service，等待 300 秒健康檢查；不執行 SSH、registry 推送、Tunnel／MSSQL 更新、down 或資料庫初始化。
+- 每版 Compose、映像標籤與前版映像 ID 保存於部署目錄的 .jenkins-deploy；成功才更新 current-release.txt。失敗不自動回復，文件說明新容器可能已替換及人工回復方式。
+- Compose 只新增部署註解，保留 Phoenix 既有 100m／2 CPU 修改。同步忽略發布紀錄與中繼檔，Jenkinsfile 固定 LF；README、部署說明與本規範同步。
+- 保留原先 .dockerignore、頁面 HTML／CSS 等未提交修改，未修改帳密、SQL、應用程式或 Dockerfile。
+
+驗證：Compose config --quiet、三段 Shell 語法、文件本機連結及 git diff --check 通過；以隔離的假 Docker 回應確認正確掛載可通過、錯誤 project／data 掛載／空目錄參數會停止，未保留測試程式。沒有 Jenkins controller 可執行 Declarative Linter／實際 Job，未連線 OMV、未建置完整映像或更新正式容器；自動輪詢與部署仍須推送設定、完成 Job 與參數後在 Jenkins 驗收。

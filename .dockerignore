@@ -1,18 +1,36 @@
+# AI相關與其他
 agents/
-bin/
+.deps/
+.codex-tmp/
+# 版本控制與Docker相關檔案
 .git/
-.env
-.env.*
-secrets/
+.gitignore
+Dockerfile
+.dockerignore
 Jenkinsfile
 image-id.txt
 image-tag.txt
-.deps/
-.venv/
+previous-container-id.txt
+previous-image-id.txt
+.jenkins-deploy/
+
+# env files
+.env
+.env.*
+
+# 編譯器個人化設定
 .vscode/
+
+# Go編譯遺留
+bin/
+
+# Python Tools for Visual Studio (PTVS)
+.venv/
 __pycache__/
-.codex-tmp/
-*.pyc
+*.py[cod]
+*$py.class
+
+# 資料庫相關
 data/*.db
 data/*.doc
 data/*.docx
@@ -22,3 +40,6 @@ data/*.pdf
 data/*.bak
 database/*.db
 database/*.bak
+
+# VPN隧道金鑰
+secrets/

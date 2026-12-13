@@ -2,6 +2,9 @@
 secrets/
 image-id.txt
 image-tag.txt
+previous-container-id.txt
+previous-image-id.txt
+.jenkins-deploy/
 .deps/
 .venv/
 .vscode/

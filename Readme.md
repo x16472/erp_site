@@ -2,7 +2,7 @@
 
 銀盾共同體營運中心整合企業官網、員工工作台與 MIS 後台，提供出勤管理、營運填報、教育訓練與企業宣導功能。前端使用原生 HTML、CSS 與 JavaScript，後端由 Go 提供 HTTP、程序管理與 SQL Server 存取，Python 3.11 透過私有 gRPC 執行既有業務邏輯，業務資料存放於 SQL Server。
 
-目前提供 OMV 上的 Alpine Linux 容器部署設定，搭配 Cloudflare Tunnel 與既有 MSSQL 容器。Go 管理 Python 3.11 gRPC 工作程序，Jenkins 在容器內執行靜態檢查及映像建置，詳見 [Jenkins 與 OMV 容器部署](backend/docs/jenkins-omv.md)。另保留 Windows 本機啟動與 [OMV systemd 替代部署方式](backend/docs/omv-systemd.md)。本文件依專案原始碼與設定整理，不代表已確認正式環境的部署狀態。
+Phoenix 已確認網站 Docker 部署於 OMV（`10.10.0.4`），採用專案的 Alpine Linux 容器設定，搭配 Cloudflare Tunnel 與既有 MSSQL 容器。Go 管理 Python 3.11 gRPC 工作程序，Jenkins 在容器內執行靜態檢查及映像建置，詳見 [Jenkins 與 OMV 容器部署](backend/docs/jenkins-omv.md)。另保留 Windows 本機啟動與 [OMV systemd 替代部署方式](backend/docs/omv-systemd.md)。本文件依專案原始碼、設定與 Phoenix 提供的部署現況整理；Jenkins 自動更新流程仍須完成 Job 設定後實際驗證。
 
 ## 功能總覽
 
@@ -113,7 +113,7 @@ erp_site/
 
 網站使用 `python:3.11-alpine3.22`，Go 以多階段建置產生 Linux 執行檔，對外入口搭配 `cloudflare/cloudflared:2026.10.5`。目前支援 `linux/amd64`；既有 MSSQL 容器獨立運作，Compose 不建立或修改資料庫服務。
 
-- Jenkins agent 標籤為 `linux-docker`，安裝 Git、Docker Engine 與 Compose v2。pipeline 執行 Go vet 靜態檢查與網站映像建置，自動測試檔案及其 CI 階段已依指示移除。
+- Jenkins agent 標籤為 `linux-docker`，安裝 Git、Docker Engine 與 Compose v2。Pipeline 約每五分鐘檢查 GitHub `main` 更新，依序執行 Go vet、映像建置及既有網站容器更新，等待健康檢查通過；自動測試檔案及其 CI 階段維持移除。
 - `.env` 於執行時唯讀掛載到 `/app/.env`，不進入映像；資料庫位址使用容器可連線的 OMV 主機位址與 MSSQL 已發布埠，不能使用 `127.0.0.1` 代表另一個容器。
 - `data/` 掛載至 `/app/data`；員工照片使用 `staff_photos` named volume，保留重建後的資料。
 - Go 監聽 `8080`，主機僅發布 `127.0.0.1:8080`，供主機本機存取。Cloudflare Tunnel 使用同一 Compose 網路的 `http://erp_service:8080`。
@@ -130,7 +130,7 @@ docker compose ps
 docker compose logs --tail 100 erp_service cloudflared
 ```
 
-預設網站映像為 `erp-site:alpine`；Jenkins 使用個別建置標籤，詳細使用方式見部署文件。Jenkins 目前只靜態檢查與建置，不自動推送 registry、SSH 登入或更新正式容器。既有 systemd 網站若占用 8080，切換前需先由維運人員停用，避免兩份網站同時執行。
+預設網站映像為 `erp-site:alpine`；Jenkins 使用個別建置標籤，詳細使用方式見部署文件。Jenkins agent 必須使用 OMV 既有 Docker daemon；填妥 `OMV_DEPLOY_DIR`、`OMV_COMPOSE_PROJECT` 後可自動更新 `erp_service`，不操作現有 Tunnel 或 MSSQL，也不使用 SSH／registry。儲存庫已確認為 `https://github.com/x16472/erp_site.git`，憑證 ID 與未知部署參數留空，設定步驟見部署文件。成功版本配置保存於部署目錄的 `.jenkins-deploy/`，手動維護應沿用該版配置與映像標籤。既有 systemd 網站若占用 8080，切換前需先由維運人員停用，避免兩份網站同時執行。
 
 ## Windows 本機執行
 
@@ -307,7 +307,7 @@ MIS 的來源同步功能會同步 SOP 與題庫草稿，並回報解析警告�
 
 ## 建置與靜態檢查
 
-依 Phoenix 指示，專案不保留 Go、Python 或前端自動測試程式，Jenkins 執行靜態檢查與映像建置。正式資料庫存取集中於 `database/data.go` 及同套件執行期檔案；測試斷言與模擬資料庫不併入正式程式。
+依 Phoenix 指示，專案不保留 Go、Python 或前端自動測試程式，Jenkins 執行靜態檢查、映像建置與網站容器更新。正式資料庫存取集中於 `database/data.go` 及同套件執行期檔案；測試斷言與模擬資料庫不併入正式程式。
 
 在專案根目錄檢查 Go 與相依套件：
 
