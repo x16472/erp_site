@@ -21,6 +21,7 @@
             <nav class="portal-nav" aria-label="內部系統導覽">
                 <a href="home.html">工作台</a>
                 <a href="sales.html">營運日報</a>
+                <a href="crm.html">顧客管理</a>
                 <a href="exam.html">題庫練習</a>
                 <a class="active" href="workflow.html">工作面板</a>
                 <a href="game.html">宣導影音</a>
@@ -440,34 +441,36 @@ for number in range(1, 4):
                                             </div>
                                         </div>
                                     </div>
-
                                     <!-- 對話 / 流程圖互動區 -->
                                     <div class="adventure-dialogue-box staff-detail-pane" id="advDialogueBox" hidden>
                                         <div class="adventure-dialogue-speaker" id="advSpeakerName">杜恩（守衛長）</div>
                                         <div class="adventure-dialogue-text" id="advDialogueText"></div>
                                         <div class="adventure-dialogue-choices actions" id="advDialogueChoices"></div>
                                     </div>
-
                                     <!-- 戰鬥競技場 (回合制) -->
                                     <div class="adventure-combat-arena staff-detail-pane" id="advCombatArena" hidden>
                                         <div class="adventure-combat-header card-head">
                                             <h3>⚔️&nbsp;戰鬥進行中</h3>
-                                            <span class="adventure-combat-round">回合 <span
-                                                    id="advCombatRound">1</span></span>
+                                            <span class="adventure-combat-round">回合 <span id="advCombatRound">1</span>
+                                            </span>
                                         </div>
                                         <div class="portal-grid">
                                             <!-- 玩家狀態條 -->
                                             <div class="portal-card">
                                                 <div class="adventure-fighter-name" id="advFighterPlayerName">玩家</div>
                                                 <div class="adventure-bar-container">
-                                                    <div class="adventure-bar-label"><span>生命&nbsp;(HP)</span><span
-                                                            id="advCombatPlayerHpVal">100/100</span></div>
+                                                    <div class="adventure-bar-label">
+                                                        <span>生命&nbsp;(HP)</span>
+                                                        <span id="advCombatPlayerHpVal">100/100</span>
+                                                    </div>
                                                     <progress id="advCombatPlayerHpBar" max="100" value="100"
                                                         aria-label="生命比例"></progress>
                                                 </div>
                                                 <div class="adventure-bar-container">
-                                                    <div class="adventure-bar-label"><span>精力&nbsp;(EP)</span><span
-                                                            id="advCombatPlayerEpVal">100/100</span></div>
+                                                    <div class="adventure-bar-label">
+                                                        <span>精力&nbsp;(EP)</span>
+                                                        <span id="advCombatPlayerEpVal">100/100</span>
+                                                    </div>
                                                     <progress id="advCombatPlayerEpBar" max="100" value="100"
                                                         aria-label="精力比例"></progress>
                                                 </div>
@@ -476,10 +479,13 @@ for number in range(1, 4):
                                             <div class="portal-card">
                                                 <div class="adventure-fighter-name" id="advFighterEnemyName">野獸</div>
                                                 <div class="adventure-bar-container">
-                                                    <div class="adventure-bar-label"><span>敵人生命</span><span
-                                                            id="advCombatEnemyHpVal">40/40</span></div>
+                                                    <div class="adventure-bar-label">
+                                                        <span>敵人生命</span>
+                                                        <span id="advCombatEnemyHpVal">40/40</span>
+                                                    </div>
                                                     <progress id="advCombatEnemyHpBar" max="100" value="100"
-                                                        aria-label="敵人生命比例"></progress>
+                                                        aria-label="敵人生命比例">
+                                                    </progress>
                                                 </div>
                                             </div>
                                         </div>
@@ -495,7 +501,6 @@ for number in range(1, 4):
                                         <div class="adventure-actions-grid actions" id="advActionsGrid"></div>
                                     </div>
                                 </div>
-
                             </div>
                         </div>
                     </div>

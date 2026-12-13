@@ -1,0 +1,97 @@
+# 專案檔案盤點與精簡紀錄
+
+盤點日期：2026-12-13。範圍為目前工作區、Git 追蹤檔案、Go／Python 匯入、HTML／CSS／JavaScript 引用、啟動與容器建置設定，以及本機工具目錄。沒有連線正式資料庫、更新容器或停止既有網站。Phoenix 指定員工 CSV 不得更動，本次保留所有 CSV 與包含它們的備份。
+
+## backend.proto 尚未棄用
+
+`backend/proto/backend.proto` 定義兩個仍使用中的服務：
+
+| 服務 | 作用 | 目前使用位置 |
+| --- | --- | --- |
+| PythonWorker.Handle／Control | Go 將 HTTP 請求交給 Python，控制初始化與停止 | `backend/internal/server/http.go`、`worker.go`、`backend/src/erp/worker.py` |
+| Database.Execute | Python 透過 Go 執行受限查詢及交易 | `backend/cmd/erp/main.go` 註冊服務、`database/data.go` 實作、`backend/src/erp/database_client.py` 呼叫 |
+
+契約經 `backend/tools/generate_rpc.py` 產生四個檔案：
+
+- `backend/rpc/backend.pb.go`
+- `backend/rpc/backend_grpc.pb.go`
+- `backend/src/erp/rpc/backend_pb2.py`
+- `backend/src/erp/rpc/backend_pb2_grpc.py`
+
+Go 編譯與 Python 匯入使用上述產生檔，因此啟動時不需要讀取 `.proto`，Docker 也不必複製契約原始檔。然而修改服務或訊息欄位仍必須從它重新產生兩種語言的介面，不能因為未在啟動路徑讀取就刪除。四個產生檔、產生器、`requirements-dev.txt`、gRPC／protobuf 相依套件均保留。產生步驟見 [README](../../Readme.md) 的「開發與驗證範圍」。
+
+## 已移除的來源與靜態資源
+
+| 路徑 | 判定依據 | 移除後影響 |
+| --- | --- | --- |
+| `database/RenumberTrainingQuestions.sql` | 已停用，只剩註解與拒絕執行的 THROW，沒有啟動或建置引用 | 不再提供題號重編檔案；不變動現有資料庫或永久編號保護 |
+| `page/static/js/canvas/sql-worker.js` | 零位元組，沒有 import、Worker 建立或 HTML 引用 | 不影響目前 SQL 分頁骨架；SQL 執行功能仍未實作 |
+| `page/static/ico/Github-Octicons-Cache-16.ico` | 全工作區來源與設定查無檔名引用 | 移除閒置圖示 |
+| `page/static/png/product/` 的十張圖片 | 查無資料夾及各檔名引用，目前網站設定亦沒有產品圖片路徑欄位 | 移除未使用素材，不改其他圖片或頁面功能 |
+
+移除的產品圖片為 `bare_crimp.png`、`diagonal_pliers.png`、`european_crimp.png`、`hex_wrench.png`、`screw_-.png`、`screw_x.png`、`tape_measure.png`、`tool_wiha260.png`、`tool_wiha261.png`、`wire_cutters.png`。
+
+以上共 13 個 Git 追蹤檔案、1,304,569 位元組，約 1.24 MiB；可從 Git 歷史取回。引用判定限於目前工作區，不代表外部使用者從未直接存取過這些靜態網址。
+
+## 已清理的本機工具與產物
+
+這些項目原本已由 `.gitignore` 排除，本機刪除不會隨 Git 推送至其他電腦。
+
+| 路徑 | 檔案數 | 邏輯大小（位元組） | 原因與重建方式 |
+| --- | ---: | ---: | --- |
+| `.deps/go-cache/` | 4,134 | 180,519,818 | 舊 Go 建置快取，非目前 `go env GOCACHE`；日後建置可重建 |
+| `.deps/go-venv/` | 1,811 | 105,827,594 | 舊重複 Python 環境，pyvenv.cfg 指向本機未安裝的 Python，啟動腳本與執行中程序均使用 `.venv`；開發套件改依 requirements-dev.txt 安裝 |
+| `.deps/uv-cache/` | 1,446 | 105,682,756 | 套件安裝快取；不刪目前 `.venv` 內套件，日後安裝可能須重新下載 |
+| `.deps/go-playground/build/` | 1,707 | 106,237,765 | Go Playground 中間建置快取，可由既有 build.ps1 重建 |
+| `.deps/go-playground/editor-check.wasm` | 1 | 37,609,558 | 沒有來源引用的檢查產物 |
+| `.deps/go-playground/golang.wasm` | 1 | 36,931,111 | 壓縮前中間產物；網站實際載入的 golang.wasm.gz 保留 |
+| `.deps/pyodbc-5.2.0.dist-info/` | 7 | 4,496 | 舊 ODBC 套件中繼資料；正式 Python 不再直接連接資料庫 |
+| `.deps/pyodbc.cp312-win_amd64.pyd`、`pyodbc.pyi` | 2 | 167,425 | 舊 Python 3.12 ODBC 二進位及型別檔，目前為 Python 3.11＋Go SQL Server 驅動 |
+| `.deps/python/` | 2 | 1 | 空殼工具目錄，只剩忽略檔及鎖定檔 |
+| `.deps/tmp/` | 0 | 0 | 空目錄 |
+
+連同來源與素材共移除 9,124 個檔案，邏輯大小 574,285,093 位元組，約 547.68 MiB。這是檔案長度加總，不保證等於磁碟實際釋出空間，壓縮與硬連結等因素可能造成差異。未另存一份刪除備份，以免複製快取抵銷清理效果。
+
+## 保留項目及原因
+
+| 項目 | 保留理由 |
+| --- | --- |
+| `.venv/`、`.deps/python-runtime/` | 本機正在使用；`.venv/pyvenv.cfg` 的 home／executable 實際指向 `.deps/python-runtime/`，不能整包刪除 `.deps` |
+| `bin/erp-site.exe` | start.bat 使用，且盤點時程序正在執行；未重建或覆寫 |
+| `.deps/bin/` | Go protobuf 產生器，仍可配合 generate_rpc.py 使用 |
+| `.deps/go-mod/`、`.deps/go-playground/modules/`、`gopath/` | 已下載的模組與工具鏈，保留離線重建能力；不是網站執行資源，也不等於棄用來源 |
+| `.deps/cleanup-20261031/` | 含已退役的資料庫搬移工具及舊程式，但同時含 erp.db、Product.db 等歷史資料；本次整包保留，不推定資料可拋棄 |
+| `.deps/structure-backup-20261030/` | 舊結構備份中包含 staff.csv 與 Company_Schema.sql，依員工 CSV 保留要求不更動 |
+| `.deps/env-before-company-primary.env`、`omv-host-key.pub`、`agent.md` | 歷史設定、主機金鑰及規範副本；不屬於執行入口，但不在未確認保存價值時刪除 |
+| `data/`、`secrets/`、`.env` | 文件來源、處理結果、憑證與現用設定，不屬於廢棄程式；未讀取或更改秘密內容 |
+| `page/static/staff/` | 由員工資料與 API 動態組合圖片網址，SeedEmployees.sql 亦有對應，不能只依 HTML 搜尋判定未使用 |
+| `page/static/golang-runtime/` | Go Playground 動態載入 WASM、wasm_exec.js 及授權文件，均保留 |
+| `database/queries.json`、`normalized_queries.json` | Go 分別內嵌查詢目錄並依結構套用，並非可以互刪的重複資料 |
+| 其餘八份 SQL | 包含新庫初始化、種子資料及人工選用的 RPG／題庫維護用途；未自動執行不等於已棄用 |
+| SQL Playground 的 HTML 與 sql.js | 尚未完成的功能骨架，目前仍被 workflow.js 動態載入，保留現行功能範圍 |
+| backend 各層 `__init__.py` | Python 套件邊界，Docker 也明確複製部分檔案；空檔不等於廢棄 |
+| `backend/deploy/` 與 systemd 文件 | 仍保留為替代部署方式，不因主要使用 Docker 就擅自移除 |
+| `agents/`、`CHANGELOG.md` | 開發規範、設計與歷史紀錄，不因未被程式引用就刪除 |
+| `.vscode/` | 本機個人設定未改動；仍可見已失效的 backend.app／backend.doc 偵錯入口，後續需另行更新設定，並非仍有那些 Python 入口檔案 |
+
+本次保留所有原先未提交修改，包含 CRM 頁面、路由、控制器、登入與其他頁面變更。未加入測試程式、安裝套件、執行資料庫 SQL 或更動正式部署。
+
+## 驗證結果
+
+- `go vet ./...`、`go build -mod=readonly ./...` 通過；使用暫存目錄作為 Go 建置快取、保留的 `.deps/go-mod` 作為模組目錄，停用模組下載，未覆寫 bin 執行檔。
+- 16 份 Python 原始碼 AST 語法檢查及 `.venv` 的 `pip check` 通過，未產生專案內 Python 位元碼快取。
+- 56 處 JavaScript 相對模組／URL 引用、141 處 HTML／CSS 本機引用均無缺檔；本次修改文件中的本機連結檢查通過。
+- `git diff --check` 通過，僅有 Git 的 LF／CRLF 轉換提示。
+- 再次確認 `.deps/structure-backup-20261030/staff.csv` 保留，大小 4,446 位元組、修改時間仍為 2026-08-18；未寫入任何 CSV。
+
+上述為靜態與建置檢查，未重新啟動網站、進行瀏覽器流程驗收、建置容器或驗證正式資料庫。
+
+## 驗證結果
+
+- `go vet ./...`、`go build -mod=readonly ./...` 通過；使用暫存目錄作為 Go 建置快取、保留的 `.deps/go-mod` 作為模組目錄，停用模組下載，未覆寫 bin 執行檔。
+- 16 份 Python 原始碼 AST 語法檢查及 `.venv` 的 `pip check` 通過，未產生專案內 Python 位元碼快取。
+- 56 處 JavaScript 相對模組／URL 引用、141 處 HTML／CSS 本機引用均無缺檔；本次修改文件中的本機連結檢查通過。
+- `git diff --check` 通過，僅有 Git 的 LF／CRLF 轉換提示。
+- 再次確認 `.deps/structure-backup-20261030/staff.csv` 保留，大小 4,446 位元組、修改時間仍為 2026-08-18；未寫入任何 CSV。
+
+上述為靜態與建置檢查，未重新啟動網站、進行瀏覽器流程驗收、建置容器或驗證正式資料庫。

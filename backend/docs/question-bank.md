@@ -20,7 +20,7 @@
 
 `database/CreateTables.sql` 與 `database/RepairTrainingQuestionRelations.sql` 使用相同的唯一索引、三個外鍵及觸發程序定義，維護時須同步兩份定義。重跑會驗證索引及外鍵實際參照欄位，並重新 CHECK 外鍵、啟用觸發程序；發現錯誤定義或無效既有題號會停止，不自動改寫歷史資料。建表腳本的 `TrainingQuestionNoContract` 區塊以交易保護，可單獨套用既有且資料正確的題庫；整份 CreateTables.sql 用於完整建置，不應為本次升級在正式環境重跑無關結構或種子資料。正常網站啟動不會執行這項結構更新。
 
-已掃描 database 下全部九份 SQL：CreateTables.sql、RepairTrainingQuestionRelations.sql 同步新規則；RenumberTrainingQuestions.sql 已移除重編實作，執行會直接拒絕；SeedData.sql、SeedEmployees.sql、SeedOperationCategories.sql、SeedAdventure.sql、AdventureTables.sql、HardenAdventureColumns.sql 沒有題庫寫入或題號外鍵，不需為此修改。若日後新增題庫種子資料，須使用上述交易取號流程，不能固定填入舊題號。
+目前 database 保留八份 SQL：CreateTables.sql、RepairTrainingQuestionRelations.sql 同步新規則；SeedData.sql、SeedEmployees.sql、SeedOperationCategories.sql、SeedAdventure.sql、AdventureTables.sql、HardenAdventureColumns.sql 沒有題庫寫入或題號外鍵。舊 RenumberTrainingQuestions.sql 原僅以 THROW 拒絕重編，已於 2026-12-13 移除檔案，不再提供該入口；永久編號保護仍由建表與修復腳本中的索引、外鍵及觸發程序維護。若日後新增題庫種子資料，須使用上述交易取號流程，不能固定填入舊題號。
 
 若既有資料庫已發生孤兒關聯，須另外核對實際資料與備份，不能從 Id 猜測並覆寫 QuestionNo；本輪實際修復情形如下。
 

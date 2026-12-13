@@ -89,6 +89,8 @@ erp_site/
 
 資料庫實體表遵循 [資料庫規範](agents/DATABASE.md)，既有 API 使用的 `Company_*` 名稱由相容檢視表提供。資料庫搬移、回復、盤點及演練工具已移除；建表與初始資料保留於 `database/`。專案目前不保留自動測試目錄。
 
+檔案用途、棄用判定與本機清理結果見 [專案檔案盤點與精簡紀錄](backend/docs/project-cleanup.md)。`backend/proto/backend.proto` 仍是 Go／Python gRPC 的共用契約；執行期使用其產生檔，不代表契約原始檔已棄用。員工 CSV 與歷史資料備份維持保留。
+
 ## 環境設定
 
 目前主要資料庫為`Company`，員工與部門由新資料表維護；初始資料為 22 位員工及 6 個部門，之後透過員工管理新增、修改及停用。
@@ -213,7 +215,7 @@ go build -trimpath -o bin/erp-site-next.exe ./backend/cmd/erp
 
 工作面板可由側邊導覽及員工工作台的快捷入口開啟。包含 [Python Playground](page/docs/python-playground.md) 與 [Go Playground](page/docs/golang-playground.md)。兩者在瀏覽器執行，套件安裝／快取不會修改後端環境；Go WASM 為附屬程式，來源檔是 `page/tools/go-playground/playground_js_wasm.go`，與網站入口 `backend/cmd/erp/main.go` 分開建置。
 
-SQL Playground 位於第四分頁（`pl4`），目前 `canvas/sql.js` 只有初始化骨架，`canvas/sql-worker.js` 為空檔，尚未實作 SQL 執行、重設或資料持久化。頁面上列出的 SQLite 指令與伺服器根目錄儲存文字不代表已提供功能；詳見 [SQL Playground 現況](page/docs/sql-playground.md)。穿越冒險入口為第五分頁（`pl5`），與其他工作面板共用分頁切換控制器。
+SQL Playground 位於第四分頁（`pl4`），目前 `canvas/sql.js` 只有初始化骨架，尚未實作 SQL 執行、重設或資料持久化；未被引用的空白 `canvas/sql-worker.js` 已移除。頁面上列出的 SQLite 指令與伺服器根目錄儲存文字不代表已提供功能；詳見 [SQL Playground 現況](page/docs/sql-playground.md)。穿越冒險入口為第五分頁（`pl5`），與其他工作面板共用分頁切換控制器。
 
 `/game.html` 另有 `teris`、`pacman`、`fight` 三個遊戲分頁，由 `game.js` 依首次切入載入對應模組，切走時暫停遊戲。俄羅斯方塊提供接下來五個方塊預覽與儲存／交換；小精靈提供方向鍵／WASD 與觸控移動；星際戰機提供移動、射擊、五種武器與技能。操作鍵與檔案位置見 [前端版面與主題維護](page/docs/frontend-layout.md)。
 

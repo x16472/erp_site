@@ -493,3 +493,14 @@ Phoenix 確認 Docker 已部署於 OMV 10.10.0.4，並明確選擇自動抓取�
 - 保留原先 .dockerignore、頁面 HTML／CSS 等未提交修改，未修改帳密、SQL、應用程式或 Dockerfile。
 
 驗證：Compose config --quiet、三段 Shell 語法、文件本機連結及 git diff --check 通過；以隔離的假 Docker 回應確認正確掛載可通過、錯誤 project／data 掛載／空目錄參數會停止，未保留測試程式。沒有 Jenkins controller 可執行 Declarative Linter／實際 Job，未連線 OMV、未建置完整映像或更新正式容器；自動輪詢與部署仍須推送設定、完成 Job 與參數後在 Jenkins 驗收。
+
+## 2026-12-13｜棄用檔案盤點與專案精簡
+
+Phoenix 要求確認 backend.proto 是否棄用並精簡專案，後續再次指定清除空白 SQL Worker、停用題號重編腳本、舊 Python 環境與可重建快取，員工 CSV 不得更動。
+
+- 確認 backend/proto/backend.proto 仍定義目前 Go／Python 使用的 PythonWorker、Database 服務；保留契約、四個產生檔、產生器與開發相依。新增 backend/docs/project-cleanup.md 詳列用途、引用依據、刪除與保留清單，同步 README、題庫及 SQL Playground 文件。
+- 移除 RenumberTrainingQuestions.sql 的停用入口、未被引用的零位元組 sql-worker.js、閒置 Github 圖示與十張產品圖片，共 13 個追蹤檔案。沒有刪除題庫永久編號索引、外鍵或觸發程序，也未執行 SQL。
+- 清理 .deps 內舊 go-cache、go-venv、uv-cache、空殼 python／tmp、Go Playground 中間建置快取及兩個未壓縮 WASM、Python 3.12 pyodbc 殘留。共移除 9,124 個檔案、574,285,093 位元組（約 547.68 MiB 邏輯大小），實際磁碟釋出量可能不同。
+- .venv 的 home／executable 依賴 .deps/python-runtime，因此兩者與 bin/erp-site.exe 均保留；保留 Go 模組與工具鏈、protobuf 工具。歷史備份包含員工 CSV、SQL 與舊 SQLite 資料，整包保留；未更動任何 CSV、data、.env 或秘密內容。保留原先 CRM、路由、登入、圖片及頁面未提交變更。
+
+驗證：Go vet、Go build -mod=readonly、16 份 Python AST 語法、pip check、56 處 JS 相對引用、141 處 HTML／CSS 本機引用、修改文件本機連結與 git diff --check 通過。Go 使用系統暫存建置快取與既有 .deps/go-mod，關閉模組下載，未覆寫 bin。staff.csv 仍為 4,446 位元組、修改時間 2026-08-18。未新增測試程式、重新啟動網站、連線資料庫、建置容器、操作 OMV 或正式部署；未將靜態檢查視為實際流程驗收。

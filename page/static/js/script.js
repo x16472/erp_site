@@ -5,6 +5,7 @@ const pages = {
     index: () => import('./index.js').then(module => module.IndexPage),
     home: () => import('./home.js').then(module => module.HomePage),
     sales: () => import('./sales.js').then(module => module.SalesPage),
+    crm: () => import('./crm.js').then(module => module.CrmPage),
     exam: () => import('./exam.js').then(module => module.ExamPage),
     workflow: () => import('./workflow.js').then(module => module.WorkflowPage),
     game: () => import('./game.js').then(module => module.MediaPage),
