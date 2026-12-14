@@ -21,6 +21,7 @@ export const CrmPage = {
         if (state) {
             const name = session.employee?.display_name || session.display_name || '員工';
             state.textContent = `驗證成功，歡迎 ${name}`;
+            state.classList.add('ok');
         }
     }
 };

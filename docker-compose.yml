@@ -6,7 +6,7 @@ services:
       dockerfile: dockerfile
       target: runtime
     # Jenkins 以每次 commit 的映像標籤更新網站，手動操作則沿用預設標籤。
-    image: ${ERP_IMAGE:-erp-site:alpine}
+    image: ${ERP_IMAGE:-erp-site:latest}
     container_name: ERP_Site
     restart: unless-stopped
     stop_grace_period: 110s # Go 關閉 HTTP 與 Python 子程序的清理延遲時間。
@@ -52,7 +52,6 @@ services:
 secrets:
   cloudflared_token:
     file: ./secrets/cloudflared-token.txt
-
 volumes:
   # 必須沿用既有 Compose project 名稱，讓員工照片繼續使用原 volume。
   staff_photos:

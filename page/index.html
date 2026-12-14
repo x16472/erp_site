@@ -32,7 +32,7 @@
                         <div class="dropdown-menu">
                             <a href="#service-1">服務一</a>
                             <a href="#service-2">服務二</a>
-                            <a href="#service-3">服務三</a>
+                            <a href="#service-3">諮詢表單</a>
                         </div>
                     </div>
                     <a href="#visit">聯絡我們</a>
@@ -129,9 +129,6 @@
                             <time>04&nbsp;·&nbsp;RESOURCES&nbsp;&amp;&nbsp;INFRASTRUCTURE</time>
                         </article>
                     </div>
-                    <div>
-                        <img src="./static/commic10.png" />
-                    </div>
                 </section>
                 <section id="service" class="section-intro">
                     <div>
@@ -139,6 +136,7 @@
                         <h2>讓專業團隊為您服務</h2>
                         <p>歡迎商業夥伴提出採購、製造、場域、技術或長期合作需求，由營運團隊安排專責窗口。</p>
                     </div>
+
                 </section>
                 <section id="service-1" class="section-intro">
                     <span class="eyebrow">Our&nbsp;Service</span>
@@ -152,8 +150,94 @@
                 </section>
                 <section id="service-3" class="section-intro">
                     <span class="eyebrow">Our&nbsp;Service</span>
-                    <h2>服務3</h2>
+                    <h2>諮詢表單</h2>
                     <p>歡迎商業夥伴提出採購、製造、場域、技術或長期合作需求，由營運團隊安排專責窗口。</p>
+                    <div class="day-grid">
+                        <div>
+                            <form id="submitForm" method="post" enctype="multipart/form-data">
+                                <div>
+                                    <input type="text" name="cm_name" placeholder="姓名*" required>
+                                </div>
+                                <div>
+                                    <div>
+                                        <input class="" type="radio" name="cm_sex" id="inlineRadio1" value="1" checked>
+                                        <label for="inlineRadio1">先生</label>
+                                    </div>
+                                    <div>
+                                        <input class="" type="radio" name="cm_sex" id="inlineRadio2" value="0">
+                                        <label for="inlineRadio2">女士</label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <input type="tel" name="cm_tel" placeholder="電話*" required>
+                                </div>
+                                <div>
+                                    <input type="email" name="cm_mail" placeholder="信箱*" required>
+                                </div>
+                                <div>
+                                    <select name="cm_chat" required>
+                                        <option value="">其他聯繫方式</option>
+                                        <option value="line">Line</option>
+                                        <option value="wechat">微信</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <input type="text" name="cm_id" placeholder="帳號ID" required>
+                                </div>
+                                <div>
+                                    <select name="cm_time" required>
+                                        <option value="">方便聯繫時間</option>
+                                        <option value="09:00～12:00">09:00～12:00</option>
+                                        <option value="12:00～15:00">12:00～15:00</option>
+                                        <option value="15:00～18:00">15:00～18:00</option>
+                                        <option value="各時段均可">各時段均可</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <select name="cm_area" required>
+                                        <option value="">居住區域</option>
+                                        <option value="亞洲">亞洲</option>
+                                        <option value="美洲">美洲</option>
+                                        <option value="美洲">美洲</option>
+                                        <option value="歐洲">歐洲</option>
+                                        <option value="非洲">非洲</option>
+                                        <option value="大洋洲">大洋洲</option>
+                                        <option value="南極洲">南極洲</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <select name="cm_service" required>
+                                        <option value="">熱門療程</option>
+                                        <option value="電波拉皮">電波拉皮</option>
+                                        <option value="音波拉提">音波拉提</option>
+                                        <option value="微整形">微整形</option>
+                                        <option value="身型體雕">身型體雕</option>
+                                        <option value="隆乳手術">隆乳手術</option>
+                                        <option value="抽脂手術">抽脂手術</option>
+                                        <option value="眼部手術">眼部手術</option>
+                                        <option value="鼻部手術">鼻部手術</option>
+                                        <option value="服務諮詢">服務諮詢</option>
+                                        <option value="腋下出汗">腋下出汗</option>
+                                        <option value="私密保養">私密保養</option>
+                                        <option value="美膚保養">美膚保養</option>
+                                        <option value="其他項目">其他項目</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <textarea name="cm_message" rows="1" placeholder="諮詢內容*" required></textarea>
+                                </div>
+                                <div>
+                                    <input name="verification" type="text" maxlength="5" placeholder="">
+                                    <label id="capcha_image">
+                                        <img id="verifyImgCode" title="重新刷新">
+                                    </label>
+                                </div>
+                                <div>
+                                    <button class="btn" type="submit" id="submit_btn">送出</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
                 </section>
                 <section id="visit">
                     <div class="section-intro">

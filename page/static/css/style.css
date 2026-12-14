@@ -219,8 +219,21 @@ iframe {
     clip: rect(0, 0, 0, 0);
 }
 
+/* 直接美化原生檔案選擇按鈕，同時保留右側的檔名顯示 */
+input[type="file"]::file-selector-button {
+    color: var(--ink);
+    border: 1px solid var(--public-theme-dark);
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 16px;
+    margin-right: 12px;
+    cursor: pointer;
+}
+
 .btn.second {
     /*次要按鈕*/
+    /* 防止被外層容器橫向拉長 */
+    align-self: flex-start;
     color: var(--ink);
     padding: 8px 10px;
     font-size: 16px;

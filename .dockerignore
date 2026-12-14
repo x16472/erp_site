@@ -24,6 +24,12 @@ previous-image-id.txt
 # Go編譯遺留
 bin/
 
+# 排除打包干擾
+*.exe
+*.exe~
+*.tar
+*.tar.gz
+
 # Python Tools for Visual Studio (PTVS)
 .venv/
 __pycache__/
