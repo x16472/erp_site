@@ -57,6 +57,8 @@
     --silver-shield-red: #8f2634;
     --silver-shield-silver: #c8ced6;
     --silver-shield-gold: #c79b42;
+    /*地圖濾鏡*/
+    --map-filter: grayscale(100%);
 }
 
 :root[data-color-mode="dark"] {
@@ -247,16 +249,20 @@ input[type="file"]::file-selector-button {
 }
 
 .btn.ghost {
+    /*透明按鈕*/
     border: 1px solid var(--brand-line);
     background: var(--brand-overlay);
 }
 
 .btn:disabled {
+    /*按過的按鈕*/
     opacity: .45;
     cursor: not-allowed;
 }
 
+
 .eyebrow {
+    /*小字*/
     color: var(--blue);
     font-size: 11px;
     font-weight: 900;
@@ -301,15 +307,6 @@ input[type="file"]::file-selector-button {
     align-items: center;
     gap: 11px;
     text-decoration: none;
-}
-
-.public-logo img {
-    width: 48px;
-    height: 48px;
-    border: 1px solid var(--brand-line);
-    border-radius: var(--radius-sm);
-    object-fit: cover;
-    background: transparent;
 }
 
 .public-logo b {
@@ -4220,10 +4217,6 @@ textarea::placeholder {
         font-size: 14px;
     }
 
-    .public-logo img {
-        width: 32px;
-        height: 32px;
-    }
 
     .public-header .theme-toggle {
         padding-inline: 8px;

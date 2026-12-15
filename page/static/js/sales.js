@@ -76,7 +76,9 @@ export const SalesPage = {
         async function refreshSummary() {
             try {
                 const items = await request('/api/operations', { cache: 'no-store' });
-                process.innerHTML = items.length ? items.map(item => `<div class="process-node"><span>${esc(item.id)}</span><div><b>${esc(item.stage)}</b><small>${esc(item.description)}</small></div><em>${number(item.count)} 筆</em></div>`).join('') : '<div class="empty">目前沒有填報分類摘要。</div>';
+                process.innerHTML = items.length ? items.map(item => `<div class="process-node"><span>${esc(item.id)}</span>
+                <div><b>${esc(item.stage)}</b><small>${esc(item.description)}</small></div>
+                <em>${number(item.count)} 筆</em></div>`).join('') : '<div class="empty">目前沒有填報分類摘要。</div>';
             } catch (error) { process.innerHTML = `<div class="error-note">摘要載入失敗：${esc(error.message)}</div>`; }
         }
         async function initializeForm() {
@@ -92,7 +94,10 @@ export const SalesPage = {
             operationForm.elements.category.disabled = false;
             submitButton.disabled = false;
             ready = true;
-            apiState.textContent = '服務已連線';
+            const session = await requireEmployee();
+            const employee = session.employee;
+            apiState.textContent = `驗證成功，歡迎：${employee.display_name}`;
+            apiEmployeeid.textContent = `驗證成功：${employee.employee_id}`;
             apiState.classList.add('ok');
             if (records.length) renderMySubmissions();
         }
@@ -102,7 +107,7 @@ export const SalesPage = {
             formStatus.textContent = error.message;
         });
         refreshMySubmissions();
-        employeeAccess.then(refreshSummary).catch(() => {});
+        employeeAccess.then(refreshSummary).catch(() => { });
         filters.addEventListener('input', renderMySubmissions);
         filters.addEventListener('submit', event => event.preventDefault());
         filters.addEventListener('reset', () => setTimeout(renderMySubmissions, 0));

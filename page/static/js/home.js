@@ -92,7 +92,8 @@ export const HomePage = {
 
                 const publicData = await apiData('/api/public');
                 announcement.textContent = publicData.settings.announcement || '今天也請留意交接紀錄。';
-                apiState.textContent = '資料已同步';
+                apiState.textContent = `驗證成功，歡迎：${employee.display_name}`;
+                apiEmployeeid.textContent = `驗證成功：${employee.employee_id}`;
                 apiState.classList.add('ok');
             } catch (error) {
                 apiState.textContent = '資料服務未連線';
@@ -112,8 +113,8 @@ export const HomePage = {
         updateClock();
         setInterval(updateClock, 1000);
         setInterval(() => {
-            syncServerTime().catch(() => {});
-            refreshAttendance().catch(() => {});
+            syncServerTime().catch(() => { });
+            refreshAttendance().catch(() => { });
         }, 60000);
 
         makeupClock.addEventListener('click', () => clock('CLOCK_IN'));
