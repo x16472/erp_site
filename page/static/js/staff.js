@@ -71,10 +71,10 @@ export const StaffPage = {
             organizationTree.innerHTML = `<button class="organization-node root-node ${selectedDepartment ? '' : 'active'}" type="button" data-department="">
         <span>銀盾共同體</span><em>${companyStaff.length}人</em></button>
         <div class="organization-branches">${departments.map(department => {
-        const count = companyStaff.filter(item => item.department === department.name).length;
-        return `<button class="organization-node ${selectedDepartment === department.name ? 'active' : ''}" type="button" data-department="${esc(department.name)}">
+                const count = companyStaff.filter(item => item.department === department.name).length;
+                return `<button class="organization-node ${selectedDepartment === department.name ? 'active' : ''}" type="button" data-department="${esc(department.name)}">
                         <span>${esc(department.name)}</span><em>${count} 人</em></button>`
-    }).join('') || '<div class="empty">尚未建立部門</div>'}</div>`;
+            }).join('') || '<div class="empty">尚未建立部門</div>'}</div>`;
             const selectedCount = selectedDepartment
                 ? companyStaff.filter(item => item.department === selectedDepartment).length
                 : companyStaff.length;
@@ -99,7 +99,9 @@ export const StaffPage = {
             renderStaff()
         }
         function renderDepartments() {
-            staffDepartment.innerHTML = '<option value="">請選擇部門</option>' + departmentItems.filter(item => item.is_active).map(item => `<option value="${esc(item.name)}">${esc(item.name)}</option>`).join(''); departmentList.innerHTML = departmentItems.map(item => `<article class="staff-admin-card ${item.is_active ? '' : 'inactive'}"><div><b>${esc(item.name)}</b><small>${item.staff_count} 位在職員工${item.is_active ? '' : ' · 已停用'}</small></div><div class="btn-group"><button class="btn second" data-department-edit="${item.id}">編輯</button>${item.is_active ? `<button class="btn second" data-department-disable="${item.id}">停用</button>` : ''}</div></article>`).join('') || '<div class="empty">目前沒有部門資料。</div>';
+            staffDepartment.innerHTML = '<option value="">請選擇部門</option>' + departmentItems.filter(item => item.is_active).map(item => `<option value="${esc(item.name)}">${esc(item.name)}</option>`).join(''); departmentList.innerHTML = departmentItems.map(item => `<article class="staff-admin-card ${item.is_active ? '' : 'inactive'}"><div><b>${esc(item.name)}</b>
+            <small> ${item.staff_count} 位在職員工${item.is_active ? '' : ' · 已停用'}</small></div>
+            <div class="btn-group"><button class="btn second" data-department-edit="${item.id}">編輯</button>${item.is_active ? `<button class="btn second" data-department-disable="${item.id}">停用</button>` : ''}</div></article>`).join('') || '<div class="empty">目前沒有部門資料。</div>';
             renderOrganization()
         }
         async function loadDepartments() {
@@ -112,7 +114,15 @@ export const StaffPage = {
             await Promise.all([loadDepartments(), loadStaff(), loadAttendance()])
         }
         async function loadAttendance() {
-            attendanceBody.innerHTML = '<tr><td colspan="6">正在讀取…</td></tr>'; try { const values = new FormData(filterForm), query = new URLSearchParams(); for (const [key, value] of values) if (value) query.set(key, value); const items = await request(`/api/admin/attendance?${query}`); recordCount.textContent = items.length; clockInCount.textContent = items.filter(item => item.action === 'CLOCK_IN').length; clockOutCount.textContent = items.filter(item => item.action === 'CLOCK_OUT').length; attendanceBody.innerHTML = items.length ? items.map(item => `<tr><td>${esc(new Date(item.clocked_at).toLocaleString('zh-TW'))}</td><td>${esc(item.employee_id)}</td><td>${esc(item.display_name)}</td><td>${esc(item.department)}</td><td>${esc(item.position)}</td><td><span class="tag">${item.action === 'CLOCK_IN' ? '上班' : '下班'}</span></td></tr>`).join('') : '<tr><td colspan="6">目前沒有符合條件的打卡紀錄。</td></tr>' } catch (error) { attendanceBody.innerHTML = `<tr><td colspan="6">${esc(error.message)}</td></tr>` }
+            attendanceBody.innerHTML = '<tr><td colspan="6">正在讀取…</td></tr>';
+            try {
+                const values = new FormData(filterForm), query = new URLSearchParams();
+                for (const [key, value] of values)
+                    if (value) query.set(key, value);
+                const items = await request(`/api/admin/attendance?${query}`);
+                recordCount.textContent = items.length; clockInCount.textContent = items.filter(item => item.action === 'CLOCK_IN').length;
+                clockOutCount.textContent = items.filter(item => item.action === 'CLOCK_OUT').length; attendanceBody.innerHTML = items.length ? items.map(item => `<tr><td>${esc(new Date(item.clocked_at).toLocaleString('zh-TW'))}</td><td>${esc(item.employee_id)}</td><td>${esc(item.display_name)}</td><td>${esc(item.department)}</td><td>${esc(item.position)}</td><td><span class="tag">${item.action === 'CLOCK_IN' ? '上班' : '下班'}</span></td></tr>`).join('') : '<tr><td colspan="6">目前沒有符合條件的打卡紀錄。</td></tr>'
+            } catch (error) { attendanceBody.innerHTML = `<tr><td colspan="6">${esc(error.message)}</td></tr>` }
         }
         const readPhoto = file => new Promise((resolve, reject) => {
             const reader = new FileReader(); reader.onload = () => resolve({
@@ -121,7 +131,15 @@ export const StaffPage = {
             reader.onerror = () => reject(new Error('照片讀取失敗'));
             reader.readAsDataURL(file)
         });
-        let focusingInvalid = false; staffForm.addEventListener('invalid', event => { if (focusingInvalid) return; focusingInvalid = true; event.target.focus(); staffStatus.className = 'error-note'; staffStatus.textContent = `請完成必填欄位：${event.target.closest('.field')?.querySelector('span')?.textContent || '員工資料'}`; setTimeout(() => { focusingInvalid = false }, 0) }, true);
+        let focusingInvalid = false;
+        staffForm.addEventListener('invalid', event => {
+            if (focusingInvalid) return;
+            focusingInvalid = true;
+            event.target.focus();
+            staffStatus.className = 'error-note';
+            staffStatus.textContent = `請完成必填欄位：${event.target.closest('.field')?.querySelector('span')?.textContent || '員工資料'}`;
+            setTimeout(() => { focusingInvalid = false }, 0)
+        }, true);
         function resetStaffForm() {
             staffForm.reset();
             selectedEmployeeId = '';
@@ -136,7 +154,8 @@ export const StaffPage = {
         }
         staffPhoto.onchange = () => {
             if (previewUrl) URL.revokeObjectURL(previewUrl);
-            const file = staffPhoto.files[0]; previewUrl = file ? URL.createObjectURL(file) : '';
+            const file = staffPhoto.files[0];
+            previewUrl = file ? URL.createObjectURL(file) : '';
             photoPreview.src = previewUrl || 'static/appicon.png'
         };
         function selectStaff(employeeId) {

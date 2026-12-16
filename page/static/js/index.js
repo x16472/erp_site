@@ -2,7 +2,7 @@ import {
     apiData, bindImageFallbacks, escapeHtml, formatNumber
 }
     from './api.js';
-
+import { ImageCaptcha } from './captcha.js';
 export const IndexPage = {
     initialized: false,
     init() {
@@ -47,6 +47,22 @@ export const IndexPage = {
         }).catch(error => {
             announcement.textContent = error.message;
             publicStats.innerHTML = '<div class="error-note">企業資料暫時無法載入。</div>'
+        });
+        // 初始化並綁定到img標籤
+        const captcha = new ImageCaptcha('#verifyImgCode', {
+            width: 200,
+            height: 40,
+            length: 4
+        });
+        // 驗證範例
+        document.getElementById('submitBtn').addEventListener('click', () => {
+            const inputVal = document.getElementById('codeInput').value;
+            if (captcha.validate(inputVal)) {
+                alert('驗證成功！');
+            } else {
+                alert('驗證碼錯誤！');
+                captcha.refresh(); // 錯誤時自動刷新
+            }
         });
         function renderStaff(staff) {
             teamCount.textContent = `共 ${staff.length} 位夥伴`;

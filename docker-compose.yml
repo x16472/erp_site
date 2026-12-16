@@ -33,6 +33,7 @@ services:
         source: ./data
         target: /app/data
       - staff_photos:/app/page/static/staff
+      - data:/app/data
 
   cloudflared:
     image: cloudflare/cloudflared:2026.10.5
@@ -55,3 +56,4 @@ secrets:
 volumes:
   # 必須沿用既有 Compose project 名稱，讓員工照片繼續使用原 volume。
   staff_photos:
+  data:

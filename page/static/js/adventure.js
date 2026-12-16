@@ -28,7 +28,7 @@ export const AdventurePlayer = {
 
         // DOM 節點快取
         const playerStateEl = document.querySelector('#playerState');
-        const adventureSection = document.querySelector('#pl5');
+        const adventureSection = document.querySelector('#pl6');
         const adventureEntry = document.querySelector('#adventureEntry');
         const adventureGame = document.querySelector('#adventureGame');
         const advSlotsGrid = document.querySelector('#advSlotsGrid');
@@ -113,7 +113,7 @@ export const AdventurePlayer = {
             if (advSaveStatus) {
                 advSaveStatus.textContent = statusText;
             }
-            if (activeTab === 'pl5' && playerStateEl) {
+            if (activeTab === 'pl6' && playerStateEl) {
                 playerStateEl.textContent = `穿越冒險：${statusText}`;
             }
         }
@@ -181,7 +181,7 @@ export const AdventurePlayer = {
                         <span>金幣：${existing.gold}</span>
                     </div>
                 </div>
-                <button type="button" class="btn primary" data-action="continue-save" data-save-no="${esc(existing.save_no)}">繼續冒險</button>
+                <button type="summit" class="btn second" data-action="continue-save" data-save-no="${esc(existing.save_no)}">繼續冒險</button>
             `;
                 } else {
                     card.innerHTML = `
@@ -549,7 +549,7 @@ export const AdventurePlayer = {
         document.querySelector('#staffTabs')?.addEventListener('click', event => {
             const tab = event.target.closest('[data-panel]');
             if (!tab) return;
-            if (tab.dataset.panel === 'pl5') {
+            if (tab.dataset.panel === 'pl6') {
                 ensureInitialized();
                 // 點擊事件可能早於共用控制器切換 active，使用目標分頁更新狀態。
                 updateAdventureState(activeState ? (activeState.combat ? '戰鬥中' : '就緒') : adventureStatus, tab.dataset.panel);
@@ -680,10 +680,10 @@ export const AdventurePlayer = {
             finally { advLoadMoreHistory.disabled = false; }
         });
 
-        // 若初始進入即在 pl5 分頁
+        // 若初始進入即在 pl6 分頁
         {
             const activeTab = document.querySelector('#staffTabs .active')?.dataset.panel;
-            if (activeTab === 'pl5') {
+            if (activeTab === 'pl6') {
                 ensureInitialized();
             }
         }

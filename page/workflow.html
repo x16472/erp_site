@@ -38,7 +38,8 @@
                     <button data-panel="pl2">Go</button>
                     <button data-panel="pl3">Python</button>
                     <button data-panel="pl4">SQL</button>
-                    <button data-panel="pl5">冒險</button>
+                    <button data-panel="pl5">IP/Mask</button>
+                    <button data-panel="pl6">冒險</button>
                 </nav>
                 <span class="api-state ok" id="playerState">工作區就緒</span>
                 <button class="theme-toggle" type="button" data-theme-toggle aria-label="切換為深色模式"
@@ -237,7 +238,227 @@ for number in range(1, 4):
                         <p>程式在瀏覽器內執行，首次載入需要網路。資料庫使用 SQLite，資料保留在伺服器根目錄，不會傳送到外部伺服器。</p>
                 </section>
                 <section class="panel" id="pl5">
-                    <!-- 第四個分頁：（冒險入口）世界與存檔選擇 -->
+                    <div id="ip_canvas">
+                        <div class="card-head">
+                            <h1>IP 網段、遮罩計算器 (IPv4 Network / Subnet Mask)</h1>
+                            <div class="system-status">系統狀態：<span class="status-dot">●</span> <strong>Calculator
+                                    Ready</strong> |
+                                依 TCP/IP 分級網路定址 (Class A 至 E) 與網路遮罩原理運算</div>
+
+                            <!-- 頂部儀表 -->
+                            <div class="dashboard-grid">
+                                <div class="card wide">
+                                    <div class="card-title">網路位址 / 簡寫</div>
+                                    <div id="dash-network" class="card-value">—</div>
+                                </div>
+                                <div class="card">
+                                    <div class="card-title">可用主機數</div>
+                                    <div id="dash-hosts" class="card-value">—</div>
+                                </div>
+                                <div class="card">
+                                    <div class="card-title">IP 分級</div>
+                                    <div id="dash-class" class="card-value">—</div>
+                                </div>
+                                <div class="card">
+                                    <div class="card-title">位址類型</div>
+                                    <div id="dash-type" class="card-value is-text">—</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="main-layout">
+                            <!-- 左側：輸入 -->
+                            <div class="left-column">
+                                <div class="panel">
+                                    <div class="panel-heading">🧮 IP 位址與遮罩輸入</div>
+                                    <form id="calcForm" novalidate>
+                                        <div class="form-group">
+                                            <label for="ipInput">IP 位址 <span class="required-mark">*</span></label>
+                                            <div class="input-with-f2">
+                                                <input class="form-control required" id="ipInput" name="ip"
+                                                    inputmode="text" autocomplete="off" spellcheck="false"
+                                                    placeholder="例：203.204.103.97" value="203.204.103.97">
+                                                <button class="btn-f2" type="button" id="f2Button"
+                                                    aria-label="開啟範例位址清單">F2</button>
+                                            </div>
+                                            <p class="field-hint">可直接貼上 203.204.103.97/24 的格式。</p>
+                                        </div>
+                                        <div class="field-row">
+                                            <div class="form-group grow">
+                                                <label for="maskInput">子網路遮罩 <span
+                                                        class="required-mark">*</span></label>
+                                                <input class="form-control required" id="maskInput" name="mask"
+                                                    inputmode="text" autocomplete="off" spellcheck="false"
+                                                    placeholder="255.255.255.0" value="255.255.255.0">
+                                            </div>
+                                            <div class="form-group narrow">
+                                                <label for="cidrInput">簡寫</label>
+                                                <div class="cidr-wrap"><span>/</span>
+                                                    <input class="form-control required" id="cidrInput" name="cidr"
+                                                        type="number" min="0" max="32" step="1" inputmode="numeric"
+                                                        value="24">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div id="formError" class="form-error" role="alert"></div>
+                                        <div class="form-actions">
+                                            <button class="btn-primary" type="submit">計算並記錄</button>
+                                            <button class="btn-secondary" type="button" id="resetButton">還原範例</button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <div class="panel">
+                                    <div class="panel-heading">✂ 子網路切割設定</div>
+                                    <div class="policy-options" role="radiogroup" aria-label="切割依據">
+                                        <label><input type="radio" name="splitMode" value="count" checked>
+                                            <strong>1. 依子網路數量切割</strong></label>
+                                        <label><input type="radio" name="splitMode" value="hosts">
+                                            <strong>2. 依每個子網路所需主機數切割</strong></label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="splitValue" id="splitLabel">需要的子網路數量</label>
+                                        <input class="form-control plain" id="splitValue" type="number" min="1" step="1"
+                                            inputmode="numeric" value="4">
+                                        <p class="field-hint" id="splitHint">切割以上方輸入的網路為範圍，結果顯示在右側明細。</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 右側：結果 -->
+                            <div class="right-column">
+                                <div class="panel">
+                                    <div class="panel-heading">
+                                        <span>📋 計算結果</span>
+                                        <span id="resultTag" class="tag" aria-live="polite"></span>
+                                    </div>
+                                    <div class="bitbar" id="bitbar" aria-hidden="true"></div>
+                                    <div class="bit-legend">
+                                        <span><span class="swatch net"></span>網路位址 (netid) <b id="netBits">—</b>
+                                            位元</span>
+                                        <span><span class="swatch host"></span>主機位址 (hostid) <b id="hostBits">—</b>
+                                            位元</span>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="resultTable">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">項目</th>
+                                                    <th scope="col">十進位 (點狀式)</th>
+                                                    <th scope="col">二進位 (32 位元)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                    <dl class="kv" id="propList"></dl>
+                                </div>
+
+                                <div class="panel">
+                                    <div class="panel-heading">
+                                        <span>✂ 子網路切割明細</span>
+                                        <span id="splitCount" class="tag" aria-live="polite"></span>
+                                    </div>
+                                    <div id="splitError" class="split-error" role="alert" hidden></div>
+                                    <dl class="kv compact" id="splitSummary"></dl>
+                                    <div class="toolbar">
+                                        <input class="form-control" id="splitSearch" type="search"
+                                            placeholder="搜尋網路位址或主機位址" aria-label="搜尋子網路">
+                                        <button class="btn-tool" id="copyButton" type="button">複製表格</button>
+                                    </div>
+                                    <div class="table-responsive scroll-y">
+                                        <table id="splitTable">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">序號</th>
+                                                    <th scope="col">網路位址</th>
+                                                    <th scope="col">第一個可用主機</th>
+                                                    <th scope="col">最後一個可用主機</th>
+                                                    <th scope="col">廣播位址</th>
+                                                    <th scope="col">可用主機數</th>
+                                                    <th scope="col">備註</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                        <div id="splitEmpty" class="empty-state" hidden></div>
+                                    </div>
+                                    <p class="notice" id="splitNote" hidden></p>
+                                </div>
+
+                                <div class="panel">
+                                    <div class="panel-heading">🏷 分級網路對照 (簡報表 4-3、表 4-5)</div>
+                                    <div class="table-responsive">
+                                        <table id="classTable">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">等級</th>
+                                                    <th scope="col">最高位元</th>
+                                                    <th scope="col">第一段範圍</th>
+                                                    <th scope="col">可用網路範圍</th>
+                                                    <th scope="col">預設網路遮罩</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                    <p class="footnote">第一段為 0 或 127 的位址屬特殊用途，不在 Class A 的可用範圍內，例如 127.0.0.1 是本機迴路
+                                        (loopback)。</p>
+                                </div>
+
+                                <div class="panel">
+                                    <div class="panel-heading">
+                                        <span>📖 子網路遮罩速查表</span>
+                                        <span class="tag">點選一列套用該遮罩</span>
+                                    </div>
+                                    <div class="table-responsive scroll-y">
+                                        <table id="refTable">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">主機位元數</th>
+                                                    <th scope="col">2^n</th>
+                                                    <th scope="col">位址數</th>
+                                                    <th scope="col">可用主機數</th>
+                                                    <th scope="col">子網路遮罩</th>
+                                                    <th scope="col" title="遮罩中最後一個含網路位元的八位元">遮罩八位元</th>
+                                                    <th scope="col">二進位遮罩</th>
+                                                    <th scope="col">簡寫</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                    <p class="footnote">黃底為整個八位元的邊界 (/32、/24、/16、/8)，藍底為目前使用的遮罩。可用主機數已扣除網路位址與廣播位址。</p>
+                                </div>
+
+                                <div>
+                                    <div>
+                                        <span>🧾 異動稽核日誌</span>
+                                        <button class="btn" id="clearLogsButton" type="reset">清除日誌</button>
+                                    </div>
+                                    <div id="logBox" role="log" aria-live="polite">[SYSTEM]
+                                        計算器已就緒。已載入簡報表 4-5 的 Class C
+                                        範例：203.204.103.97 / 24。</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>IP 網段、遮罩計算器 | 內容依據 TCP/IP 教材的分級網路定址與網路遮罩說明</div>
+                    </div>
+                    <!-- F2 開窗 -->
+                    <div id="f2Modal" class="modal" hidden>
+                        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="f2ModalTitle">
+                            <div class="modal-header" id="f2ModalTitle">F2 開窗查詢 - 範例位址</div>
+                            <input id="f2Search" class="form-control modal-search plain" type="search"
+                                placeholder="搜尋位址或說明" aria-label="搜尋範例位址">
+                            <div id="modalList"></div>
+                            <div class="modal-footer">
+                                <button class="btn-close" id="closeModalButton" type="button">關閉</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="panel" id="pl6">
+                    <!-- 第七個分頁：（冒險入口）世界與存檔選擇 -->
                     <div class="adventure-entry workflow-panel" id="adventureEntry">
                         <div class="adventure-hero">
                             <div class="adventure-hero-badge tag">RPG</div>
@@ -261,8 +482,7 @@ for number in range(1, 4):
                             <div class="adventure-modal-content">
                                 <div class="adventure-modal-header card-head">
                                     <h3 id="advCreateTitle">建立新冒險角色</h3>
-                                    <button type="button" class="adventure-close-btn btn second"
-                                        id="advModalCloseBtn">&times;</button>
+                                    <button type="button" class="btn second" id="advModalCloseBtn">&times;</button>
                                 </div>
                                 <div class="adventure-modal-body">
                                     <div class="adventure-player-preview card-head" id="advPlayerPreview">
@@ -276,8 +496,8 @@ for number in range(1, 4):
                                     </div>
                                 </div>
                                 <div class="adventure-modal-footer actions">
-                                    <button type="button" class="btn second" id="advCancelCreate">取消</button>
-                                    <button type="button" class="btn primary" id="advConfirmCreate">開始穿越冒險</button>
+                                    <button type="reset" class="btn second" id="advCancelCreate">取消</button>
+                                    <button type="submit" class="btn" id="advConfirmCreate">開始穿越冒險</button>
                                 </div>
                             </div>
                         </dialog>

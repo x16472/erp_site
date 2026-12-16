@@ -202,7 +202,7 @@ go build -trimpath -o bin/erp-site-next.exe ./backend/cmd/erp
 | `/home.html` | 員工工作台、出勤狀態與常用入口 |
 | `/sales.html` | 提交營運日報、查看審閱結果與回覆補件 |
 | `/exam.html` | 學科刷題、模擬考、未完成題組續作、錯題本、術科申論與 SOP 文件查閱 |
-| `/workflow.html` | SD 參數讀取、Go 與 Python 3.11 瀏覽器 Playground、SQL Playground 骨架（`pl4`）、穿越冒險 RPG（`pl5`） |
+| `/workflow.html` | SD 參數讀取、Go 與 Python 3.11 瀏覽器 Playground、SQL Playground 骨架（`pl4`）、穿越冒險 RPG（`pl6`） |
 | `/game.html` | 五個影音平台、影片標題、原站連結、YouTube 縮圖下載，以及俄羅斯方塊、小精靈與星際戰機 |
 | `/staff.html` | 員工組織、明細、部門與打卡紀錄管理 |
 | `/mis.html` | 官網設定、資料查閱、營運與教育訓練管理、冒險世界劇本設計與版本發布 |
@@ -215,7 +215,7 @@ go build -trimpath -o bin/erp-site-next.exe ./backend/cmd/erp
 
 工作面板可由側邊導覽及員工工作台的快捷入口開啟。包含 [Python Playground](page/docs/python-playground.md) 與 [Go Playground](page/docs/golang-playground.md)。兩者在瀏覽器執行，套件安裝／快取不會修改後端環境；Go WASM 為附屬程式，來源檔是 `page/tools/go-playground/playground_js_wasm.go`，與網站入口 `backend/cmd/erp/main.go` 分開建置。
 
-SQL Playground 位於第四分頁（`pl4`），目前 `canvas/sql.js` 只有初始化骨架，尚未實作 SQL 執行、重設或資料持久化；未被引用的空白 `canvas/sql-worker.js` 已移除。頁面上列出的 SQLite 指令與伺服器根目錄儲存文字不代表已提供功能；詳見 [SQL Playground 現況](page/docs/sql-playground.md)。穿越冒險入口為第五分頁（`pl5`），與其他工作面板共用分頁切換控制器。
+SQL Playground 位於第四分頁（`pl4`），目前 `canvas/sql.js` 只有初始化骨架，尚未實作 SQL 執行、重設或資料持久化；未被引用的空白 `canvas/sql-worker.js` 已移除。頁面上列出的 SQLite 指令與伺服器根目錄儲存文字不代表已提供功能；詳見 [SQL Playground 現況](page/docs/sql-playground.md)。穿越冒險入口為第五分頁（`pl6`），與其他工作面板共用分頁切換控制器。
 
 `/game.html` 另有 `teris`、`pacman`、`fight` 三個遊戲分頁，由 `game.js` 依首次切入載入對應模組，切走時暫停遊戲。俄羅斯方塊提供接下來五個方塊預覽與儲存／交換；小精靈提供方向鍵／WASD 與觸控移動；星際戰機提供移動、射擊、五種武器與技能。操作鍵與檔案位置見 [前端版面與主題維護](page/docs/frontend-layout.md)。
 
@@ -254,7 +254,7 @@ YouTube 使用 `/api/youtube/resolve` 與 oEmbed 取得影片資訊，前端設�
 
 ### 員工穿越冒險與休閒 RPG
 
-在 `/workflow.html` 點擊「穿越冒險」第五分頁（`pl5`）。存檔選擇區沿用工作面板版型；進入存檔後採題庫維護與員工管理共用的側欄、主區、明細工作區，左側顯示角色與相關資訊，右上操作場景、右下顯示歷程。共用 `style.css` 的按鈕、表單、深淺色與響應式配置，建立角色使用原生對話框；MIS 流程畫布保留專用樣式。沿用員工登入，每個世界提供三個獨立存檔欄位，支援已發布特長、場景移動、對話、背包、裝備、生活活動與簡單回合制戰鬥。示範主線提供付費通行、取得介紹信及探索替代山徑三種解法。
+在 `/workflow.html` 點擊「穿越冒險」第五分頁（`pl6`）。存檔選擇區沿用工作面板版型；進入存檔後採題庫維護與員工管理共用的側欄、主區、明細工作區，左側顯示角色與相關資訊，右上操作場景、右下顯示歷程。共用 `style.css` 的按鈕、表單、深淺色與響應式配置，建立角色使用原生對話框；MIS 流程畫布保留專用樣式。沿用員工登入，每個世界提供三個獨立存檔欄位，支援已發布特長、場景移動、對話、背包、裝備、生活活動與簡單回合制戰鬥。示範主線提供付費通行、取得介紹信及探索替代山徑三種解法。
 
 行動由伺服器依當前存檔與不可變劇本驗證，前端不能指定成本或任意流程出口。同一請求重送會回傳原結果，修訂衝突會要求載入最新狀態。世界／NPC 不共享其他玩家進度，遊戲結果不回寫員工主檔。
 

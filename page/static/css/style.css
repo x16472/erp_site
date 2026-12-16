@@ -3739,7 +3739,7 @@ textarea::placeholder {
         flex-wrap: wrap;
     }
 
-    #pl5 .adventure-slots-grid {
+    #pl6 .adventure-slots-grid {
         grid-template-columns: minmax(0, 1fr);
     }
 
@@ -4341,7 +4341,7 @@ textarea::placeholder {
         padding: 24px 20px;
     }
 
-    #pl5 .adventure-mobile-tabs {
+    #pl6 .adventure-mobile-tabs {
         display: flex;
         flex-wrap: wrap;
         margin-bottom: var(--panel-space);
@@ -4436,69 +4436,69 @@ html:has(.public-body .contact-dialog[open]) {
 
 
 /* 工作面板冒險沿用共用元件；此處只補充配置與狀態顯示。 */
-#pl5 .adventure-slots-grid {
+#pl6 .adventure-slots-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--panel-space);
 }
 
-#pl5 .adventure-sidebar,
-#pl5 .adventure-traits-list,
-#pl5 .adventure-char-meta {
+#pl6 .adventure-sidebar,
+#pl6 .adventure-traits-list,
+#pl6 .adventure-char-meta {
     display: grid;
     align-content: start;
     gap: var(--panel-space);
     min-width: 0;
 }
 
-#pl5 .adventure-entry>div+div,
-#pl5 .adventure-top-controls {
+#pl6 .adventure-entry>div+div,
+#pl6 .adventure-top-controls {
     margin-top: var(--panel-space);
 }
 
-#pl5 .actions {
+#pl6 .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
 }
 
-#pl5 .adventure-mobile-tabs {
+#pl6 .adventure-mobile-tabs {
     display: none;
 }
 
-#pl5 .adventure-trait-card.selected {
+#pl6 .adventure-trait-card.selected {
     border-color: var(--blue);
 }
 
-#pl5 .adventure-char-avatar,
-#pl5 .adventure-preview-avatar {
+#pl6 .adventure-char-avatar,
+#pl6 .adventure-preview-avatar {
     width: 72px;
     height: 72px;
 }
 
-#pl5 .adventure-npc-pill img {
+#pl6 .adventure-npc-pill img {
     width: 28px;
     height: 28px;
     object-fit: cover;
     vertical-align: middle;
 }
 
-#pl5 .adventure-log-stream {
+#pl6 .adventure-log-stream {
     max-height: 360px;
     overflow: auto;
     overflow-wrap: anywhere;
 }
 
-#pl5 progress {
+#pl6 progress {
     width: 100%;
     accent-color: var(--blue);
 }
 
-#pl5 .adventure-main-stage {
+#pl6 .adventure-main-stage {
     overflow: auto;
 }
 
-#pl5 .adventure-sidebar .adventure-card+.adventure-card {
+#pl6 .adventure-sidebar .adventure-card+.adventure-card {
     padding-top: var(--panel-space);
     border-top: 1px solid var(--line);
 }

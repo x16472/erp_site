@@ -23,7 +23,7 @@
 
 ## 檔案與隔離
 
-- `page/workflow.html`：Python 位於第三分頁 `pl3`，Go 位於 `pl2`，SQL 骨架位於 `pl4`，穿越冒險位於 `pl5`。
+- `page/workflow.html`：Python 位於第三分頁 `pl3`，Go 位於 `pl2`，SQL 骨架位於 `pl4`，穿越冒險位於 `pl6`。
 - `page/static/js/canvas/python.js`：`python_canvas` 介面、Worker 生命週期、命令歷史與 Cookie。
 - `page/static/js/canvas/python-worker.js`：Python 執行、套件安裝、標準輸入、輸出上限與公開資產快取。
 - `page/static/css/python.css`：限定 `python_canvas` 的少量排版，沿用共用色彩與元件。

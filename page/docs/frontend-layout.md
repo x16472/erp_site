@@ -37,9 +37,9 @@
 
 ## 工作面板的穿越冒險
 
-穿越冒險位於 `page/workflow.html` 的第五分頁 `section#pl5`，由 `panel.js` 與其他工作面板分頁共同控制顯示；`workflow.js` 依序對應 SD 工具、Go、Python、SQL Playground 與冒險控制器。SQL 分頁目前只有介面與初始化骨架，詳見 [SQL Playground 現況](sql-playground.md)。`adventure.js` 以 ES Module 載入，首次切入才取得員工、世界與存檔資料。`game.html` 提供五個影音與三個遊戲分頁，不載入冒險腳本。
+穿越冒險位於 `page/workflow.html` 的第五分頁 `section#pl6`，由 `panel.js` 與其他工作面板分頁共同控制顯示；`workflow.js` 依序對應 SD 工具、Go、Python、SQL Playground 與冒險控制器。SQL 分頁目前只有介面與初始化骨架，詳見 [SQL Playground 現況](sql-playground.md)。`adventure.js` 以 ES Module 載入，首次切入才取得員工、世界與存檔資料。`game.html` 提供五個影音與三個遊戲分頁，不載入冒險腳本。
 
-存檔選擇區使用 `style.css` 的 `workflow-panel`；進入存檔後使用題庫維護及員工管理的 `staff-manager-workspace workspace-layout`，側欄沿用 `organization-pane`，主區沿用 `staff-master-detail`、`staff-directory-pane` 與 `staff-detail-pane`，分別顯示角色資訊、場景操作與敘事歷程。卡片、按鈕、表單與分頁沿用 `portal-card`、`card-head`、`btn`、`form-grid` 與 `admin-tabs`，不再引用 `adventure.css`。共用樣式表只補充 `pl5` 的排列、進度條、原生建立角色對話框及手機內容切換。MIS 的流程畫布仍使用 `adventure-editor.css`，維持原有縮放、節點與連線樣式。
+存檔選擇區使用 `style.css` 的 `workflow-panel`；進入存檔後使用題庫維護及員工管理的 `staff-manager-workspace workspace-layout`，側欄沿用 `organization-pane`，主區沿用 `staff-master-detail`、`staff-directory-pane` 與 `staff-detail-pane`，分別顯示角色資訊、場景操作與敘事歷程。卡片、按鈕、表單與分頁沿用 `portal-card`、`card-head`、`btn`、`form-grid` 與 `admin-tabs`，不再引用 `adventure.css`。共用樣式表只補充 `pl6` 的排列、進度條、原生建立角色對話框及手機內容切換。MIS 的流程畫布仍使用 `adventure-editor.css`，維持原有縮放、節點與連線樣式。
 
 ## 教育訓練與 SOP
 

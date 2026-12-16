@@ -10,7 +10,9 @@ export const WorkflowPage = {
             pl2: { name: 'Go Playground', load: () => import('./canvas/golang.js').then(module => module.GoPlayground) },
             pl3: { name: 'Python Playground', load: () => import('./canvas/python.js').then(module => module.PythonPlayground) },
             pl4: { name: 'SQL Playground', load: () => import('./canvas/sql.js').then(module => module.SQLPlayground) },
-            pl5: { name: '穿越冒險', load: () => import('./adventure.js').then(module => module.AdventurePlayer) },
+
+            pl5: { name: 'IP遮罩計算', load: () => import('./ipmask.js').then(module => module.IpMask) },
+            pl6: { name: '穿越冒險', load: () => import('./adventure.js').then(module => module.AdventurePlayer) },
         };
         const loading = new Map();
         const isActive = id => tabs.querySelector('.active')?.dataset.panel === id;
@@ -25,7 +27,7 @@ export const WorkflowPage = {
             }
             try {
                 await loading.get(id);
-                if (isActive(id) && id !== 'pl5') status.textContent = tool.name;
+                if (isActive(id) && id !== 'pl6') status.textContent = tool.name;
             } catch (error) {
                 console.error(`${tool.name}載入失敗`, error);
                 if (isActive(id)) status.textContent = `${tool.name}載入失敗，請重新整理或切換其他分頁。`;

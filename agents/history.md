@@ -358,7 +358,7 @@ Phoenix 指定工具不併入主程式，後續確認寫入 dbo.AttendanceRecord
 
 ## 2026-11-09｜穿越冒險移至工作面板第五分頁
 
-依 Phoenix 最新指定，保留 workflow.html 既有 pl5 內容與調整，移除 game.html 的重複冒險區、分頁按鈕及冒險／俄羅斯方塊資源引用。工作面板改用 section#pl5 並以模組載入 adventure.js，同步初始化、頂列狀態與分頁切換；新增監聽器先於共用控制器執行時的回歸測試。
+依 Phoenix 最新指定，保留 workflow.html 既有 pl6 內容與調整，移除 game.html 的重複冒險區、分頁按鈕及冒險／俄羅斯方塊資源引用。工作面板改用 section#pl6 並以模組載入 adventure.js，同步初始化、頂列狀態與分頁切換；新增監聽器先於共用控制器執行時的回歸測試。
 
 存檔選擇區使用工作面板版型；進入存檔後使用題庫維護、員工管理共用的 staff-manager-workspace、organization-pane 與 staff-master-detail，左側呈現角色與相關資訊，右上場景操作、右下敘事歷程。沿用 style.css 共用元件、主題與手機配置，不載入 adventure.css；建立角色改用原生 dialog，生命／精力使用原生 progress。MIS 流程畫布與後端程式未修改。README、前端版面維護、頁面指引及 RPG 文件同步目前入口與版型。
 

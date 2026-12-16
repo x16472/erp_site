@@ -153,101 +153,95 @@
                     <span class="eyebrow">Our&nbsp;Service</span>
                     <h2>諮詢表單</h2>
                     <p>歡迎商業夥伴提出採購、製造、場域、技術或長期合作需求，由營運團隊安排專責窗口。</p>
-                    <div class="day-grid">
-                        <div>
-                            <form id="submitForm" method="post" enctype="multipart/form-data">
-                                <div>
-                                    <ul>
-                                        <li>
-                                            <input type="text" name="cm_name" placeholder="姓名*" required>
-                                        </li>
-                                        <li>
-                                            <span>
-                                                <input class="" type="radio" name="cm_sex" id="inlineRadio1" value="1"
-                                                    checked>
-                                                <label for="inlineRadio1">先生</label>
-                                                <input class="" type="radio" name="cm_sex" id="inlineRadio2" value="0">
-                                                <label for="inlineRadio2">女士</label>
-                                            </span>
-                                        </li>
-                                        <li>
-                                            <input type="tel" name="cm_tel" placeholder="電話*" required>
-                                        </li>
-                                        <li>
-                                            <input type="email" name="cm_mail" placeholder="信箱*" required>
-                                        </li>
-                                    </ul>
-                                </div>
+                    <div>
+                        <form id="submitForm" method="post" enctype="multipart/form-data">
+                            <div>
                                 <ul>
                                     <li>
+                                        <label>姓名：</label>
+                                        <input type="text" name="cm_name" placeholder="姓名*" required>
+                                    </li>
+                                    <li>
+                                        <label>性別：</label>
+                                        <input class="" type="radio" name="cm_sex" id="inlineRadio1" value="1" checked>
+                                        <label for="inlineRadio1">先生</label>
+                                        <input class="" type="radio" name="cm_sex" id="inlineRadio2" value="0">
+                                        <label for="inlineRadio2">女士</label>
+                                    </li>
+                                    <li>
+                                        <label>可連絡電話：</label>
+                                        <input type="tel" name="cm_tel" placeholder="電話*" required>
+                                    </li>
+                                    <li>
+                                        <label>可連絡信箱：</label>
+                                        <input type="email" name="cm_mail" placeholder="信箱*" required>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div>
+                                <ul>
+                                    <li>
+                                        <label>社交平台帳號：</label>
                                         <select name="cm_chat" required>
                                             <option value="">其他聯繫方式</option>
                                             <option value="line">Line</option>
                                             <option value="wechat">微信</option>
                                         </select>
-                                    </li>
-                                    <li>
                                         <input type="text" name="cm_id" placeholder="帳號ID" required>
                                     </li>
                                 </ul>
-                                <div>
-                                    <ul>
-                                        <li>
-                                            <select name="cm_time" required>
-                                                <option value="">方便聯繫時間</option>
-                                                <option value="09:00～12:00">09:00～12:00</option>
-                                                <option value="12:00～15:00">12:00～15:00</option>
-                                                <option value="15:00～18:00">15:00～18:00</option>
-                                                <option value="各時段均可">各時段均可</option>
-                                            </select>
-                                        </li>
-                                        <li>
-                                            <select name="cm_area" required>
-                                                <option value="">居住區域</option>
-                                                <option value="亞洲">亞洲</option>
-                                                <option value="美洲">美洲</option>
-                                                <option value="美洲">美洲</option>
-                                                <option value="歐洲">歐洲</option>
-                                                <option value="非洲">非洲</option>
-                                                <option value="大洋洲">大洋洲</option>
-                                                <option value="南極洲">南極洲</option>
-                                            </select>
-                                        </li>
-                                        <li>
-                                            <select name="cm_service" required>
-                                                <option value="">熱門療程</option>
-                                                <option value="電波拉皮">電波拉皮</option>
-                                                <option value="音波拉提">音波拉提</option>
-                                                <option value="微整形">微整形</option>
-                                                <option value="身型體雕">身型體雕</option>
-                                                <option value="隆乳手術">隆乳手術</option>
-                                                <option value="抽脂手術">抽脂手術</option>
-                                                <option value="眼部手術">眼部手術</option>
-                                                <option value="鼻部手術">鼻部手術</option>
-                                                <option value="服務諮詢">服務諮詢</option>
-                                                <option value="腋下出汗">腋下出汗</option>
-                                                <option value="私密保養">私密保養</option>
-                                                <option value="美膚保養">美膚保養</option>
-                                                <option value="其他項目">其他項目</option>
-                                            </select>
-                                        </li>
-                                        <li>
-                                            <textarea name="cm_message" rows="1" placeholder="諮詢內容*"
-                                                required></textarea>
-                                        </li>
-                                        <li>
-                                            <input name="verification" type="text" maxlength="5" placeholder="">
-                                            <label id="capcha_image">
-                                                <img id="verifyImgCode" title="重新刷新">
-                                            </label>
-                                        </li>
-                                        <li>
-                                            <button class="btn" type="submit" id="submit_btn">送出</button>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </form>
-                        </div>
+                            </div>
+                            <div>
+                                <ul>
+                                    <li>
+                                        <label>我們可以透過甚麼時間聯繫您：</label>
+                                        <select name="cm_time" required>
+                                            <option value="">方便聯繫時間</option>
+                                            <option value="09:00～12:00">09:00～12:00</option>
+                                            <option value="12:00～15:00">12:00～15:00</option>
+                                            <option value="15:00～18:00">15:00～18:00</option>
+                                            <option value="各時段均可">各時段均可</option>
+                                        </select>
+                                    </li>
+                                    <li>
+                                        <label>居住區域：</label>
+                                        <select name="cm_area" required>
+                                            <option value="">請選擇</option>
+                                            <option value="亞洲">亞洲</option>
+                                            <option value="美洲">美洲</option>
+                                            <option value="美洲">美洲</option>
+                                            <option value="歐洲">歐洲</option>
+                                            <option value="非洲">非洲</option>
+                                            <option value="大洋洲">大洋洲</option>
+                                            <option value="南極洲">南極洲</option>
+                                        </select>
+                                    </li>
+                                    <li>
+                                        <label>想詢問的內容：</label>
+                                        <select name="cm_service" required>
+                                            <option value="">請選擇問題</option>
+                                            <option value="訂單問題">訂單問題</option>
+                                            <option value="帳務問題">帳務問題</option>
+                                            <option value="服務協助">服務協助</option>
+                                            <option value="其他問題">其他問題</option>
+                                            <option value="無法分類">無法分類</option>
+                                        </select>
+                                    </li>
+                                    <li>
+                                        <label>想補充的內容：</label>
+                                        <textarea name="cm_message" rows="1" placeholder="諮詢內容*" required></textarea>
+                                    </li>
+                                    <li>
+                                        <label>輸入驗證碼：</label>
+                                        <input name="verification" type="text" maxlength="5" placeholder="">
+                                        <label id="capcha_image">
+                                            <img id="verifyImgCode" title="重新刷新">
+                                        </label>
+                                        <button class="btn" type="submit" id="submit_btn">送出</button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </form>
                     </div>
                 </section>
                 <section id="visit">
