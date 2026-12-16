@@ -1,19 +1,19 @@
 /* Python、Go 與 SQL 共用編輯器、命令列排版，保持各自的根元素與 ID 隔離。 */
 :is(#python_canvas, #golang_canvas,
-    #sql-canvas) {
+    #sql_canvas) {
     min-width: 0;
 }
 
 :is(#python_canvas, #golang_canvas,
-    #sql-canvas) .card-head,
+    #sql_canvas) .card-head,
 :is(#python_canvas, #golang_canvas,
-    #sql-canvas) .card-actions {
+    #sql_canvas) .card-actions {
     flex-wrap: wrap;
     gap: 12px;
 }
 
-:is(#python_canvas, #golang_canvas, #sql-canvas) textarea,
-:is(#python-output, #golang-output, #sql-ourput),
+:is(#python_canvas, #golang_canvas, #sql_canvas) textarea,
+:is(#python-output, #golang-output, #sql-output),
 :is(#python-command-form, #golang-command-form,
     #sql-command-form) {
     font-family: Consolas, "Cascadia Code", monospace;
@@ -22,7 +22,7 @@
     tab-size: 4;
 }
 
-:is(#python_canvas, #golang_canvas, #sql-canvas) textarea {
+:is(#python_canvas, #golang_canvas, #sql_canvas) textarea {
     width: 100%;
     resize: vertical;
 }
@@ -33,7 +33,7 @@
 }
 
 :is(#python_canvas, #golang_canvas,
-    #sql-canvas) :is(#python-stdin, #golang-stdin,
+    #sql_canvas) :is(#python-stdin, #golang-stdin,
     #sql-stdin) {
     min-height: 90px;
 }
@@ -55,18 +55,26 @@
     color: var(--danger-text);
 }
 
-:is(#python-command-form, #golang-command-form) {
+:is(#python-command-form, #golang-command-form, #sql-command-form) {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-:is(#python-command, #golang-command) {
+:is(#python-command, #golang-command, #sql-command) {
     flex: 1;
     width: 0;
 }
 
-:is(#python_canvas, #golang_canvas) button:disabled {
+:is(#python_canvas, #golang_canvas, #sql_canvas) button:disabled {
     cursor: not-allowed;
     opacity: 0.55;
 }
+
+#sql_canvas .card-actions { display: flex; }
+#sql_canvas #sql-tables { display: grid; gap: 12px; padding: 12px 0; }
+#sql_canvas #sql-tables pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+#sql_canvas .sql-grid-scroll { max-height: 360px; overflow: auto; margin: 12px 0; }
+#sql_canvas table { width: 100%; border-collapse: collapse; }
+#sql_canvas th, #sql_canvas td { border: 1px solid var(--line); padding: 8px; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+#sql_canvas th { position: sticky; top: 0; background: var(--surface-subtle); }

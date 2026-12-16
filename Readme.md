@@ -15,7 +15,7 @@ Phoenix 已確認網站 Docker 部署於 OMV（`10.10.0.4`），採用專案的 
 | 營運填報 | 日報提交、個人紀錄搜尋、日期／狀態篩選、重新整理、補件回覆及管理端審閱 |
 | 教育訓練 | 分類練習、伺服器校時倒數模擬考、自動儲存與到期交卷、續作、錯題本、術科申論及 SOP 文件查閱 |
 | 文件與題庫 | 來源文件同步與狀態維護、題目草稿審核、科目與章節維護、題目發布與停用 |
-| 工作面板 | SD 參數讀取、Go WASM Playground、Python 3.11 瀏覽器 Playground；SQL Playground 目前為未完成的介面骨架 |
+| 工作面板 | SD 參數讀取、Go WASM Playground、Python 3.11 瀏覽器 Playground、伺服器 SQLite Playground |
 | 企業宣導與遊戲 | YouTube、BiliBili、ニコニコ、Douyin、TikTok 分頁播放與標題解析、YouTube 縮圖下載，以及俄羅斯方塊、小精靈與星際戰機 |
 | 穿越冒險 RPG | 員工身分穿越異世界冒險，同事映射為劇中 NPC，包含探險、對話、生活打工、回合戰鬥與多結局章節；MIS 提供視覺化劇本工作區 |
 | MIS 後台 | 官網設定、資料表查閱、營運與申論審核、教育資料管理、冒險世界劇本設計與版本發布 |
@@ -201,8 +201,9 @@ go build -trimpath -o bin/erp-site-next.exe ./backend/cmd/erp
 | `/employee-login.html` | 員工登入，選擇上班打卡或僅進入系統 |
 | `/home.html` | 員工工作台、出勤狀態與常用入口 |
 | `/sales.html` | 提交營運日報、查看審閱結果與回覆補件 |
+| `/crm.html` | 官網諮詢接收、分類與明細，全體員工可查看並依電話／郵件聯繫 |
 | `/exam.html` | 學科刷題、模擬考、未完成題組續作、錯題本、術科申論與 SOP 文件查閱 |
-| `/workflow.html` | SD 參數讀取、Go 與 Python 3.11 瀏覽器 Playground、SQL Playground 骨架（`pl4`）、穿越冒險 RPG（`pl6`） |
+| `/workflow.html` | SD 參數讀取、Go 與 Python 3.11 瀏覽器 Playground、SQL Playground（`pl4`）、穿越冒險 RPG（`pl6`） |
 | `/game.html` | 五個影音平台、影片標題、原站連結、YouTube 縮圖下載，以及俄羅斯方塊、小精靈與星際戰機 |
 | `/staff.html` | 員工組織、明細、部門與打卡紀錄管理 |
 | `/mis.html` | 官網設定、資料查閱、營運與教育訓練管理、冒險世界劇本設計與版本發布 |
@@ -215,7 +216,7 @@ go build -trimpath -o bin/erp-site-next.exe ./backend/cmd/erp
 
 工作面板可由側邊導覽及員工工作台的快捷入口開啟。包含 [Python Playground](page/docs/python-playground.md) 與 [Go Playground](page/docs/golang-playground.md)。兩者在瀏覽器執行，套件安裝／快取不會修改後端環境；Go WASM 為附屬程式，來源檔是 `page/tools/go-playground/playground_js_wasm.go`，與網站入口 `backend/cmd/erp/main.go` 分開建置。
 
-SQL Playground 位於第四分頁（`pl4`），目前 `canvas/sql.js` 只有初始化骨架，尚未實作 SQL 執行、重設或資料持久化；未被引用的空白 `canvas/sql-worker.js` 已移除。頁面上列出的 SQLite 指令與伺服器根目錄儲存文字不代表已提供功能；詳見 [SQL Playground 現況](page/docs/sql-playground.md)。穿越冒險入口為第五分頁（`pl6`），與其他工作面板共用分頁切換控制器。
+SQL Playground 位於第四分頁（`pl4`），使用固定的 `database/Playground.db`，提供編輯器、物件總管、結果表格及命令列。支援 SQLite 查詢、DML 與資料表／索引 DDL，禁止切換或刪除資料庫及外部檔案存取；所有員工共用練習資料。詳見 [SQL Playground](page/docs/sql-playground.md)。穿越冒險入口為第五分頁（`pl6`），與其他工作面板共用分頁切換控制器。
 
 `/game.html` 另有 `teris`、`pacman`、`fight` 三個遊戲分頁，由 `game.js` 依首次切入載入對應模組，切走時暫停遊戲。俄羅斯方塊提供接下來五個方塊預覽與儲存／交換；小精靈提供方向鍵／WASD 與觸控移動；星際戰機提供移動、射擊、五種武器與技能。操作鍵與檔案位置見 [前端版面與主題維護](page/docs/frontend-layout.md)。
 
@@ -342,12 +343,12 @@ docker compose config --quiet
 | 冒險發布顯示「發布版本未回傳流水號」 | 確認執行中的 Go 已重新編譯並內嵌最新 `database/queries.json`；發布 INSERT 必須包含 `OUTPUT inserted.Id`。停止舊服務、替換正確執行檔並重啟；容器須重新建置映像並更新容器。此錯誤分支會回復交易，不更新世界版本 |
 | 日誌只有 `Python API 未預期錯誤：TypeError` | 此紀錄僅包含錯誤類別，不能單憑該行判定原因；先確認觸發的 API 與畫面訊息。冒險日期輸出及發布回傳 Id 仍須核對實際執行的 Python 與 Go 是否同步更新 |
 | 80 埠已被占用 | 本機改用 8080；容器部署則檢查主機既有服務與 Compose 的連接埠設定 |
-| SOP 清單沒有來源文件 | 確認 `data/exam/` 中存在支援的檔案；目前 image 未打包該目錄 |
+| SOP 清單沒有來源文件 | 在 MIS 上傳至設定目錄後按同步，或確認 data/exam 中的既有來源；上傳成功不等於已匯入 |
 | 掃描 PDF 或舊版 DOC 無法解析 | 確認 Tesseract 語言資料或文件轉檔工具已安裝且可被程式找到 |
 | 影音無法取得標題或回傳 503 | 確認員工登入、平台與網址是否相符，以及伺服器至來源平台的網路連線；來源拒絕存取時可稍後重試 |
 | 影片有標題但無法播放，或只顯示原站連結 | 使用各平台的原站連結；短網址可改貼完整影片網址，並確認來源的登入、地區與嵌入限制 |
 | Playground 無法載入 | 依 Python／Go Playground 文件確認瀏覽器執行環境與 WASM 資源 |
-| SQL Playground 無法執行 | 目前僅有介面與初始化骨架，SQL Worker 尚未實作；不是 SQL Server 連線設定問題 |
+| SQL Playground 無法執行 | 確認員工登入、Python 模組及 database 可寫入；容器沿用既有 database 目錄掛載，不需連接 Company 執行練習 SQL |
 | YouTube 縮圖沒有部分尺寸或無法下載 | 僅顯示實際可用尺寸；確認可連線至 `i.ytimg.com`，直接下載失敗時使用「開啟縮圖」另存圖片 |
 | 修改程式或 `.env` 後容器仍使用舊設定 | 程式與靜態資源須重新建置映像並更新容器；僅更新掛載的 `.env` 時重啟網站容器即可 |
 
@@ -358,3 +359,12 @@ docker compose config --quiet
 修改 `.proto` 後，安裝 `requirements-dev.txt`、`protoc-gen-go@v1.36.5` 與 `protoc-gen-go-grpc@v1.5.1`，將 Go 工具目錄加入 PATH，再執行 `python backend/tools/generate_rpc.py`，同步提交兩種語言的產生檔。資料庫建表及 SQL 查詢目錄直接維護於 database/；本專案不再附帶資料庫搬移或演練工具。
 
 正式資料庫存取及部署方式見 [Go 後端設計](backend/docs/go-backend.md)；自動測試程式已移除，歷史施作與驗證紀錄保留於 [history.md](agents/history.md)。
+
+## 2026-12-16 功能補充
+
+- 官網諮詢表單接上 [CRM](backend/docs/crm.md)，包含後端驗證、基本限流、UUID4 與交易防重，僅接收及檢視，聯繫由人員另行處理。Company 已於 2026-12-16 套用 database/CustomerInquiryTables.sql；其他環境仍須先建表，再發布重新編譯的 Go、Python 及前端，一般啟動不自動建表。
+- 冒險破關後可按「清除此存檔，釋放槽位」，確認後永久刪除該槽的角色、進度及全部行動歷史，還原空槽再建角；未破關存檔不可清除。清除使用交易及修訂檢查，新建存檔改用全新識別碼，避免舊請求影響新角色。
+- MIS 提供 [SOP 上傳](backend/docs/sop-upload.md)，預設 data/raw/sop、DOC／DOCX／XLS／XLSX／PDF、4 MiB；詳細設定集中 backend/src/erp/input.py，之後由管理員手動同步匯入。
+- SQLite Playground 使用獨立練習檔，不修改主要 SQL Server 連線；容器直接將既有 ./database 掛載至 /app/database，保留 Playground.db 與交易日誌；不新增資料夾、連結、volume 或外部連接埠。
+
+2026-12-16 後續已於 Company 補齊兩張 CRM 表，資料筆數均為 0，沒有建立測試客戶。保留現有前端、後端出四位驗證碼與前端繪圖契約；尚未啟動網站、執行正式同步或部署 OMV，瀏覽器端到端與真實 SQL Server 業務寫入仍待驗收。

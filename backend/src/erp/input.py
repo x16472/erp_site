@@ -11,8 +11,11 @@ import json
 import re
 import uuid
 from datetime import date
+from io import BytesIO
+from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlencode, urlparse
+from zipfile import BadZipFile, ZipFile
 
 ALLOWED_CATEGORIES = {"出勤", "業務進度", "物流調度", "帳務", "設備", "餐飲服務", "其他"}
 ALLOWED_THEMES = {"shield", "medal", "steel","white"}
@@ -26,6 +29,10 @@ ALLOWED_QUESTION_STATUSES = {"draft", "published", "disabled"}
 ALLOWED_TRAINING_MODES = {"practice", "mock"}
 ALLOWED_ESSAY_REVIEW_STATUSES = {"審核通過", "需修正"}
 MAX_STAFF_PHOTO_BYTES = 5 * 1024 * 1024
+SOP_UPLOAD_DIRECTORY = Path(__file__).resolve().parents[3] / "data" / "raw" / "sop"
+MAX_SOP_UPLOAD_BYTES = 4 * 1024 * 1024
+SOP_UPLOAD_EXTENSIONS = frozenset({".doc", ".docx", ".xls", ".xlsx", ".pdf"})
+CONTACT_TOPICS = ("訂單問題", "帳務問題", "服務協助", "其他問題", "無法分類")
 PRIVATE_NOTE_PATTERN = re.compile(
     r"(身分證|居留證|姓名|電話|手機|地址|電子郵件|e-?mail|"
     r"\b[A-Z][12]\d{8}\b|\b09\d{8}\b|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,})",
@@ -35,6 +42,46 @@ PRIVATE_NOTE_PATTERN = re.compile(
 
 class InputError(ValueError):
     """可安全顯示給前端的輸入錯誤。"""
+
+
+def validate_sop_upload(payload: dict[str, Any]) -> dict[str, Any]:
+    """依集中設定驗證 SOP 名稱、大小及實際檔案格式。"""
+    name = _text(payload.get("file_name"), "檔名", 120)
+    if any(character in name for character in '/\\:*?"<>|') or name.endswith((".", " ")) or any(ord(c) < 32 for c in name):
+        raise InputError("檔名不可包含路徑或特殊字元")
+    if name.startswith(".") or name.split(".")[0].upper() in {
+        "CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10)),
+    }:
+        raise InputError("檔名不正確")
+    suffix = Path(name).suffix.lower()
+    if suffix not in SOP_UPLOAD_EXTENSIONS:
+        raise InputError("SOP 僅支援 DOC、DOCX、XLS、XLSX 與 PDF")
+    encoded = payload.get("content_base64")
+    if not isinstance(encoded, str) or len(encoded) > (MAX_SOP_UPLOAD_BYTES + 2) // 3 * 4:
+        raise InputError(f"SOP 檔案不得超過 {MAX_SOP_UPLOAD_BYTES / 1024 / 1024:g} MB")
+    try:
+        content = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise InputError("SOP 檔案編碼不正確") from exc
+    if not content or len(content) > MAX_SOP_UPLOAD_BYTES:
+        raise InputError(f"SOP 檔案不可空白，且不得超過 {MAX_SOP_UPLOAD_BYTES / 1024 / 1024:g} MB")
+    if suffix == ".pdf" and not content.startswith(b"%PDF-"):
+        raise InputError("PDF 檔案格式不正確")
+    if suffix in {".doc", ".xls"} and not content.startswith(bytes.fromhex("D0CF11E0A1B11AE1")):
+        raise InputError("Word／Excel 檔案格式不正確")
+    if suffix in {".docx", ".xlsx"}:
+        try:
+            with ZipFile(BytesIO(content)) as archive:
+                required = "word/document.xml" if suffix == ".docx" else "xl/workbook.xml"
+                if required not in archive.namelist() or "[Content_Types].xml" not in archive.namelist():
+                    raise InputError("Office 文件格式與副檔名不符")
+                if len(archive.infolist()) > 2000 or sum(item.file_size for item in archive.infolist()) > 64 * 1024 * 1024:
+                    raise InputError("Office 文件解壓後過大")
+                if any(item.flag_bits & 1 for item in archive.infolist()):
+                    raise InputError("不支援加密 Office 文件")
+        except BadZipFile as exc:
+            raise InputError("Office 文件格式不正確") from exc
+    return {"file_name": name, "content": content}
 
 
 def _text(value: Any, label: str, maximum: int, required: bool = True) -> str:
@@ -52,6 +99,41 @@ def _employee_id(value: Any) -> str:
     result = _text(value, "員工編號", 20).upper()
     if not re.fullmatch(r"[A-Z0-9_-]+", result):
         raise InputError("員工編號格式不正確")
+    return result
+
+
+def validate_contact(payload: dict[str, Any]) -> dict[str, Any]:
+    """驗證公開諮詢，只接受表單開放欄位，不接收狀態或負責人。"""
+    result = {field: _text(payload.get(field), label, maximum, required) for field, label, maximum, required in (
+        ("contact_name", "聯絡人姓名", 50, True), ("company", "公司名稱", 100, False),
+        ("phone", "電話", 50, True), ("email", "電子郵件", 250, True),
+        ("salutation", "稱謂", 10, False), ("social_platform", "社交平台", 20, False),
+        ("social_account", "社交帳號", 100, False), ("contact_period", "聯繫時段", 50, True),
+        ("region", "區域", 50, True), ("topic", "諮詢類別", 50, True),
+        ("message", "諮詢內容", 2000, True), ("request_id", "請求識別碼", 50, True),
+    )}
+    try:
+        request_uuid = uuid.UUID(result["request_id"])
+    except (ValueError, AttributeError) as exc:
+        raise InputError("請求識別碼必須為 UUID4") from exc
+    if request_uuid.version != 4:
+        raise InputError("請求識別碼必須為 UUID4")
+    result["request_id"] = str(request_uuid)
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", result["email"]):
+        raise InputError("電子郵件格式不正確")
+    if not re.fullmatch(r"[+()\d\s#.-]{6,50}", result["phone"]):
+        raise InputError("電話格式不正確")
+    if result["topic"] not in CONTACT_TOPICS or result["salutation"] not in ("", "先生", "女士", "其他"):
+        raise InputError("諮詢類別或稱謂不正確")
+    if result["social_platform"] not in ("", "line", "wechat"):
+        raise InputError("社交平台不正確")
+    if bool(result["social_platform"]) != bool(result["social_account"]):
+        raise InputError("其他聯繫方式需同時填寫平台與帳號，也可全部留白")
+    if result["contact_period"] not in ("09:00～12:00", "12:00～15:00", "15:00～18:00", "各時段均可") or result["region"] not in ("亞洲", "美洲", "歐洲", "非洲", "大洋洲", "南極洲"):
+        raise InputError("聯繫時段或區域不正確")
+    if payload.get("consent") is not True or payload.get("website"):
+        raise InputError("請確認表單內容及聯繫資料使用同意")
+    result["consent_version"] = "contact-2026-12"
     return result
 
 

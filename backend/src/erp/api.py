@@ -18,9 +18,10 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
 
-from . import domain as data, media
+from . import domain as data, media, crm, contact
 from . import doc as operations_manuals
 from . import input as user_input
+from . import sql_playground as playground
 from .rpc import backend_pb2
 from email.message import Message
 from io import BytesIO
@@ -167,6 +168,29 @@ class Handler:
     def do_GET(self) -> None:
         """依既有 GET 路由驗證權限並輸出資料。"""
         parsed = urlparse(self.path)
+        if parsed.path == "/api/contact/challenge":
+            try:
+                return self.send_json({"data": contact.challenge(self.client_address[0])})
+            except contact.ContactRateLimit as exc:
+                return self.send_json({"error": str(exc), "code": "RATE_LIMIT"}, 429, {"Retry-After": "600"})
+        if parsed.path.startswith("/api/crm/"):
+            try:
+                session = self.require_employee()
+                if not session:
+                    return
+                query = parse_qs(parsed.query)
+                if parsed.path == "/api/crm/options":
+                    return self.send_json({"data": crm.options()})
+                if parsed.path == "/api/crm/inquiries":
+                    result = crm.inquiries(int(query.get("page", ["1"])[0]), query.get("search", [""])[0].strip(), query.get("topic", [""])[0])
+                    return self.send_json({"data": result})
+                if parsed.path == "/api/crm/inquiry":
+                    return self.send_json({"data": crm.detail(query.get("sheet_no", [""])[0])})
+            except ValueError as exc:
+                return self.send_json({"error": str(exc), "code": "INVALID_REQUEST"}, 400)
+            except data.DatabaseUnavailable as exc:
+                return self.send_json({"error": str(exc), "code": "DATABASE_UNAVAILABLE"}, 503)
+            return self.send_not_found()
         public_routes = {
             "/api/health": data.health,
             "/api/public": data.public_overview,
@@ -350,6 +374,12 @@ class Handler:
                     return self.send_json({"data": data.attendance_records(day, query.get("employee_id", [""])[0].upper())})
                 if parsed.path == "/api/admin/manuals/documents":
                     return self.send_json({"data": data.operations_manuals_admin()})
+                if parsed.path == "/api/admin/manuals/upload-settings":
+                    directory = user_input.SOP_UPLOAD_DIRECTORY.resolve()
+                    if not directory.is_relative_to((PROJECT_ROOT / "data").resolve()):
+                        raise ValueError("SOP 上傳目錄設定不正確。")
+                    return self.send_json({"data": {"directory": directory.relative_to(PROJECT_ROOT.resolve()).as_posix(),
+                        "extensions": sorted(user_input.SOP_UPLOAD_EXTENSIONS), "max_bytes": user_input.MAX_SOP_UPLOAD_BYTES}})
                 if parsed.path == "/api/admin/compliance/questions":
                     return self.send_json({"data": data.compliance_questions_admin()})
                 if parsed.path == "/api/admin/compliance/answers":
@@ -375,6 +405,20 @@ class Handler:
         """依既有 POST 路由驗證登入、CSRF 與輸入後執行業務。"""
         parsed = urlparse(self.path)
         try:
+            if parsed.path == "/api/contact/submit":
+                contact.limit_submission(self.client_address[0])
+                if self.headers.get("Sec-Fetch-Site") == "cross-site":
+                    return self.send_json({"error": "請由官網表單送出", "code": "INVALID_ORIGIN"}, 403)
+                body = self.read_json()
+                item = user_input.validate_contact(body)
+                contact.verify(body, self.client_address[0], item["request_id"])
+                return self.send_json({"data": crm.submit(item)}, 201)
+            if parsed.path == "/api/playground/sql":
+                session = self.require_employee()
+                if not session or not self.require_csrf(session):
+                    return
+                body = self.read_json(300000)
+                return self.send_json({"data": playground.execute(body.get("sql"))})
             if parsed.path == "/api/employee/login":
                 return self.employee_login()
             if parsed.path == "/api/employee/logout":
@@ -403,6 +447,17 @@ class Handler:
                     return
                 item = user_input.validate_operation_reply(self.read_json())
                 return self.send_json({"data": data.reply_operation(item, session["employee_id"])})
+            if parsed.path == "/api/adventure/saves/clear":
+                session = self.require_employee()
+                if not session or not self.require_csrf(session):
+                    return
+                body = self.read_json()
+                try:
+                    revision = int(body.get("expected_revision", 0))
+                except (ValueError, TypeError) as exc:
+                    raise user_input.InputError("存檔修訂號不正確") from exc
+                result = data.adventure_clear_save(session["employee_id"], str(body.get("save_no", "")).strip(), revision)
+                return self.send_json({"data": result})
             if parsed.path == "/api/adventure/saves/create":
                 session = self.require_employee()
                 if not session or not self.require_csrf(session):
@@ -503,6 +558,9 @@ class Handler:
                 if parsed.path == "/api/admin/manuals/sync":
                     report = operations_manuals.sync_training_sources(ensure_schema=False)
                     return self.send_json({"data": report})
+                if parsed.path == "/api/admin/manuals/upload":
+                    item = user_input.validate_sop_upload(self.read_json(MAX_STAFF_REQUEST_SIZE))
+                    return self.send_json({"data": operations_manuals.save_uploaded_source(item)}, 201)
                 if parsed.path == "/api/admin/manuals/document":
                     item = user_input.validate_operations_manual_state(self.read_json())
                     return self.send_json({"data": data.set_operations_manual_state(item["id"], item["is_active"])})
@@ -589,6 +647,8 @@ class Handler:
                     expected_rev = int(body.get("expected_revision", 1))
                     result = data.admin_publish_draft(world_no, expected_rev, session["username"])
                     return self.send_json({"data": result})
+        except contact.ContactRateLimit as exc:
+            return self.send_json({"error": str(exc), "code": "RATE_LIMIT"}, 429, {"Retry-After": "600"})
         except user_input.InputError as exc:
             return self.send_json({"error": str(exc), "code": "INVALID_INPUT"}, 400)
         except ValueError as exc:

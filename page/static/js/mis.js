@@ -120,6 +120,7 @@ export const MisPage = {
             apiState.textContent = '管理員已登入';
             apiState.classList.add('ok');
             loadAdmin()
+            loadUploadSettings().catch(error => { document.querySelector('#sopUploadStatus').textContent = error.message; });
         }
         async function loadAdmin() {
             try {
@@ -687,6 +688,44 @@ export const MisPage = {
             }
         };
         setQuestionType('single_choice');
+        const sopUploadForm = document.querySelector('#sopUploadForm');
+        let sopUploadSettings;
+        async function loadUploadSettings() {
+            sopUploadSettings = await request('/api/admin/manuals/upload-settings');
+            document.querySelector('#SopDoc').accept = sopUploadSettings.extensions.join(',');
+            document.querySelector('#sopUploadHelp').textContent = `儲存至 ${sopUploadSettings.directory}；每份最多 ${sopUploadSettings.max_bytes / 1024 / 1024} MB。上傳後請按同步匯入，同名文件不會覆寫。`;
+            sopUploadForm.querySelector('[type="submit"]').disabled = false;
+        }
+        sopUploadForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const status = document.querySelector('#sopUploadStatus');
+            const button = sopUploadForm.querySelector('[type="submit"]');
+            const input = document.querySelector('#SopDoc');
+            const file = input.files[0];
+            if (!file || button.disabled || !sopUploadSettings) return;
+            const extension = '.' + file.name.split('.').pop().toLowerCase();
+            if (!sopUploadSettings.extensions.includes(extension) || file.size === 0 || file.size > sopUploadSettings.max_bytes) {
+                status.textContent = `請依上傳設定選擇檔案；檔案不可空白且最多 ${sopUploadSettings.max_bytes / 1024 / 1024} MB。`;
+                return;
+            }
+            button.disabled = true;
+            status.textContent = '上傳中…';
+            try {
+                const content = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+                    reader.onerror = () => reject(new Error('文件讀取失敗'));
+                    reader.readAsDataURL(file);
+                });
+                const result = await request('/api/admin/manuals/upload', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+                    body: JSON.stringify({ file_name: file.name, content_base64: content }),
+                });
+                input.value = '';
+                status.textContent = `${result.file_name} 已保存。請按「同步文件與題目草稿」匯入。`;
+            } catch (error) { status.textContent = error.message; }
+            finally { button.disabled = false; }
+        });
         syncTraining.onclick = async () => {
             syncTraining.disabled = true;
             syncStatus.textContent = '正在解析並同步 Word、Excel 與 PDF 文件…';

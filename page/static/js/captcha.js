@@ -1,10 +1,13 @@
+import { apiData } from './api.js';
 export class ImageCaptcha {
     constructor(imgSelector, options = {}) {
         this.imgElement = document.querySelector(imgSelector);
         this.width = options.width || 200;
         this.height = options.height || 40;
-        this.length = options.length || 4;
-        this.code = '';
+        this.token = ''; // 儲存後端回傳的token
+        this.refreshPromise = null;
+        this.onRefresh = options.onRefresh;
+        this.onError = options.onError;
 
         this.init();
     }
@@ -12,34 +15,46 @@ export class ImageCaptcha {
     init() {
         if (!this.imgElement) return;
         this.imgElement.style.cursor = 'pointer';
-        this.imgElement.addEventListener('click', () => this.refresh());
-        this.refresh();
+        this.imgElement.addEventListener('click', () => {
+            const result = this.onRefresh ? this.onRefresh() : this.refresh();
+            Promise.resolve(result).catch(error => this.onError?.(error));
+        });
     }
 
-    refresh() {
+    async refresh() {
+        if (!this.imgElement) throw new Error('找不到驗證碼圖片');
+        if (this.refreshPromise) return this.refreshPromise;
+        this.token = '';
+        this.refreshPromise = this.loadImage();
+        try { await this.refreshPromise; }
+        finally { this.refreshPromise = null; }
+    }
+
+    async loadImage() {
+
+        // 1. 向後端請求新題目與 token（對齊 contact-form.js 的 API）
+        const data = await apiData('/api/contact/challenge');
+        const textToDraw = String(data.code ?? data.question ?? '');
+        if (!data.token || !/^[0-9]{4}$/.test(textToDraw)) throw new Error('驗證碼回應格式不正確');
+
         const canvas = document.createElement('canvas');
         canvas.width = this.width;
         canvas.height = this.height;
         const ctx = canvas.getContext('2d');
 
-        // 1. 填充背景色
+        // 2. 填充背景色 + 繪製干擾圖形（使用Canvas畫圖程式，帶進textToDraw）
         ctx.fillStyle = this.#randomColor(220, 250);
         ctx.fillRect(0, 0, this.width, this.height);
 
-        // 2. 產生隨機驗證碼文字 (排除易混淆的 0, O, 1, I)
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        this.code = Array.from({ length: this.length }, () =>
-            chars[Math.floor(Math.random() * chars.length)]
-        ).join('');
-
-        // 3. 繪製文字（帶隨機旋轉角度）
-        [...this.code].forEach((char, i) => {
+        // 3. 逐字繪製文字（注意 [...textToDraw] 要有三個點展開每個字元）
+        [...textToDraw].forEach((char, i) => {
             const fontSize = Math.floor(this.height * 0.65);
             ctx.font = `bold ${fontSize}px sans-serif`;
             ctx.fillStyle = this.#randomColor(50, 160);
             ctx.textBaseline = 'middle';
 
-            const x = (this.width / (this.length + 1)) * (i + 0.8);
+            // 根據實際題目字數動態計算 X 軸間距
+            const x = (this.width / (textToDraw.length + 1)) * (i + 0.8);
             const y = this.height / 2;
             const angle = (Math.random() - 0.5) * 0.4; // 隨機傾斜
 
@@ -61,11 +76,7 @@ export class ImageCaptcha {
 
         // 5. 輸出成圖片塞入<img>
         this.imgElement.src = canvas.toDataURL('image/png');
-    }
-
-    // 驗證輸入是否正確（不分大小寫）
-    validate(userInput) {
-        return userInput.trim().toUpperCase() === this.code;
+        this.token = data.token;
     }
 
     // 私有方法：產生隨機 RGB 顏色

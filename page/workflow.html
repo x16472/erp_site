@@ -218,24 +218,30 @@ for number in range(1, 4):
                             </p>
                         </div>
                         <div class="card-actions">
-                            <button type="submit" id="sql-run" disabled>執行 SQL</button>
-                            <button type="reset" id="sql-reset">重設資料庫</button>
-                            <button type="reset" id="sql-clear">清除命令列</button>
+                            <button class="btn" type="button" id="sql-run" disabled>執行 SQL／選取範圍</button>
+                            <button class="btn second" type="button" id="sql-example">載入範例</button>
+                            <button class="btn second" type="button" id="sql-refresh" disabled>更新物件總管</button>
+                            <button class="btn second" type="button" id="sql-clear">清除輸出</button>
+                            <span id="sql-state" role="status">尚未連線</span>
                         </div>
+                        <p id="sql-help">SQLite 語法，資料儲存於共用的 Playground.db。可執行查詢、新增、修改、刪除資料及資料表／索引 DDL；禁止刪除資料庫或存取其他資料庫檔案。</p>
+                        <details><summary>物件總管</summary><div id="sql-tables">載入中…</div></details>
                         <label for="sql-code">SQL 查詢</label>
                         <textarea id="sql-code" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off"
                             autocorrect="off" aria-describedby="sql-help">SELECT * FROM users;</textarea>
-                        <label for="sql-output">命令列 / 輸出</label>
+                        <div id="sql-results" aria-label="SQL 查詢結果"></div>
+                        <label for="sql-output">執行訊息</label>
                         <pre id="sql-output" role="log" aria-label="SQL 命令列輸出" aria-live="off" tabindex="0"></pre>
                         <form id="sql-command-form">
-                            <label for="sql-command" id="sql-prompt">&gt;&gt;&gt;</label>
+                            <label for="sql-command" id="sql-prompt">sql&gt;</label>
                             <input id="sql-command" type="text" spellcheck="false" autocapitalize="off"
                                 autocomplete="off" autocorrect="off" aria-label="SQL 指令"
                                 placeholder="輸入 SQL 指令，或 .tables, .schema, .exit" disabled>
                             <button type="submit" id="sql-send" disabled>送出</button>
                         </form>
-                        <p>支援 SQLite 指令、多行區塊、.tables、.schema、.exit、clear、reset。</p>
-                        <p>程式在瀏覽器內執行，首次載入需要網路。資料庫使用 SQLite，資料保留在伺服器根目錄，不會傳送到外部伺服器。</p>
+                        <p>命令列支援 .tables、.schema、.help、.exit、clear；多行 SQL 以分號結尾送出，Esc 取消尚未送出的內容。每批次自動提交或回復；不跨請求保留交易。</p>
+                        <p>SQL 在伺服器執行，每批次限 5 秒、100 個敘述，每個結果最多顯示 500 列。SQLite 與 SQL Server 語法不同，例如使用 LIMIT 取代 TOP。</p>
+                    </div>
                 </section>
                 <section class="panel" id="pl5">
                     <div id="ip_canvas">

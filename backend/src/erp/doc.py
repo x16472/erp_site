@@ -15,11 +15,13 @@ import shutil
 import subprocess
 import tempfile
 import threading
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from docx import Document
+from . import input as user_input
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SOURCE_DIR = PROJECT_ROOT / "data" / "exam"
@@ -63,13 +65,13 @@ class DocumentImportError(RuntimeError):
 
 def _source_files(suffix: str) -> list[Path]:
     """以不分大小寫的副檔名取得來源文件。"""
-    if not SOURCE_DIR.is_dir():
-        return []
     return sorted(
         (
             path
-            for path in SOURCE_DIR.iterdir()
-            if path.is_file() and path.suffix.casefold() == suffix.casefold()
+            for root in (SOURCE_DIR, user_input.SOP_UPLOAD_DIRECTORY)
+            if root.is_dir()
+            for path in root.iterdir()
+            if path.is_file() and not path.is_symlink() and path.suffix.casefold() == suffix.casefold()
         ),
         key=lambda path: path.name.casefold(),
     )
@@ -77,7 +79,53 @@ def _source_files(suffix: str) -> list[Path]:
 
 def _converted_path(source: Path) -> Path:
     """依來源文件產生不覆寫原檔的轉換快取路徑。"""
-    return CACHE_DIR / f"{source.stem}.docx"
+    root = CACHE_DIR if source.parent == SOURCE_DIR else PROJECT_ROOT / "data" / "processed" / "sop"
+    return root / f"{source.stem}.docx"
+
+
+@contextmanager
+def _source_write_lock():
+    """同步可能耗時數分鐘，上傳不得等到 HTTP 逾時後才偷偷寫入。"""
+    if not SYNC_LOCK.acquire(timeout=2):
+        raise DocumentImportError("來源文件正在同步，請稍後再上傳。")
+    try:
+        yield
+    finally:
+        SYNC_LOCK.release()
+
+
+def save_uploaded_source(item: dict[str, Any]) -> dict[str, Any]:
+    """僅保存通過驗證的文件；同步由管理員另行觸發，避免誤報上傳失敗。"""
+    data_root = (PROJECT_ROOT / "data").resolve()
+    root = user_input.SOP_UPLOAD_DIRECTORY.resolve()
+    if not root.is_relative_to(data_root) or root == data_root:
+        raise DocumentImportError("SOP 上傳目錄必須位於 data 下的專用目錄。")
+    name = item["file_name"]
+    target = (root / name).resolve()
+    if target.parent != root:
+        raise DocumentImportError("SOP 上傳檔案路徑不正確。")
+    with _source_write_lock():
+        try:
+            root.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise DocumentImportError("無法建立 SOP 上傳目錄，請確認 data 可寫入。") from exc
+        # 文件目錄以檔名識別來源；同名及同主檔名會混淆舊 DOC 轉檔結果。
+        for directory in (SOURCE_DIR, root):
+            if directory.is_dir() and any(path.stem.casefold() == target.stem.casefold() for path in directory.iterdir() if path.is_file()):
+                raise ValueError("CONFLICT:已有相同名稱的來源文件，請更名後重新上傳。")
+        created = False
+        try:
+            with target.open("xb") as output:
+                created = True
+                output.write(item["content"])
+        except FileExistsError as exc:
+            raise ValueError("CONFLICT:來源文件已存在，請更名後上傳。") from exc
+        except OSError as exc:
+            if created:
+                target.unlink(missing_ok=True)
+            raise DocumentImportError("無法保存 SOP 文件，請確認上傳目錄可寫入。") from exc
+    return {"file_name": name, "size": len(item["content"]),
+            "directory": root.relative_to(PROJECT_ROOT.resolve()).as_posix(), "synced": False}
 
 
 def _needs_conversion(source: Path) -> bool:
@@ -114,7 +162,7 @@ def _convert_with_libreoffice(executable: str, legacy: list[Path]) -> None:
             "--convert-to",
             "docx",
             "--outdir",
-            str(CACHE_DIR),
+            str(_converted_path(legacy[0]).parent),
             *(str(path) for path in legacy),
         ]
         result = _run_conversion(command)
@@ -155,8 +203,8 @@ def _convert_with_word(legacy: list[Path]) -> None:
     """
 
     environment = os.environ.copy()
-    environment["DOC_CONVERT_SOURCE_DIR"] = str(SOURCE_DIR)
-    environment["DOC_CONVERT_TARGET_DIR"] = str(CACHE_DIR)
+    environment["DOC_CONVERT_SOURCE_DIR"] = str(legacy[0].parent)
+    environment["DOC_CONVERT_TARGET_DIR"] = str(_converted_path(legacy[0]).parent)
     result = _run_conversion(
         [powershell, "-NoProfile", "-NonInteractive", "-Command", script],
         environment,
@@ -173,15 +221,17 @@ def _convert_legacy_documents() -> None:
     legacy = [path for path in _source_files(".doc") if _needs_conversion(path)]
     if not legacy:
         return
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
     executable = shutil.which("soffice") or shutil.which("libreoffice")
     known = Path(r"C:\Program Files\LibreOffice\program\soffice.exe")
     if not executable and known.is_file():
         executable = str(known)
-    if executable:
-        _convert_with_libreoffice(executable, legacy)
-    else:
-        _convert_with_word(legacy)
+    for root in sorted({path.parent for path in legacy}):
+        group = [path for path in legacy if path.parent == root]
+        _converted_path(group[0]).parent.mkdir(parents=True, exist_ok=True)
+        if executable:
+            _convert_with_libreoffice(executable, group)
+        else:
+            _convert_with_word(group)
 
 # 用來辨識內文的函式
 def _category(file_name: str) -> str:
@@ -376,8 +426,8 @@ def _extract_sections(path: Path) -> list[dict[str, str]]:
 
 
 def read_operations_manuals() -> list[dict[str, Any]]:
-    """讀取 ``data/exam`` 的 Word、Excel 與 PDF，回傳可寫入資料庫的結構。"""
-    if not SOURCE_DIR.is_dir():
+    """讀取既有題庫與設定的 SOP 上傳目錄，回傳可寫入資料庫的結構。"""
+    if not any(root.is_dir() for root in (SOURCE_DIR, user_input.SOP_UPLOAD_DIRECTORY)):
         return []
     _convert_legacy_documents()
     sources: list[tuple[Path, Path]] = []
@@ -695,8 +745,8 @@ def read_training_question_drafts() -> dict[str, Any]:
 
 def sync_training_sources(*, ensure_schema: bool = True) -> dict[str, Any]:
     """同步 SOP 與題目草稿，回傳可供 MIS 顯示的完整報告。"""
-    if not SOURCE_DIR.is_dir():
-        raise DocumentImportError("找不到文件來源目錄，請先準備 data/exam 後再同步。")
+    if not any(root.is_dir() for root in (SOURCE_DIR, user_input.SOP_UPLOAD_DIRECTORY)):
+        raise DocumentImportError("找不到文件來源目錄，請先上傳 SOP 文件再同步。")
     try:
         from . import domain as data
     except ImportError:
@@ -724,8 +774,8 @@ def sync_training_sources(*, ensure_schema: bool = True) -> dict[str, Any]:
 
 def sync_operations_manuals(*, ensure_schema: bool = True) -> int:
     """將文件同步至網站專用資料表，並避免多個請求同時執行轉檔。"""
-    if not SOURCE_DIR.is_dir():
-        raise DocumentImportError("找不到文件來源目錄，請先準備 data/exam 後再同步。")
+    if not any(root.is_dir() for root in (SOURCE_DIR, user_input.SOP_UPLOAD_DIRECTORY)):
+        raise DocumentImportError("找不到文件來源目錄，請先上傳 SOP 文件再同步。")
     try:
         from . import domain as data
     except ImportError:  # 支援從專案根目錄載入文件工具。

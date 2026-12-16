@@ -154,12 +154,18 @@
                     <h2>諮詢表單</h2>
                     <p>歡迎商業夥伴提出採購、製造、場域、技術或長期合作需求，由營運團隊安排專責窗口。</p>
                     <div>
-                        <form id="submitForm" method="post" enctype="multipart/form-data">
+                        <form id="submitForm">
                             <div>
                                 <ul>
                                     <li>
                                         <label>姓名：</label>
-                                        <input type="text" name="cm_name" placeholder="姓名*" required>
+                                        <input type="text" name="cm_name" maxlength="50" autocomplete="name"
+                                            placeholder="姓名*" required>
+                                    </li>
+                                    <li>
+                                        <label>公司名稱（選填）：</label>
+                                        <input type="text" name="cm_company" maxlength="100"
+                                            autocomplete="organization">
                                     </li>
                                     <li>
                                         <label>性別：</label>
@@ -170,11 +176,13 @@
                                     </li>
                                     <li>
                                         <label>可連絡電話：</label>
-                                        <input type="tel" name="cm_tel" placeholder="電話*" required>
+                                        <input type="tel" name="cm_tel" maxlength="50" autocomplete="tel"
+                                            placeholder="電話*" required>
                                     </li>
                                     <li>
                                         <label>可連絡信箱：</label>
-                                        <input type="email" name="cm_mail" placeholder="信箱*" required>
+                                        <input type="email" name="cm_mail" maxlength="250" autocomplete="email"
+                                            placeholder="信箱*" required>
                                     </li>
                                 </ul>
                             </div>
@@ -182,12 +190,12 @@
                                 <ul>
                                     <li>
                                         <label>社交平台帳號：</label>
-                                        <select name="cm_chat" required>
+                                        <select name="cm_chat">
                                             <option value="">其他聯繫方式</option>
                                             <option value="line">Line</option>
                                             <option value="wechat">微信</option>
                                         </select>
-                                        <input type="text" name="cm_id" placeholder="帳號ID" required>
+                                        <input type="text" name="cm_id" maxlength="100" placeholder="帳號ID（選填）">
                                     </li>
                                 </ul>
                             </div>
@@ -209,7 +217,6 @@
                                             <option value="">請選擇</option>
                                             <option value="亞洲">亞洲</option>
                                             <option value="美洲">美洲</option>
-                                            <option value="美洲">美洲</option>
                                             <option value="歐洲">歐洲</option>
                                             <option value="非洲">非洲</option>
                                             <option value="大洋洲">大洋洲</option>
@@ -229,15 +236,26 @@
                                     </li>
                                     <li>
                                         <label>想補充的內容：</label>
-                                        <textarea name="cm_message" rows="1" placeholder="諮詢內容*" required></textarea>
+                                        <textarea name="cm_message" rows="4" maxlength="2000"
+                                            placeholder="諮詢內容，請勿提供付款卡號、密碼或其他非必要資料。" required></textarea>
                                     </li>
                                     <li>
-                                        <label>輸入驗證碼：</label>
-                                        <input name="verification" type="text" maxlength="5" placeholder="">
-                                        <label id="capcha_image">
-                                            <img id="verifyImgCode" title="重新刷新">
+                                        <label for="contactAnswer">
+                                            驗證：
+                                            <img id="contactQuestion" class="contactQuestion" alt="點擊刷新驗證題目">
                                         </label>
-                                        <button class="btn" type="submit" id="submit_btn">送出</button>
+                                        <input id="contactAnswer" name="verification" type="text" inputmode="numeric"
+                                            maxlength="4" pattern="[0-9]{4}" autocomplete="off" required>
+                                        <button class="sr-only" type="button" id="contactRefresh">更新驗證題目</button>
+                                    </li>
+
+                                    <li>
+                                        <label><input type="checkbox" name="consent"
+                                                required>我同意提供上述聯絡資料，供營運團隊處理本次諮詢與聯繫使用。</label>
+                                        <p>資料僅供授權人員處理諮詢；如需更正或刪除，請透過下方聯絡方式告知受理編號。</p>
+                                        <label hidden>網站<input name="website" tabindex="-1" autocomplete="off"></label>
+                                        <button class="btn" type="submit" id="submit_btn" disabled>送出諮詢</button>
+                                        <p id="contactStatus" role="status"></p>
                                     </li>
                                 </ul>
                             </div>

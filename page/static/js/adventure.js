@@ -20,6 +20,7 @@ export const AdventurePlayer = {
         let selectedSlot = 1;
         let selectedTrait = '';
         let pendingAction = null;
+        let pendingClear = null;
         let historyCursor = 0;
         let historyLogs = [];
         const advMainStage = document.querySelector('#advMainStage');
@@ -175,13 +176,14 @@ export const AdventurePlayer = {
                         版本：${esc(existing.version_display_no || "—")} · 修訂號 ${existing.revision}
                     </div>
                     <div class="adventure-slot-stats">
-                        <span>第 ${existing.turn} 回合</span>
+                        <span>${existing.completed ? '★ 已破關' : `第 ${existing.turn} 回合`}</span>
                         <span>時段：${timeDesc}</span>
                         <span>生命：${existing.hp}/${existing.max_hp}</span>
                         <span>金幣：${existing.gold}</span>
                     </div>
                 </div>
-                <button type="summit" class="btn second" data-action="continue-save" data-save-no="${esc(existing.save_no)}">繼續冒險</button>
+                <button type="button" class="btn second" data-action="continue-save" data-save-no="${esc(existing.save_no)}">${existing.completed ? '查看結局' : '繼續冒險'}</button>
+                ${existing.completed ? `<button type="button" class="btn red" data-action="clear-save" data-save-no="${esc(existing.save_no)}" data-revision="${existing.revision}">清除此存檔，釋放槽位</button>` : ''}
             `;
                 } else {
                     card.innerHTML = `
@@ -199,6 +201,7 @@ export const AdventurePlayer = {
 
         /** 開啟建立新角色彈窗 */
         async function openCreateModal(slot) {
+            if (pendingClear || isActionPending) { alert('請先確認目前清除或行動結果。'); return; }
             selectedSlot = slot;
             selectedTrait = '';
             if (advPlayerPreview && currentEmployee) {
@@ -253,6 +256,7 @@ export const AdventurePlayer = {
 
         /** 開啟並載入存檔主遊戲畫面 */
         async function openSaveGame(saveNo) {
+            if (pendingClear) { alert('請再次按清除，先確認上一筆清除結果。'); return; }
             updateAdventureState('正在載入存檔…');
             try {
                 const result = await apiData(`/api/adventure/state?save_no=${encodeURIComponent(saveNo)}`);
@@ -372,7 +376,12 @@ export const AdventurePlayer = {
             renderLogs(activeState.recent_logs || []);
 
             // 根據狀態切換展示區塊（對話 vs 戰鬥 vs 自由探索）
-            if (activeState.combat) {
+            if (activeState.flags?.game_ended) {
+                advCombatArena.hidden = true;
+                advDialogueBox.hidden = true;
+                advActionsPanel.hidden = false;
+                renderActions(activeSave.available_actions || []);
+            } else if (activeState.combat) {
                 advDialogueBox.hidden = true;
                 advActionsPanel.hidden = true;
                 advCombatArena.hidden = false;
@@ -435,6 +444,15 @@ export const AdventurePlayer = {
         /** 繪製自由探索可用行動按鈕 */
         function renderActions(actions) {
             advActionsGrid.innerHTML = '';
+            if (activeState.flags?.game_ended) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'btn red';
+                button.textContent = '清除此存檔，釋放槽位';
+                button.onclick = () => clearCompletedSave(activeSave.save_no, activeRevision);
+                advActionsGrid.appendChild(button);
+                return;
+            }
             if (!actions.length) {
                 advActionsGrid.innerHTML = '<p class="adventure-muted hint">暫無可用行動。</p>';
                 return;
@@ -494,9 +512,45 @@ export const AdventurePlayer = {
             }
         }
 
+        async function clearCompletedSave(saveNo, revision) {
+            if (isActionPending || pendingAction) { alert('請先確認目前行動結果，再清除存檔。'); return; }
+            if (pendingClear && pendingClear.save_no !== saveNo) { alert('請先重試上一筆存檔清除。'); return; }
+            if (!pendingClear && !confirm('確定完整清除此已破關存檔？角色、物品、任務、進度及全部行動歷史都會永久刪除，槽位還原為空，無法復原。')) return;
+            pendingClear ||= { save_no: saveNo, expected_revision: revision };
+            isActionPending = true;
+            updateAdventureState('清除存檔中…');
+            try {
+                const session = await requireEmployee();
+                await jsonRequest('/api/adventure/saves/clear', pendingClear, { csrf: session.csrf });
+                pendingClear = null;
+                activeSave = activeState = null;
+                activeRevision = 1;
+                historyCursor = 0; historyLogs = [];
+                advLogStream.replaceChildren();
+                adventureGame.hidden = true;
+                adventureEntry.hidden = false;
+                advSlotsGrid.replaceChildren();
+                try { await loadWorldsAndSaves(); updateAdventureState('已清除存檔，可重新建立角色'); }
+                catch (error) {
+                    advSlotsGrid.textContent = '存檔已清除；清單讀取失敗，請重新整理頁面。';
+                    updateAdventureState('已清除存檔，清單更新失敗');
+                }
+            } catch (error) {
+                if (error.status && error.status < 500) pendingClear = null;
+                alert((error.message || '清除結果尚未確認') + (pendingClear ? '；請再次按同一筆存檔的清除按鈕確認結果。' : ''));
+                updateAdventureState(pendingClear ? '清除結果待確認' : '清除未完成，請重新載入存檔');
+                if (error.code === 'CONFLICT') {
+                    if (adventureGame.hidden) {
+                        try { await loadWorldsAndSaves(); } catch { updateAdventureState('存檔清單更新失敗，請重新整理'); }
+                    } else { await openSaveGame(saveNo); }
+                }
+            } finally { isActionPending = false; }
+        }
+
         /** 核心提交行動函式（具防重、樂觀修訂號鎖定與交易） */
         async function dispatchAction(actionPayload) {
             if (isActionPending) return;
+            if (pendingClear) { alert('請先確認存檔清除結果。'); return; }
             isActionPending = true;
             updateAdventureState('行動處理中…');
 
@@ -560,6 +614,8 @@ export const AdventurePlayer = {
 
         // 2. 存檔列表點擊委派
         advSlotsGrid?.addEventListener('click', event => {
+            const clearBtn = event.target.closest('[data-action="clear-save"]');
+            if (clearBtn) { clearCompletedSave(clearBtn.dataset.saveNo, Number(clearBtn.dataset.revision)); return; }
             const newBtn = event.target.closest('[data-action="new-save"]');
             if (newBtn) {
                 openCreateModal(parseInt(newBtn.dataset.slot, 10));
@@ -587,7 +643,7 @@ export const AdventurePlayer = {
 
         // 4. 返回存檔列表
         advBackToSaves?.addEventListener('click', () => {
-            if (isActionPending || pendingAction) { alert('請先確認目前行動結果，再切換存檔。'); return; }
+            if (isActionPending || pendingAction || pendingClear) { alert('請先確認目前行動或清除結果，再切換存檔。'); return; }
             adventureGame.hidden = true;
             adventureEntry.hidden = false;
             loadWorldsAndSaves();

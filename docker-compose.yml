@@ -33,6 +33,11 @@ services:
         source: ./data
         target: /app/data
       - staff_photos:/app/page/static/staff
+      - type: bind
+        source: ./database
+        target: /app/database
+        bind:
+          create_host_path: false
       - data:/app/data
 
   cloudflared:

@@ -44,3 +44,8 @@ GET /api/operations/categories 提供員工可填報的資料庫類別，與既�
 題庫的實體 Id 與 QuestionNo 分開分配。相容檢視表及 API 的題目 id 仍代表 QuestionNo，三張作答相關資料表及快照沿用該值；新增題目必須回傳 QuestionNo。MIS 題庫資料表查閱會排除內部編號欄位，CRUD API 仍保留操作所需的識別值。詳細關聯及部署方式見 [題庫維護](question-bank.md)。
 
 前端 HTML 僅載入 `static/js/script.js`，共用 API 在 `api.js`，各頁由入口選擇控制器初始化。Canvas 功能與 module Worker 在 `static/js/canvas/`；Go WASM 資源仍在 `static/golang-runtime/`。部署請同步完整目錄，不能只更新 HTML 或只複製原先位置的 Worker。
+
+
+## 官網諮詢與 CRM
+
+CRM 僅接收諮詢及提供已登入員工查閱，後續由電話／郵件聯繫。後端驗證公開表單與四位驗證碼 token，以交易鎖、RequestId 唯一限制及內容雜湊防重；請求與受理編號使用獨立 UUID4。移除追蹤、指派、歷程及更新 API，不改寫既有資料庫歷史。詳見 [CRM 接收文件](crm.md)。

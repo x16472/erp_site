@@ -1433,6 +1433,7 @@ def adventure_saves(employee_id: str) -> list[dict[str, Any]]:
             "hp": state.get("character", {}).get("hp", 100),
             "max_hp": state.get("character", {}).get("max_hp", 100),
             "gold": state.get("character", {}).get("gold", 50),
+            "completed": bool(state.get("flags", {}).get("game_ended")),
             "character": char,
             "create_time": _json_value(r["CreateTime"]),
         })
@@ -1469,7 +1470,8 @@ def adventure_create_save(employee_id: str, world_no: str, slot_index: int, trai
     }
 
     initial_state = adventure.create_initial_state(emp_snapshot, script, trait_id)
-    save_no = "SAVE_" + uuid.uuid5(uuid.NAMESPACE_URL, json.dumps([employee_id, world_no, slot_index])).hex
+    # 清除後重新建角必須換識別碼，避免舊視窗的重送命中新角色。
+    save_no = "SAVE_" + uuid.uuid4().hex
 
     try:
         with connect(read_only=False, autocommit=False) as db:
@@ -1489,12 +1491,42 @@ def adventure_create_save(employee_id: str, world_no: str, slot_index: int, trai
                 json.dumps(initial_state, ensure_ascii=False),
             )
             db.commit()
-    except database.IntegrityError:
-        return adventure_state(save_no, employee_id)
+    except database.IntegrityError as exc:
+        existing = _fetch("domain.adventure_saves.1", (employee_id,))
+        occupied = next((row for row in existing if row["WorldNo"] == world_no and row["SlotIndex"] == slot_index), None)
+        if occupied:
+            return adventure_state(occupied["SaveNo"], employee_id)
+        raise DatabaseUnavailable("建立存檔結果尚未確認，請重新載入存檔清單。") from exc
     except database.Error as exc:
         raise DatabaseUnavailable("建立存檔失敗。") from exc
 
     return adventure_state(save_no, employee_id)
+
+
+def adventure_clear_save(employee_id: str, save_no: str, expected_revision: int) -> dict[str, Any]:
+    """僅刪除本人已破關存檔及其全部歷史，在同一交易釋放槽位。"""
+    if not save_no or len(save_no) > 50 or expected_revision < 1:
+        raise ValueError("存檔編號或修訂號不正確。")
+    try:
+        with connect(read_only=False, autocommit=False) as db:
+            cursor = db.cursor()
+            row = cursor.execute("domain.adventure_saves.lock", save_no, employee_id).fetchone()
+            if not row:
+                # 刪除已提交但回應遺失時，重送不會影響同槽位的新識別碼。
+                db.commit()
+                return {"save_no": save_no, "cleared": True}
+            if row[5] != expected_revision:
+                raise ValueError("CONFLICT:存檔已更新，請重新載入後再確認清除。")
+            if not json.loads(row[7] or "{}").get("flags", {}).get("game_ended"):
+                raise ValueError("只有已破關的存檔可以清除。")
+            cursor.execute("domain.adventure_turns.clear", save_no)
+            cursor.execute("domain.adventure_saves.clear", save_no, employee_id, expected_revision)
+            if cursor.rowcount != 1:
+                raise ValueError("CONFLICT:存檔已變更，清除未完成。")
+            db.commit()
+        return {"save_no": save_no, "cleared": True}
+    except database.Error as exc:
+        raise DatabaseUnavailable("清除結果尚未確認，請以同一筆存檔重新確認。") from exc
 
 
 def adventure_state(save_no: str, employee_id: str) -> dict[str, Any]:

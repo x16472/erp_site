@@ -37,7 +37,6 @@ __pycache__/
 *$py.class
 
 # 資料庫相關
-data/*.db
 data/*.doc
 data/*.docx
 data/*.xls
@@ -45,6 +44,11 @@ data/*.xlsx
 data/*.pdf
 data/*.bak
 database/*.db
+database/*.db
+!database/Playground.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
 database/*.bak
 
 # VPN隧道金鑰

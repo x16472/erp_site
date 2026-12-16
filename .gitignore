@@ -1,22 +1,32 @@
 .env
-secrets/
+
+# 編輯器
+.deps/
+.venv/
+.vscode/
+# 編譯
+bin/
+__pycache__/
+*.pyc
+# 資料檔案
+data
+data/*
+data/*.bak
+# 資料庫
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+data/raw/
+data/processed/
+# AI
+.codex-tmp/
+agents/
+agents/images/
+secrets/cloudflared-token.txt
+# jenkins
+.jenkins-deploy/
 image-id.txt
 image-tag.txt
 previous-container-id.txt
 previous-image-id.txt
-.jenkins-deploy/
-.deps/
-.venv/
-.vscode/
-.codex-tmp/
-__pycache__/
-*.pyc
-data
-data/*
-data/*.bak
-database/*.db
-data/raw/
-data/processed/
-bin/
-agents/images/
-secrets/cloudflared-token.txt

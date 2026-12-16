@@ -504,3 +504,55 @@ Phoenix 要求確認 backend.proto 是否棄用並精簡專案，後續再次指
 - .venv 的 home／executable 依賴 .deps/python-runtime，因此兩者與 bin/erp-site.exe 均保留；保留 Go 模組與工具鏈、protobuf 工具。歷史備份包含員工 CSV、SQL 與舊 SQLite 資料，整包保留；未更動任何 CSV、data、.env 或秘密內容。保留原先 CRM、路由、登入、圖片及頁面未提交變更。
 
 驗證：Go vet、Go build -mod=readonly、16 份 Python AST 語法、pip check、56 處 JS 相對引用、141 處 HTML／CSS 本機引用、修改文件本機連結與 git diff --check 通過。Go 使用系統暫存建置快取與既有 .deps/go-mod，關閉模組下載，未覆寫 bin。staff.csv 仍為 4,446 位元組、修改時間 2026-08-18。未新增測試程式、重新啟動網站、連線資料庫、建置容器、操作 OMV 或正式部署；未將靜態檢查視為實際流程驗收。
+
+
+## 2026-12-16｜SQL Playground、破關重玩、SOP 上傳與官網 CRM
+
+Phoenix 指定參照現有 Python／Go Playground 實作 SQLite Playground、讓已破關冒險存檔可重玩、加入 MIS SOP 上傳，並參照 sales.html 設計 CRM。後續確認採 SQLite、CRM 來源為官網訪客，交付範圍包含公開表單、接收 API 與內部追蹤。
+
+- SQL：固定 database/Playground.db，共用員工練習資料；提供編輯器選取執行、物件總管、結果表格、批次訊息及命令列。允許 SQLite DML、資料表及索引 DDL；以 authorizer 拒絕附加檔案、切換資料庫、擴充與越界功能。每批次交易回復、5 秒／100 敘述／500 顯示列／1 MiB 結果限制；支援同批 BEGIN／COMMIT／ROLLBACK 與 SAVEPOINT。容器以固定連結及 sql_playground volume 保存練習檔及日誌，未增加對外連接埠。
+- 冒險：已破關才允許 restart，確認後重設原槽位；保留原劇本、角色快照、特長、舊歷史，重玩次數及修訂號遞增。沿用既有行動鎖與防重機制；沒有刪除未破關進度。
+- SOP：MIS 表單接上管理員及 CSRF 驗證，input.py 集中設定 data/raw/sop、格式與 4 MiB 大小上限，前台取得同一設定。檢查檔名、簽章與 Office ZIP，拒絕同名或同主檔名覆寫。既有 data/exam 及上傳來源一起同步，新增來源的 DOC 快取位於 data/processed/sop；上傳與手動同步分開，不自動發布題目。
+- CRM：官網既有諮詢表單改由伺服器驗證題目、格式、同意及頻率，修正舊前端驗證範例查找錯誤 ID 而中斷頁面初始化。公開回應只有受理編號，不公開客戶查詢。內部提供分頁／搜尋／篩選、明細、管理員分派、負責員工更新狀態及追蹤歷程；SQL 與後端均限制存取範圍，修訂鎖及同內容重試防止重複寫入。僅記錄內部追蹤，不自動向訪客寄信。
+- 新增 CustomerInquiryTables.sql，並同步 CreateTables.sql 及 Go 查詢目錄；CRM 仍使用 Company，未修改 .env、重建無關資料庫或自動初始化新表。
+- 同步 README、SQL Playground 操作說明、CRM 與 SOP 文件、RPG 增量說明。保留工作目錄原有修改；不保留本輪自動化測試程式。
+
+驗證：Python AST／模組載入與前端 ESM 語法檢查；暫存 SQLite 的 DML／DDL、交易回復及檔案邊界；暫存 DOCX 上傳、格式／路徑拒絕、防覆寫及擷取；記憶體 RPG 重玩及 CRM 交易替身的防重、改派權限與修訂衝突；不開埠的 Handler 公開與受保護路由檢查。Go vet 與 build -mod=readonly 通過。這些不等同實際資料庫及瀏覽器端到端驗收。
+
+未套用正式 CRM DDL、連線正式資料庫寫入、新增正式客戶或測試存檔、執行正式 SOP 同步、啟動測試服務或部署 OMV 容器。正式啟用須先審閱／執行 CRM 增量 SQL，再發布同步版本的 Go、Python 與前端；瀏覽器流程及真實 SQL 並行行為仍待驗收。
+
+
+## 2026-12-16｜依 Phoenix 最新介面修正拋轉、Token 與存檔清除
+
+- SQLite 移除先前多加的練習子目錄、符號連結、路徑例外與專用 named volume。依 Phoenix 指定直接使用 database/Playground.db，Compose 掛載既有 ./database 至 /app/database，資料庫與日誌共同持久化。執行模組改放 backend/src/erp/sql_playground.py，避免資料掛載蓋掉 Python 程式。保留 Phoenix 加入的 .dockerignore 檔案例外；沒有搬移或覆寫現有 Playground.db，也沒有刪除 Docker volume。
+- 冒險依確認範圍改為「僅已破關才可完整清除」。角色、進度、全部回合歷史在同一交易永久刪除，還原空槽再建角；舊的保留角色／歷史重玩實作移除。新建角色使用全新 SaveNo，避免舊清除請求影響同槽位的新角色。
+- CRM 以前端現況為準，保留 crm.js 的 syncStats() 歡迎文字、border／boxShadow 去外框及最後 return session。保留目前 crm.html、captcha.js、index.html、index.js 與樣式，僅將 contact-form.js 的驗證碼送出欄位統一為 token；後端回傳與驗證、ImageCaptcha 保存及公開 POST 均使用 token。
+- 驗證碼採後端出四位數字字串、前端 Canvas 繪圖；正確答案與有效期限由伺服器檢查，包含前導零。公開送出沿用 request_id、防重雜湊及 Go 交易，內部 CRM 透過受保護 API 讀取待分派／本人案件。
+- 唯讀確認現有連線為 Company 且缺少兩張 CRM 表後，依此次完整資料拋轉需求，以交易執行 CustomerInquiryTables.sql。完成後 CustomerInquiries 及 CustomerInquiryActivities 均存在，資料筆數皆為 0；沒有修改 .env、既有業務資料或新增測試客戶。
+- 新增 backend/docs/crm.md 作為後端契約、欄位對照及部署主文件，更新 go-backend.md、README；前端文件連至後端說明。舊歷史的專用 volume 與保留歷史重玩敘述已被本節新決策取代。
+
+驗證：存檔刪除的完成條件、權限、修訂號、完整回復與重送以記憶體替身通過；公開驗證碼到 CRM 待分派／指派後明細的 API 流程以記憶體替身通過；現有 CRM 歡迎文字、去外框、return session 及 Canvas 前導零繪圖以 DOM／Canvas 替身確認。實際 SQL Server 僅套用新增表及讀取中繼資料，沒有寫入測試客戶；未部署 OMV、啟動測試網站或宣稱完成瀏覽器端到端驗收。
+
+
+## 2026-12-16｜CRM 全員檢視、問題分類與部門回覆
+
+依 Phoenix 指定，CRM 分類沿用官網 cm_service：訂單問題限營運部／資訊部、帳務問題限財務部／資訊部、服務協助與其他問題開放全體、無法分類限資訊部回覆。全部已登入員工均可讀取所有案件、聯絡資料與歷程；未登入訪客不開放讀取。管理員不能略過部門回覆限制。
+
+- crm.html／crm.js 新增問題類別篩選與本頁分類呈現，待分派清單開放全員。依明細 API 的 can_reply 顯示回覆表單或唯讀部門說明；保留 syncStats() 原文、去外框與 return session。
+- crm.py 每次寫入從員工主檔重新取得部門，依鎖定案件的 Topic 驗權，拒絕時回傳 403／CRM_REPLY_FORBIDDEN。非管理員首度回覆未分派案件時記錄為負責人並將待分派轉處理中；既有負責人不限制其他授權部門回覆，改派仍限管理員。
+- Go 查詢移除讀取歸屬限制、加入 topic 篩選，鎖定查詢包含 Topic。更新 backend/docs/crm.md、go-backend.md、前端說明及 README，舊的僅本人／被指派才可讀取規則由本節取代。
+
+驗證：不同部門及五種問題的權限組合（含管理員）、未指派直接回覆、重送防重、無權 403、全員列表，以記憶體替身通過；前端分類、唯讀／回覆表單切換及歡迎樣式以 DOM 替身通過。Go vet、build 與 --check 通過；未改寫正式客戶資料、啟動測試服務或部署 OMV，實際瀏覽器操作仍待驗收。
+
+
+## 2026-12-16｜CRM 收斂為純接收與 UUID4
+
+依 Phoenix 最新指示，CRM 僅接收、分類及展示諮詢，後續以客戶電話或郵件聯繫。原追蹤、指派、狀態更新、回覆表單、活動歷程、更新 API 與輸入驗證一併移除；原 old_status／status 所屬更新流程不再存在。全體登入員工仍可查看，部門對照保留為線下聯繫分工提示。
+
+- SheetNo 改為後端獨立 UUID4，不再以 namespace／request_id 推導。前端 request_id 使用密碼學亂數、正確版本及 variant 位元產生 UUID4，後端驗證 UUID4 並正規化。
+- 同次重送保留 request_id 與原內容，沿用 RequestId 更新鎖、內容雜湊及 RequestId／SheetNo 的唯一限制。唯一衝突回復後最多重試三次，同請求同內容回傳原受理編號，不同內容拒絕。
+- 移除追蹤 SQL 查詢，只保留四個接收／讀取查詢。新建表腳本精簡為接收主檔，既有 Company 的追蹤欄位與歷史表原地保留、程式不再讀寫；沒有 DROP、搬移或刪除客戶歷史。
+- 前端保留現有分類、搜尋及分頁，明細提供 tel／mailto 入口，不自動寄信或記錄聯絡歷程。syncStats() 原文、歡迎文字、無外框及 return session 保留；驗證碼 token 契約沿用。
+- 同步後端／前端 CRM 文件、Go 後端說明、README 及全新安裝建表定義。
+
+驗證：記憶體替身確認獨立 UUID4、相同請求重送、內容衝突、唯一衝突重試及移除更新入口（405）。執行實際前端產生程式取得 100 個不同 UUID4 樣本，DOM 替身確認純接收畫面、電話／郵件入口與歡迎樣式。Python／ESM 語法、Go vet、build、--check 及 git diff --check 通過；未建立永久測試程式、寫入正式客戶、執行正式 DDL 或部署網站。

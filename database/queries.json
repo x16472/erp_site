@@ -798,5 +798,35 @@
     "sql": "SELECT WorldNo, Revision, Content, UpdatedBy, CreateTime FROM dbo.AdventureDrafts WITH (UPDLOCK, HOLDLOCK) WHERE WorldNo = ?",
     "dynamic": 0,
     "read_only": false
+  },
+  "crm.request.lock": {
+    "sql": "SELECT SheetNo, RequestHash FROM dbo.CustomerInquiries WITH (UPDLOCK,HOLDLOCK) WHERE RequestId=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "crm.insert": {
+    "sql": "INSERT dbo.CustomerInquiries (SheetNo,RequestId,RequestHash,ContactName,CompanyName,Salutation,Phone,Email,SocialPlatform,SocialAccount,ContactPeriod,Region,Topic,InquiryText,ConsentVersion) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "crm.list": {
+    "sql": "SELECT SheetNo,ContactName,CompanyName,Topic,CreateTime,COUNT(*) OVER() AS TotalCount FROM dbo.CustomerInquiries WHERE (?=N'' OR Topic=?) AND (?=N'' OR CHARINDEX(?,ContactName)>0 OR CHARINDEX(?,CompanyName)>0 OR CHARINDEX(?,SheetNo)>0) ORDER BY CreateTime DESC,Id DESC OFFSET ? ROWS FETCH NEXT 30 ROWS ONLY",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "crm.detail": {
+    "sql": "SELECT SheetNo,ContactName,CompanyName,Topic,CreateTime,Phone,Email,Salutation,SocialPlatform,SocialAccount,ContactPeriod,Region,InquiryText FROM dbo.CustomerInquiries WHERE SheetNo=?",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "domain.adventure_turns.clear": {
+    "sql": "DELETE FROM dbo.AdventureTurns WHERE SaveNo = ?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "domain.adventure_saves.clear": {
+    "sql": "DELETE FROM dbo.AdventureSaves WHERE SaveNo = ? AND EmployeeNo = ? AND Revision = ? AND IsActive = 1",
+    "dynamic": 0,
+    "read_only": false
   }
 }

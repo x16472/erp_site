@@ -48,7 +48,7 @@ COPY database/ ./database/
 COPY start.sh ./start.sh
 RUN sed -i 's/\r$//' start.sh \
     && chmod 755 start.sh bin/erp-site \
-    && mkdir -p data page/static/staff \
+    && mkdir -p data database page/static/staff \
     && bash start.sh --check
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \

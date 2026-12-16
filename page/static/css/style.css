@@ -3192,19 +3192,25 @@ textarea::placeholder {
 }
 
 .portal-topbar {
+    /* 定位與層級：捲動時吸附頂部並維持在內容上方 */
     position: sticky;
     top: 0;
     z-index: 15;
+
+    /* 版面配置：兩端對齊、垂直置中，空間不足時自動換行 */
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
     flex-wrap: wrap;
-    padding: 14px clamp(18px, 3vw, 42px);
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    /* 內距設定：上下 14px，左右套用全域內容間距變數 */
+    padding: 14px var(--content-space);
+
+    /* 外觀與毛玻璃特效 */
     border-bottom: 1px solid var(--line);
     background: var(--surface-overlay);
     backdrop-filter: blur(12px);
-    padding-inline: var(--content-space);
 }
 
 .portal-topbar>.admin-tabs {
@@ -4508,4 +4514,12 @@ html:has(.public-body .contact-dialog[open]) {
     max-height: calc(100dvh - 32px);
     overflow: auto;
     color: var(--ink);
+}
+
+/* 圖形驗證碼圖片樣式 */
+#contactQuestion {
+    vertical-align: middle;
+    /* 讓驗證碼圖片與左側「驗證：」文字垂直置中對齊 */
+    border-radius: 4px;
+    /* 圖片四角加上 4px 圓角，與輸入框風格一致 */
 }
