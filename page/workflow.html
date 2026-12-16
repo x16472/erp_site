@@ -224,8 +224,12 @@ for number in range(1, 4):
                             <button class="btn second" type="button" id="sql-clear">清除輸出</button>
                             <span id="sql-state" role="status">尚未連線</span>
                         </div>
-                        <p id="sql-help">SQLite 語法，資料儲存於共用的 Playground.db。可執行查詢、新增、修改、刪除資料及資料表／索引 DDL；禁止刪除資料庫或存取其他資料庫檔案。</p>
-                        <details><summary>物件總管</summary><div id="sql-tables">載入中…</div></details>
+                        <p id="sql-help">SQLite 語法，資料儲存於共用的 Playground.db。可執行查詢、新增、修改、刪除資料及資料表／索引 DDL；禁止刪除資料庫或存取其他資料庫檔案。
+                        </p>
+                        <details>
+                            <summary>物件總管</summary>
+                            <div id="sql-tables">載入中…</div>
+                        </details>
                         <label for="sql-code">SQL 查詢</label>
                         <textarea id="sql-code" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off"
                             autocorrect="off" aria-describedby="sql-help">SELECT * FROM users;</textarea>
@@ -247,104 +251,109 @@ for number in range(1, 4):
                     <div id="ip_canvas">
                         <div class="card-head">
                             <h1>IP 網段、遮罩計算器 (IPv4 Network / Subnet Mask)</h1>
-                            <div class="system-status">系統狀態：<span class="status-dot">●</span> <strong>Calculator
+                            <div>系統狀態：<span>●</span> <strong>Calculator
                                     Ready</strong> |
                                 依 TCP/IP 分級網路定址 (Class A 至 E) 與網路遮罩原理運算</div>
 
                             <!-- 頂部儀表 -->
                             <div class="dashboard-grid">
                                 <div class="card wide">
-                                    <div class="card-title">網路位址 / 簡寫</div>
+                                    <div>網路位址 / 簡寫</div>
                                     <div id="dash-network" class="card-value">—</div>
                                 </div>
                                 <div class="card">
-                                    <div class="card-title">可用主機數</div>
+                                    <div>可用主機數</div>
                                     <div id="dash-hosts" class="card-value">—</div>
                                 </div>
                                 <div class="card">
-                                    <div class="card-title">IP 分級</div>
+                                    <div>IP 分級</div>
                                     <div id="dash-class" class="card-value">—</div>
                                 </div>
                                 <div class="card">
-                                    <div class="card-title">位址類型</div>
+                                    <div>位址類型</div>
                                     <div id="dash-type" class="card-value is-text">—</div>
                                 </div>
                             </div>
                         </div>
                         <div class="main-layout">
                             <!-- 左側：輸入 -->
-                            <div class="left-column">
-                                <div class="panel">
-                                    <div class="panel-heading">🧮 IP 位址與遮罩輸入</div>
+                            <div>
+                                <div>
+                                    <div>IP 位址與遮罩輸入</div>
                                     <form id="calcForm" novalidate>
-                                        <div class="form-group">
-                                            <label for="ipInput">IP 位址 <span class="required-mark">*</span></label>
-                                            <div class="input-with-f2">
-                                                <input class="form-control required" id="ipInput" name="ip"
-                                                    inputmode="text" autocomplete="off" spellcheck="false"
-                                                    placeholder="例：203.204.103.97" value="203.204.103.97">
-                                                <button class="btn-f2" type="button" id="f2Button"
+                                        <div>
+                                            <label for="ipInput">IP 位址 <span>*</span></label>
+                                            <div>
+                                                <input id="ipInput" name="ip" inputmode="text" autocomplete="off"
+                                                    spellcheck="false" placeholder="例：203.204.103.97"
+                                                    value="203.204.103.97">
+                                                <button class="btn" type="button" id="f2Button"
                                                     aria-label="開啟範例位址清單">F2</button>
                                             </div>
-                                            <p class="field-hint">可直接貼上 203.204.103.97/24 的格式。</p>
+                                            <p>可直接貼上 203.204.103.97/24 的格式。</p>
                                         </div>
-                                        <div class="field-row">
-                                            <div class="form-group grow">
-                                                <label for="maskInput">子網路遮罩 <span
-                                                        class="required-mark">*</span></label>
-                                                <input class="form-control required" id="maskInput" name="mask"
-                                                    inputmode="text" autocomplete="off" spellcheck="false"
-                                                    placeholder="255.255.255.0" value="255.255.255.0">
+                                        <div>
+                                            <div>
+                                                <label for="maskInput">子網路遮罩 <span>*</span></label>
+                                                <input id="maskInput" name="mask" inputmode="text" autocomplete="off"
+                                                    spellcheck="false" placeholder="255.255.255.0"
+                                                    value="255.255.255.0">
                                             </div>
-                                            <div class="form-group narrow">
+                                            <div>
                                                 <label for="cidrInput">簡寫</label>
-                                                <div class="cidr-wrap"><span>/</span>
-                                                    <input class="form-control required" id="cidrInput" name="cidr"
-                                                        type="number" min="0" max="32" step="1" inputmode="numeric"
-                                                        value="24">
+                                                <div>
+                                                    <span>/</span>
+                                                    <input id="cidrInput" name="cidr" type="number" min="0" max="32"
+                                                        step="1" inputmode="numeric" value="24">
                                                 </div>
                                             </div>
                                         </div>
-                                        <div id="formError" class="form-error" role="alert"></div>
-                                        <div class="form-actions">
+                                        <div id="formError" role="alert"></div>
+                                        <div>
                                             <button class="btn-primary" type="submit">計算並記錄</button>
                                             <button class="btn-secondary" type="button" id="resetButton">還原範例</button>
                                         </div>
                                     </form>
                                 </div>
 
-                                <div class="panel">
-                                    <div class="panel-heading">✂ 子網路切割設定</div>
-                                    <div class="policy-options" role="radiogroup" aria-label="切割依據">
-                                        <label><input type="radio" name="splitMode" value="count" checked>
-                                            <strong>1. 依子網路數量切割</strong></label>
-                                        <label><input type="radio" name="splitMode" value="hosts">
-                                            <strong>2. 依每個子網路所需主機數切割</strong></label>
+                                <div>
+                                    <div>子網路切割設定</div>
+                                    <div role="radiogroup" aria-label="切割依據">
+                                        <label>
+                                            <input type="radio" name="splitMode" value="count" checked>
+                                            <strong>1. 依子網路數量切割</strong>
+                                        </label>
+                                        <label>
+                                            <input type="radio" name="splitMode" value="hosts">
+                                            <strong>2. 依每個子網路所需主機數切割</strong>
+                                        </label>
                                     </div>
-                                    <div class="form-group">
+                                    <div>
                                         <label for="splitValue" id="splitLabel">需要的子網路數量</label>
-                                        <input class="form-control plain" id="splitValue" type="number" min="1" step="1"
-                                            inputmode="numeric" value="4">
-                                        <p class="field-hint" id="splitHint">切割以上方輸入的網路為範圍，結果顯示在右側明細。</p>
+                                        <input id="splitValue" type="number" min="1" step="1" inputmode="numeric"
+                                            value="4">
+                                        <p id="splitHint">切割以上方輸入的網路為範圍，結果顯示在右側明細。</p>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- 右側：結果 -->
-                            <div class="right-column">
-                                <div class="panel">
-                                    <div class="panel-heading">
-                                        <span>📋 計算結果</span>
+                            <div>
+                                <div>
+                                    <div>
+                                        <span>計算結果</span>
                                         <span id="resultTag" class="tag" aria-live="polite"></span>
                                     </div>
-                                    <div class="bitbar" id="bitbar" aria-hidden="true"></div>
-                                    <div class="bit-legend">
-                                        <span><span class="swatch net"></span>網路位址 (netid) <b id="netBits">—</b>
+                                    <div id="bitbar" aria-hidden="true"></div>
+                                    <div>
+                                        <span>
+                                            <span></span>網路位址 (netid) <b id="netBits">—</b>
                                             位元</span>
-                                        <span><span class="swatch host"></span>主機位址 (hostid) <b id="hostBits">—</b>
+                                        <span>
+                                            <span></span>主機位址 (hostid) <b id="hostBits">—</b>
                                             位元</span>
                                     </div>
-                                    <div class="table-responsive">
+                                    <div>
                                         <table id="resultTable">
                                             <thead>
                                                 <tr>
@@ -356,22 +365,22 @@ for number in range(1, 4):
                                             <tbody></tbody>
                                         </table>
                                     </div>
-                                    <dl class="kv" id="propList"></dl>
+                                    <dl id="propList"></dl>
                                 </div>
 
                                 <div class="panel">
-                                    <div class="panel-heading">
-                                        <span>✂ 子網路切割明細</span>
+                                    <div>
+                                        <span>子網路切割明細</span>
                                         <span id="splitCount" class="tag" aria-live="polite"></span>
                                     </div>
-                                    <div id="splitError" class="split-error" role="alert" hidden></div>
-                                    <dl class="kv compact" id="splitSummary"></dl>
-                                    <div class="toolbar">
-                                        <input class="form-control" id="splitSearch" type="search"
-                                            placeholder="搜尋網路位址或主機位址" aria-label="搜尋子網路">
-                                        <button class="btn-tool" id="copyButton" type="button">複製表格</button>
+                                    <div id="splitError" role="alert" hidden></div>
+                                    <dl id="splitSummary"></dl>
+                                    <div>
+                                        <input id="splitSearch" type="search" placeholder="搜尋網路位址或主機位址"
+                                            aria-label="搜尋子網路">
+                                        <button id="copyButton" type="button">複製表格</button>
                                     </div>
-                                    <div class="table-responsive scroll-y">
+                                    <div>
                                         <table id="splitTable">
                                             <thead>
                                                 <tr>
@@ -386,14 +395,14 @@ for number in range(1, 4):
                                             </thead>
                                             <tbody></tbody>
                                         </table>
-                                        <div id="splitEmpty" class="empty-state" hidden></div>
+                                        <div id="splitEmpty" hidden></div>
                                     </div>
-                                    <p class="notice" id="splitNote" hidden></p>
+                                    <p id="splitNote" hidden></p>
                                 </div>
 
-                                <div class="panel">
-                                    <div class="panel-heading">🏷 分級網路對照 (簡報表 4-3、表 4-5)</div>
-                                    <div class="table-responsive">
+                                <div>
+                                    <div>分級網路對照 (簡報表 4-3、表 4-5)</div>
+                                    <div>
                                         <table id="classTable">
                                             <thead>
                                                 <tr>
@@ -407,16 +416,16 @@ for number in range(1, 4):
                                             <tbody></tbody>
                                         </table>
                                     </div>
-                                    <p class="footnote">第一段為 0 或 127 的位址屬特殊用途，不在 Class A 的可用範圍內，例如 127.0.0.1 是本機迴路
+                                    <p>第一段為 0 或 127 的位址屬特殊用途，不在 Class A 的可用範圍內，例如 127.0.0.1 是本機迴路
                                         (loopback)。</p>
                                 </div>
 
-                                <div class="panel">
-                                    <div class="panel-heading">
-                                        <span>📖 子網路遮罩速查表</span>
-                                        <span class="tag">點選一列套用該遮罩</span>
+                                <div>
+                                    <div>
+                                        <span>子網路遮罩速查表</span>
+                                        <span>點選一列套用該遮罩</span>
                                     </div>
-                                    <div class="table-responsive scroll-y">
+                                    <div>
                                         <table id="refTable">
                                             <thead>
                                                 <tr>
@@ -433,12 +442,12 @@ for number in range(1, 4):
                                             <tbody></tbody>
                                         </table>
                                     </div>
-                                    <p class="footnote">黃底為整個八位元的邊界 (/32、/24、/16、/8)，藍底為目前使用的遮罩。可用主機數已扣除網路位址與廣播位址。</p>
+                                    <p>黃底為整個八位元的邊界 (/32、/24、/16、/8)，藍底為目前使用的遮罩。可用主機數已扣除網路位址與廣播位址。</p>
                                 </div>
 
                                 <div>
                                     <div>
-                                        <span>🧾 異動稽核日誌</span>
+                                        <span>異動稽核日誌</span>
                                         <button class="btn" id="clearLogsButton" type="reset">清除日誌</button>
                                     </div>
                                     <div id="logBox" role="log" aria-live="polite">[SYSTEM]

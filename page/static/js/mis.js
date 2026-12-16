@@ -220,7 +220,12 @@ export const MisPage = {
                 if (item.submitted_by) counts.set(item.submitted_by,
                     (counts.get(item.submitted_by) || 0) + 1)
             });
-            staffList.innerHTML = `<button class="review-person ${selectedEmployee === '' ? 'active' : ''}" data-employee=""><span class="review-avatar">ALL</span><div><b>全部員工</b><small>顯示所有待審事件</small></div><em>${number(submissions.length)}</em></button>` + staffItems.map(item => `<button class="review-person ${selectedEmployee === item.employee_id ? 'active' : ''}" data-employee="${esc(item.employee_id)}"><img src="${item.photo_file ? `static/staff/${encodeURIComponent(item.photo_file)}` : 'static/appicon.png'}" alt=""><div><b>${esc(item.employee_id)}｜${esc(item.display_name)}</b><small>${esc(item.department)} · ${esc(item.position)}</small></div><em>${number(counts.get(item.employee_id) || 0)}</em></button>`).join('');
+            staffList.innerHTML = `
+            <button class="review-person" ${selectedEmployee === '' ? 'active' : ''}" data-employee="">
+            <span class="review-avatar">ALL</span>
+            <div><b>全部員工</b><small>顯示所有待審事件</small></div><em>${number(submissions.length)}</em></button>` + staffItems.map(item => `<button class="review-person ${selectedEmployee === item.employee_id ? 'active' : ''}" data-employee="${esc(item.employee_id)}"><img src="${item.photo_file ? `static/staff/${encodeURIComponent(item.photo_file)}` : 'static/appicon.png'}" alt="">
+            <div><b>${esc(item.employee_id)}｜${esc(item.display_name)}</b><small>${esc(item.department)} · ${esc(item.position)}</small></div>
+            <em>${number(counts.get(item.employee_id) || 0)}</em></button>`).join('');
             bindImageFallbacks(staffList);
             const categories = [...new Set(submissions.map(item => item.category))];
             queueFilters.innerHTML = `<button class="${selectedCategory === '' ? 'active' : ''}" data-category="">全部事件</button>` + categories.map(category => `<button class="${selectedCategory === category ? 'active' : ''}" data-category="${esc(category)}">${esc(category)}</button>`).join('');

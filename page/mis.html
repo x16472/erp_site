@@ -28,7 +28,7 @@
                 <a href="staff.html">員工管理</a>
                 <a class="active" href="mis.html">後台管理</a>
             </nav>
-            <div class="portal-foot">Admin&nbsp;Only&nbsp;·&nbsp;需管理員登入</div>
+            <div class="portal-foot">Admin&nbsp;Only</div>
         </aside>
         <main class="portal-main">
             <header class="portal-topbar">
@@ -128,42 +128,6 @@
                             </aside>
                         </div>
                     </section>
-                    <section class="admin-panel" id="dataPanel">
-                        <div class="admin-data-layout workspace-layout">
-                            <aside class="catalog-pane">
-                                <label class="field">
-                                    <span>搜尋資料表</span>
-                                    <input id="catalogSearch" type="search"></label>
-                                <div class="catalog-list" id="catalog">
-                                    <div class="empty">載入中…</div>
-                                </div>
-                            </aside>
-                            <div class="data-pane">
-                                <div class="card-head">
-                                    <div><span class="eyebrow">READ ONLY</span>
-                                        <h2 id="dataTitle">選擇資料表</h2>
-                                        <p id="dataMeta">敏感欄位仍會遮罩。</p>
-                                    </div>
-                                </div>
-                                <div class="table-scroll">
-                                    <table class="data-table">
-                                        <thead id="dataHead"></thead>
-                                        <tbody id="dataBody">
-                                            <tr>
-                                                <td>請先選擇資料表。</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div class="pager"><span id="pageInfo">第 1 頁</span>
-                                    <div>
-                                        <button class="btn ghost" id="prevPage">上一頁</button>
-                                        <button class="btn ghost" id="nextPage">下一頁</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
                     <section class="admin-panel" id="queuePanel">
                         <div class="queue-head">
                             <div><span class="eyebrow">REVIEW &amp; TASKS</span>
@@ -202,7 +166,8 @@
                     <section class="admin-panel" id="freeQuetionPanel">
                         <section class="portal-card full essay-review-panel">
                             <div class="card-head">
-                                <div><span class="eyebrow">ESSAY REVIEW</span>
+                                <div>
+                                    <span class="eyebrow">ESSAY REVIEW</span>
                                     <h2>申論題人工審核</h2>
                                     <p>檢視員工文字答案，給予審核結果與回饋。</p>
                                 </div>
@@ -220,7 +185,8 @@
                                     <span class="eyebrow">檔案支援&nbsp;Word、Excel&nbsp;與&nbsp;PDF</span>
                                     <br>
                                     <label for="SopDoc">上傳文件：</label>
-                                    <input name="doc" id="SopDoc" type="file" accept=".doc,.docx,.xls,.xlsx,.pdf" required />
+                                    <input name="doc" id="SopDoc" type="file" accept=".doc,.docx,.xls,.xlsx,.pdf"
+                                        required />
                                     <p id="sopUploadHelp">正在讀取上傳設定…</p>
                                     <br>
                                     <button class="btn" type="submit" disabled>確認送出</button>
@@ -519,15 +485,15 @@
                                 <button type="button" class="btn second" id="advPublishBtn">🚀&nbsp;正式發布</button>
                             </div>
                         </div>
-
                         <!-- 共用響應式工作區 -->
                         <div class="portal-grid workspace-layout">
                             <!-- 左欄：導覽與資源分類 -->
-                            <aside class="portal-card narrow field" id="advNavCol">
+                            <aside class="portal-card narrow" id="advNavCol">
                                 <div class="eyebrow">世界設定</div>
-                                <button type="button" class="catalog-item" data-nav="world_settings">🌍 世界基本設定</button>
-                                <button type="button" class="catalog-item" data-nav="staff_mapping">👥 員工角色映射</button>
-
+                                <button type="button" class="catalog-item" data-nav="world_settings">🌍
+                                    世界基本設定</button>
+                                <button type="button" class="catalog-item" data-nav="staff_mapping">👥
+                                    員工角色映射</button>
                                 <div class="eyebrow">故事內容</div>
                                 <button type="button" class="catalog-item" data-nav="locations">📍&nbsp;地點與出口</button>
                                 <button type="button" class="catalog-item" data-nav="npcs">👤&nbsp;NPC 設定</button>
@@ -540,7 +506,6 @@
                                     事件流程圖</button>
                                 <div class="field" id="advFlowSubnavList"></div>
                             </aside>
-
                             <!-- 中欄：視覺化流程圖與節點清單 -->
                             <div class="portal-card wide">
                                 <div class="card-head">
@@ -599,6 +564,7 @@
                                 </div>
                             </aside>
                         </div>
+
                         <!-- 試跑模擬器彈窗 -->
                         <dialog class="portal-card" id="advSimModal" aria-labelledby="advSimTitle">
                             <div class="card-head">
@@ -633,6 +599,42 @@
                                 </div>
                             </div>
                         </dialog>
+                    </section>
+                    <section class="admin-panel" id="dataPanel">
+                        <div class="admin-data-layout workspace-layout">
+                            <aside class="organization-pane">
+                                <label class="field">
+                                    <span>搜尋資料表</span>
+                                    <input id="catalogSearch" type="search"></label>
+                                <div class="catalog-list" id="catalog">
+                                    <div class="empty">載入中…</div>
+                                </div>
+                            </aside>
+                            <div class="data-pane">
+                                <div class="card-head">
+                                    <div><span class="eyebrow">READ ONLY</span>
+                                        <h2 id="dataTitle">選擇資料表</h2>
+                                        <p id="dataMeta">敏感欄位仍會遮罩。</p>
+                                    </div>
+                                </div>
+                                <div class="table-scroll">
+                                    <table class="data-table">
+                                        <thead id="dataHead"></thead>
+                                        <tbody id="dataBody">
+                                            <tr>
+                                                <td>請先選擇資料表。</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="pager"><span id="pageInfo">第 1 頁</span>
+                                    <div>
+                                        <button class="btn second" id="prevPage">上一頁</button>
+                                        <button class="btn second" id="nextPage">下一頁</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </section>
                 </div>
             </section>

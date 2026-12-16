@@ -100,38 +100,68 @@ export const CrmPage = {
                 get('crmDetailTitle').textContent = `${item.contact_name} · ${item.topic}`;
                 get('crmDetailMeta').textContent = `${item.sheet_no} · ${localTime(item.created_at)}`;
                 const info = [['公司', item.company], ['電話', item.phone], ['電子郵件', item.email], ['稱謂', item.salutation],
-                    ['其他聯絡', [item.social_platform, item.social_account].filter(Boolean).join('：')],
-                    ['聯繫時段', item.contact_period], ['區域', item.region]];
+                ['其他聯絡', [item.social_platform, item.social_account].filter(Boolean).join('：')],
+                ['聯繫時段', item.contact_period], ['區域', item.region]];
                 get('crmContactInfo').innerHTML = `<dl class="form-grid">${info.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value || '—')}</dd></div>`).join('')}</dl>`;
                 get('crmMessage').textContent = item.message;
                 get('crmContactDepartments').textContent = `建議聯繫部門：${item.contact_departments.join('、') || '全體'}`;
-                const actions = get('crmContactActions'); actions.replaceChildren();
+                const actions = get('crmContactActions');
+                actions.replaceChildren();
                 for (const [label, href] of [
                     ['電話聯繫', item.phone ? `tel:${encodeURIComponent(item.phone.replace(/[^0-9+]/g, ''))}` : ''],
                     ['郵件聯繫', item.email ? `mailto:${encodeURIComponent(item.email)}` : ''],
                 ]) {
                     if (!href) continue;
                     const link = document.createElement('a');
-                    link.className = 'btn second'; link.textContent = label; link.href = href; actions.append(link);
+                    link.className = 'btn second';
+                    link.textContent = label;
+                    link.href = href;
+                    actions.append(link);
                 }
                 markSelected(); get('crmDetailStatus').textContent = `目前檢視：${item.sheet_no}`;
             } catch (error) {
                 if (version === detailVersion) get('crmDetailStatus').textContent = `明細讀取失敗：${error.message}`;
             }
         }
-        list.onclick = event => { const button = event.target.closest('[data-sheet]'); if (button) loadDetail(button.dataset.sheet); };
-        get('crmReloadDetail').onclick = () => { if (current) loadDetail(current.sheet_no); };
-        filters.onsubmit = event => { event.preventDefault(); page = 1; loadList(); };
-        filters.onreset = () => { setTimeout(() => { page = 1; loadList(); }, 0); };
-        get('crmPrev').onclick = () => { page = Math.max(1, page - 1); loadList(); };
+        list.onclick = event => {
+            const button = event.target.closest('[data-sheet]');
+            if (button) loadDetail(button.dataset.sheet);
+        };
+        get('crmReloadDetail').onclick = () => {
+            if (current) loadDetail(current.sheet_no);
+        };
+        filters.onsubmit = event => {
+            event.preventDefault();
+            page = 1; loadList();
+        };
+        filters.onreset = () => {
+            setTimeout(() => {
+                page = 1;
+                loadList();
+            }, 0);
+        };
+        get('crmPrev').onclick = () => {
+            page = Math.max(1, page - 1);
+            loadList();
+        };
         get('crmNext').onclick = () => { page += 1; loadList(); };
         async function refreshInbox() {
             if (refreshing) return;
             refreshing = true;
             get('crmRefresh').disabled = get('crmRetry').disabled = true;
-            try { options = await apiData('/api/crm/options'); bindOptions(); await loadList(); }
-            catch (error) { get('crmListStatus').textContent = error.message; get('crmRetry').hidden = false; }
-            finally { refreshing = false; get('crmRefresh').disabled = get('crmRetry').disabled = false; }
+            try {
+                options = await apiData('/api/crm/options');
+                bindOptions();
+                await loadList();
+            }
+            catch (error) {
+                get('crmListStatus').textContent = error.message;
+                get('crmRetry').hidden = false;
+            }
+            finally {
+                refreshing = false;
+                get('crmRefresh').disabled = get('crmRetry').disabled = false;
+            }
         }
         get('crmRefresh').onclick = get('crmRetry').onclick = refreshInbox;
         await refreshInbox();

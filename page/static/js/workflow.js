@@ -10,7 +10,6 @@ export const WorkflowPage = {
             pl2: { name: 'Go Playground', load: () => import('./canvas/golang.js').then(module => module.GoPlayground) },
             pl3: { name: 'Python Playground', load: () => import('./canvas/python.js').then(module => module.PythonPlayground) },
             pl4: { name: 'SQL Playground', load: () => import('./canvas/sql.js').then(module => module.SQLPlayground) },
-
             pl5: { name: 'IP遮罩計算', load: () => import('./ipmask.js').then(module => module.IpMask) },
             pl6: { name: '穿越冒險', load: () => import('./adventure.js').then(module => module.AdventurePlayer) },
         };

@@ -248,11 +248,6 @@ input[type="file"]::file-selector-button {
     background: var(--red);
 }
 
-.btn.ghost {
-    /*透明按鈕*/
-    border: 1px solid var(--brand-line);
-    background: var(--brand-overlay);
-}
 
 .btn:disabled {
     /*按過的按鈕*/
@@ -1276,18 +1271,7 @@ footer a {
     overflow: hidden;
 }
 
-.catalog-pane {
-    padding: 10%;
-    background: var(--surface);
-    border-right: 15px solid var(--line);
-}
 
-.catalog-pane input {
-    width: 100%;
-    padding: 20px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-}
 
 .catalog-list {
     display: grid;
@@ -3715,12 +3699,6 @@ textarea::placeholder {
     .session-layout.workspace-layout>.question-navigator {
         border-right: 0;
         border-bottom: 1px solid var(--line);
-    }
-
-    .catalog-pane {
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
-        padding: var(--panel-space);
     }
 
     .review-person-list {
