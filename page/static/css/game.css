@@ -1,0 +1,135 @@
+@import url("./style.css");
+@import url("./canvas/canvas.css");
+@import url("./canvas/python.css");
+@import url("./canvas/teris.css");
+@import url("./canvas/fight.css");
+
+/* 本頁專用樣式；框架與共用元件沿用 style.css。 */
+/* ===== YouTube ===== */
+
+.youtube-control {
+    margin-bottom: 22px;
+}
+
+.youtube-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.youtube-form .btn {
+    min-height: 47px;
+}
+
+.youtube-stage {
+    padding: 0;
+    overflow: hidden;
+}
+
+.youtube-player {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: var(--brand-deep);
+}
+
+.youtube-player iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.youtube-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 22px 25px;
+}
+
+.youtube-meta h2 {
+    margin: 4px 0 0;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 18px;
+}
+
+/* YouTube 縮圖下載 */
+/* 每欄最小 240px（容器較窄時縮到 100%），平均分配剩餘空間 */
+
+.thumbnail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 16px;
+}
+
+/* overflow 隱藏可讓圖片四角跟著圓角裁切 */
+
+.thumbnail-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.thumbnail-card-body {
+    padding: 16px;
+}
+
+/* 最近瀏覽：橫向排列、不換行，整體寬度限制為 60% */
+
+.thumbnail-recent-list {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    width: 60%;
+}
+
+/* 按鈕只當透明點擊層 */
+
+.thumbnail-recent-list button {
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.thumbnail-card img,
+.thumbnail-recent-list img {
+    display: block;
+}
+
+.thumbnail-card img {
+    width: 100%;
+    height: auto;
+}
+
+.thumbnail-recent-list img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    object-fit: contain;
+}
+
+.youtube-form>* {
+    min-width: 0;
+}
+
+/*手機版（600px 以下）*/
+
+@media (max-width: 600px) {
+    .youtube-form {
+        grid-template-columns: 1fr;
+    }
+
+    .youtube-meta {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .youtube-meta .btn {
+        width: 100%;
+        text-align: center;
+    }
+}

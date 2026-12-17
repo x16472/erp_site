@@ -1,0 +1,182 @@
+@import url("./style.css");
+@import url("./canvas/python.css");
+
+/* 本頁專用樣式；框架與共用元件沿用 style.css。 */
+/* ===== SD ===== */
+
+#drop-zone {
+    border: 2px dashed var(--line);
+    border-radius: var(--radius-sm);
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--info-surface);
+    transition: all 0.3s;
+}
+
+#drop-zone:hover,
+#drop-zone.dragover {
+    border-color: var(--blue);
+    background: var(--info-surface);
+}
+
+#file-input {
+    display: none;
+}
+
+.preview-img {
+    max-width: 100%;
+    max-height: 180px;
+    display: block;
+    margin: 0 auto 20px auto;
+    border-radius: var(--radius-xs);
+    box-shadow: var(--shadow);
+}
+
+.workflow-panel {
+    padding: var(--panel-space);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.workflow-panel .card-head,
+#drop-zone,
+#result {
+    width: 100%;
+    min-width: 0;
+}
+
+.workflow-panel textarea {
+    display: block;
+    min-height: 140px;
+    margin-bottom: 18px;
+}
+
+.workflow-panel button {
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--secondary-bg);
+}
+
+.workflow-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.workflow-panel .data-table {
+    width: 100%;
+    table-layout: fixed;
+    border: 1px solid var(--line);
+}
+
+.workflow-panel .data-table td,
+.workflow-panel .data-table th {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.workflow-panel .data-table th {
+    position: static;
+}
+
+/*平板版（680px 到 960px 之間）*/
+
+@media (max-width: 960px) {
+    #pl6 .adventure-slots-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/*手機版（600px 以下）*/
+
+@media (max-width: 600px) {
+    .workflow-panel h1 {
+        font-size: 26px;
+    }
+
+    #pl6 .adventure-mobile-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: var(--panel-space);
+    }
+}
+
+/* 工作面板冒險沿用共用元件；此處只補充配置與狀態顯示。 */
+
+#pl6 .adventure-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--panel-space);
+}
+
+#pl6 .adventure-sidebar,
+#pl6 .adventure-traits-list,
+#pl6 .adventure-char-meta {
+    display: grid;
+    align-content: start;
+    gap: var(--panel-space);
+    min-width: 0;
+}
+
+#pl6 .adventure-entry>div+div,
+#pl6 .adventure-top-controls {
+    margin-top: var(--panel-space);
+}
+
+#pl6 .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#pl6 .adventure-mobile-tabs {
+    display: none;
+}
+
+#pl6 .adventure-trait-card.selected {
+    border-color: var(--blue);
+}
+
+#pl6 .adventure-char-avatar,
+#pl6 .adventure-preview-avatar {
+    width: 72px;
+    height: 72px;
+}
+
+#pl6 .adventure-npc-pill img {
+    width: 28px;
+    height: 28px;
+    object-fit: cover;
+    vertical-align: middle;
+}
+
+#pl6 .adventure-log-stream {
+    max-height: 360px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+
+#pl6 progress {
+    width: 100%;
+    accent-color: var(--blue);
+}
+
+#pl6 .adventure-main-stage {
+    overflow: auto;
+}
+
+#pl6 .adventure-sidebar .adventure-card+.adventure-card {
+    padding-top: var(--panel-space);
+    border-top: 1px solid var(--line);
+}
+
+#advCreateModal {
+    width: min(640px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    color: var(--ink);
+}

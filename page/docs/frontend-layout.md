@@ -1,11 +1,13 @@
 # 前端版面與主題維護
 
-所有頁面共用 `page/static/css/style.css`，HTML 唯一 JavaScript 入口為 `page/static/js/script.js`，使用 type="module"。入口先初始化 Theme 與分頁，再依 body 的 data-page 載入頁面控制器。ES Modules 在文件解析後執行，主題不再以獨立傳統 script 提前執行。
+每個頁面只引用 `page/static/css/` 下的同名 CSS，由頁面 CSS 透過 `@import` 載入 `style.css` 的主框架與共用元件，以及需要的功能樣式。HTML 唯一 JavaScript 入口為 `page/static/js/script.js`，使用 type="module"。入口先初始化 Theme 與分頁，再依 body 的 data-page 載入頁面控制器。ES Modules 在文件解析後執行，主題不再以獨立傳統 script 提前執行。
 
 ## 靜態資源路徑
 
 - 樣式表放在 `page/static/css/`；頁面與共用模組放在 `page/static/js/`，Canvas 功能與 Worker 放在 `page/static/js/canvas/`。
-- HTML 使用 `./static/css/style.css` 與唯一模組入口 `./static/js/script.js`；頁面不直接載入 theme.js 或功能模組。
+- HTML 只載入同名樣式表（例如 `home.html` 使用 `./static/css/home.css`）與唯一模組入口 `./static/js/script.js`；頁面不直接載入 theme.js 或功能模組。
+- 各頁 CSS 先引用 `style.css`，再引用功能樣式，最後放頁面專用規則與響應式配置。`style.css` 保留主框架、按鈕、表單、卡片及跨頁共用工作區；`theme.css` 由它統一載入。
+- `game.css` 引用 `canvas.css`、`teris.css`、`fight.css`、`python.css`；`workflow.css` 也引用 `python.css`，供現有 Python／Go／SQL 編輯器使用。`exam.css` 依序引用 `exam-layout.css` 與 `exam-floating.css`，保留浮動工具覆寫基礎作答版面的順序；`mis.css` 引用 `adventure-editor.css`。
 - 共用 API 與 HTML 跳脫等函式從 `./api.js` 匯入，分頁從 `./panel.js` 匯入；功能模組不反向匯入啟動入口，避免循環。頁面控制器以物件 init 管理私有狀態與函式，重複 init 不會再綁事件。
 - CSS 的圖片網址相對於 CSS 檔案位置，例如共用背景使用 `url("../appicon.png")`；HTML 或動態插入 HTML 的圖片網址則相對於頁面。
 - Worker 使用 `new URL(..., import.meta.url)` 與 `type: module`；Python 載入固定版 pyodide.mjs，Go Worker 使用 `../../golang-runtime/` 載入 WASM 與配套 wasm_exec.js，執行資源仍在 `page/static/golang-runtime/`。
@@ -15,7 +17,7 @@
 
 ## 頁面結構
 
-以 `workflow.html` 為基準：`portal-shell` 包含側欄 `portal-sidebar` 與主區 `portal-main`；主區依序放置 `portal-topbar`、`portal-content`。官網使用同一套框架的無側欄配置，員工登入頁使用相同的側欄與頂列。
+以 `workflow.html` 為基準：`portal-shell` 包含側欄 `portal-sidebar` 與主區 `portal-main`；主區依序放置 `portal-topbar`、`portal-content`。官網與員工登入頁採無側欄配置，選單置於上方；各自的排列與響應式規則放在 `index.css`、`employee-login.css`。
 
 多欄操作區以 `staff.html` 的員工管理配置為基準，加入 `workspace-layout` 共用外框、分隔線與面板。`portal-grid` 使用等寬雙欄；首欄為 `narrow` 時採左側工具欄與右側內容，首欄為 `wide` 時則反向排列。表單、清單、篩選與明細的既有 ID 保留。
 
@@ -39,7 +41,7 @@
 
 穿越冒險位於 `page/workflow.html` 的第五分頁 `section#pl6`，由 `panel.js` 與其他工作面板分頁共同控制顯示；`workflow.js` 依序對應 SD 工具、Go、Python、SQL Playground 與冒險控制器。SQL 分頁目前只有介面與初始化骨架，詳見 [SQL Playground 現況](sql-playground.md)。`adventure.js` 以 ES Module 載入，首次切入才取得員工、世界與存檔資料。`game.html` 提供五個影音與三個遊戲分頁，不載入冒險腳本。
 
-存檔選擇區使用 `style.css` 的 `workflow-panel`；進入存檔後使用題庫維護及員工管理的 `staff-manager-workspace workspace-layout`，側欄沿用 `organization-pane`，主區沿用 `staff-master-detail`、`staff-directory-pane` 與 `staff-detail-pane`，分別顯示角色資訊、場景操作與敘事歷程。卡片、按鈕、表單與分頁沿用 `portal-card`、`card-head`、`btn`、`form-grid` 與 `admin-tabs`，不再引用 `adventure.css`。共用樣式表只補充 `pl6` 的排列、進度條、原生建立角色對話框及手機內容切換。MIS 的流程畫布仍使用 `adventure-editor.css`，維持原有縮放、節點與連線樣式。
+存檔選擇區使用 `workflow.css` 的 `workflow-panel`；進入存檔後使用題庫維護及員工管理的 `staff-manager-workspace workspace-layout`，側欄沿用 `organization-pane`，主區沿用 `staff-master-detail`、`staff-directory-pane` 與 `staff-detail-pane`，分別顯示角色資訊、場景操作與敘事歷程。卡片、按鈕、表單與分頁沿用 `portal-card`、`card-head`、`btn`、`form-grid` 與 `admin-tabs`，不再引用 `adventure.css`。`workflow.css` 補充 `pl6` 的排列、進度條、原生建立角色對話框及手機內容切換。MIS 的流程畫布由 `mis.css` 引用 `adventure-editor.css`，維持原有縮放、節點與連線樣式。
 
 ## 教育訓練與 SOP
 
@@ -61,7 +63,7 @@ Go 對 HTML、JavaScript、CSS 回傳 Cache-Control: no-cache，讓瀏覽器重�
 
 ## 影音頁的 Canvas 遊戲
 
-三個遊戲位於 `game.html`，與影音共用分頁生命週期；原始碼位於 `page/static/js/canvas/`，共用畫布工具為 `setup.js`。版面使用 `canvas.css`、`teris.css` 與 `fight.css`。
+三個遊戲位於 `game.html`，與影音共用分頁生命週期；原始碼位於 `page/static/js/canvas/`，共用畫布工具為 `setup.js`。版面由 `game.css` 統一引用 `canvas.css`、`teris.css` 與 `fight.css`。
 
 | 分頁 ID | 模組 | 操作 |
 | --- | --- | --- |

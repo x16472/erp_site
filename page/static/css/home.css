@@ -1,0 +1,193 @@
+@import url("./style.css");
+
+/* 本頁專用樣式；框架與共用元件沿用 style.css。 */
+.portal-welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    padding: 30px 34px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(120deg, var(--brand-deep), var(--brand-hover));
+    color: var(--on-brand);
+}
+
+.portal-welcome h2 {
+    margin: 6px 0;
+    font-size: 35px;
+}
+
+.portal-welcome p {
+    margin: 0;
+    color: var(--on-brand-muted);
+}
+
+.portal-welcome img {
+    width: 150px;
+    height: 95px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    background: var(--surface);
+}
+
+/* 改變欄數，下個連結就會自動換行 */
+
+.quick-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.quick-link {
+    padding: 17px;
+    border-radius: var(--radius-md);
+    background: var(--info-surface);
+    text-decoration: none;
+}
+
+.quick-link b {
+    display: block;
+}
+
+.quick-link small {
+    color: var(--muted);
+}
+
+.class-list,
+.bar-list {
+    gap: 9px;
+}
+
+.class-row,
+.result-row {
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+}
+
+.class-row span {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--info-surface);
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.class-row div {
+    margin-right: auto;
+}
+
+.class-row small {
+    display: block;
+    color: var(--muted);
+}
+
+.clock-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    margin: 15px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.clock-panel h2 {
+    margin: 2px;
+}
+
+.clock-panel p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.clock-form {
+    display: flex;
+    align-items: end;
+    gap: 10px;
+    min-width: 145px;
+}
+
+.clock-result {
+    width: 100%;
+    max-width: 500px;
+    min-height: 48px;
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    color: var(--muted);
+}
+
+.attendance-session-state {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+
+.attendance-policy {
+    color: var(--danger-text) !important;
+    font-size: 12px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.attendance-session-actions {
+    display: grid;
+    gap: 6px;
+    min-width: 300px;
+}
+
+/* 兩個按鈕同時顯示時並列 */
+
+.attendance-session-actions:has(.btn:not([hidden]) + .btn:not([hidden])) {
+    grid-template-columns: 1fr 1fr;
+}
+
+/*平板版（680px 到 960px 之間）*/
+
+@media (max-width: 960px) {
+    .clock-panel {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/*手機版（600px 以下）*/
+
+@media (max-width: 600px) {
+    .portal-welcome {
+        display: block;
+    }
+
+    .portal-welcome img {
+        margin-top: 18px;
+    }
+
+    .quick-links,
+    .clock-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .clock-form {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .attendance-session-actions {
+        grid-template-columns: 1fr;
+        min-width: 0;
+    }
+
+    .attendance-session-actions .btn:first-child:not([hidden]) {
+        grid-column: auto;
+    }
+}

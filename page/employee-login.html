@@ -5,40 +5,44 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>員工相關入口｜營運中心</title>
-    <link rel="stylesheet" href="./static/css/style.css">
     <link rel="icon" href="./static/ico/Graphicloads-100-Flat-2-Pen.ico" type="image/x-icon">
+    <link rel="stylesheet" href="./static/css/employee-login.css">
     <script type="module" src="./static/js/script.js"></script>
 </head>
 
 <body data-page="employee-login" class="employee-access-page">
     <div class="portal-shell">
-        <header class="portal-topbar">
-            <a class="btn second" type="button" href="index.html">官方網站</a>
-            <button class="theme-toggle" type="button" data-theme-toggle aria-label="切換為深色模式"
-                aria-pressed="false">深色/淺色切換</button>
+        <header class="public-header">
+            <nav class="public-nav" aria-label="員工入口導覽">
+                <a class="btn second" href="index.html" rel="noopener">官方網站</a>
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="切換為深色模式"
+                    aria-pressed="false">深色/淺色切換</button>
+            </nav>
         </header>
-        <div class="portal-content employee-access-content">
-            <section class="portal-card employee-access-card">
-                <h2>員工相關入口</h2>
-                <div class="live-clock access-time">
-                    <small>目前時間</small>
-                    <strong id="accessClock">--:--:--</strong>
-                </div>
-                <form id="accessForm">
-                    <label class="field">
-                        <p>匯聚你工作所需一切，通往事業與福利的入口。</p>
-                        <span>員工編號</span>
-                        <input name="employee_id" autocomplete="username" maxlength="20" pattern="[A-Za-z0-9_-]+"
-                            placeholder="例如 K001" required autofocus>
-                    </label>
-                    <div class="clock-actions">
-                        <button class="btn" name="mode" value="CLOCK_IN" type="submit">上班打卡並進入</button>
-                        <button class="btn second" name="mode" value="ACCESS_ONLY" type="submit">不打卡進入系統</button>
+        <main class="public-main">
+            <div class="portal-content employee-access-content">
+                <section class="portal-card employee-access-card">
+                    <h2>員工相關入口</h2>
+                    <div class="live-clock access-time">
+                        <small>目前時間</small>
+                        <strong id="accessClock">--:--:--</strong>
                     </div>
-                    <p id="accessStatus" aria-live="polite">若本日已打卡，可直接進入；系統會提示最近一次打卡時間。</p>
-                </form>
-            </section>
-        </div>
+                    <form id="accessForm">
+                        <label class="field">
+                            <p>匯聚你工作所需一切，通往事業與福利的入口。</p>
+                            <span>員工編號</span>
+                            <input name="employee_id" autocomplete="username" maxlength="20" pattern="[A-Za-z0-9_-]+"
+                                placeholder="輸入員工編號" required autofocus>
+                        </label>
+                        <div class="clock-actions">
+                            <button class="btn" name="mode" value="CLOCK_IN" type="submit">上班打卡並進入</button>
+                            <button class="btn second" name="mode" value="ACCESS_ONLY" type="submit">不打卡進入系統</button>
+                        </div>
+                        <p id="accessStatus" aria-live="polite">若本日已打卡，可直接進入；系統會提示最近一次打卡時間。</p>
+                    </form>
+                </section>
+            </div>
+        </main>
     </div>
 </body>
 

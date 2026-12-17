@@ -1,0 +1,154 @@
+@import url("./style.css");
+@import url("https://cdn.jsdelivr.net/npm/halfmoon@2.0.2/css/halfmoon.min.css");
+
+/* 官網強制隱藏任何後台左側欄 */
+.public-body .portal-sidebar {
+    display: none !important;
+}
+
+/* 確保官網主內容永遠貼齊視窗兩側、不留左側空位 */
+.public-body .public-main,
+.public-body .portal-main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100%;
+}
+/* 員工登入與打卡入口專用樣式 */
+/* 員工入口採上方導覽，不預留側欄空間。 */
+.employee-access-page>.portal-shell {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 100dvh;
+}
+
+.employee-access-page .public-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 13px max(24px, 5vw);
+    border-bottom: 1px solid var(--brand-line);
+    background: color-mix(in srgb, var(--public-theme-dark, var(--brand-deep)) 95%, transparent);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+}
+
+.employee-access-page .public-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+}
+
+.employee-access-page .public-nav .btn {
+    margin-top: 0;
+}
+
+.employee-access-page .public-nav .theme-toggle {
+    margin-left: auto;
+}
+
+.employee-access-page .public-main {
+    min-width: 0;
+    width: 100%;
+    margin-left: 0;
+}
+
+.employee-access-card .live-clock {
+    margin-bottom: 20px;
+
+}
+
+.employee-access-card .clock-actions {
+    /* 啟用 CSS Grid 網格佈局，方便排列子元素 */
+    display: grid;
+    /* 將網格分為等寬的兩欄，左右各佔一半空間 (1:1 比例，例如：上班打卡、下班打卡按鈕）*/
+    grid-template-columns: 1fr 1fr;
+    /* 設定與上方元素的間距為 18 像素，拉開視覺空間 */
+    margin-top: 18px;
+    /*文字置中*/
+    text-align: center;
+}
+
+.employee-access-card h2 {
+    /*員工的打卡操作區標題置中*/
+    text-align: center;
+}
+
+.employee-access-card .btn {
+    /* 按鈕的樣式設定景*/
+    min-height: 50px;
+}
+
+.access-time {
+    padding: 22px 20px;
+    background: linear-gradient(135deg, var(--brand-deep), var(--button-bg));
+}
+
+.access-time strong {
+    display: block;
+    margin-top: 6px;
+    font-size: clamp(30px, 4vw, 46px);
+    letter-spacing: -.04em;
+}
+
+.employee-access-content {
+    display: grid;
+    min-height: calc(100dvh - 80px);
+    align-items: center;
+    justify-items: center;
+}
+
+.employee-access-card {
+    padding: 20px;
+    border: 1px solid var(--brand-line);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
+    width: min(600px, 100%);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+/* 平板版 */
+@media (max-width: 960px) {
+    .employee-access-content {
+        min-height: 0;
+        padding-block: 32px;
+    }
+}
+
+/* 手機版 */
+@media (max-width: 600px) {
+    .employee-access-card .clock-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-access-card {
+        padding: var(--panel-space);
+    }
+}
+
+/* 頁面專用樣式：由共用樣式表移入。 */
+.clock-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.clock-actions {
+    flex-wrap: wrap;
+}
+
+/*手機版（600px 以下）*/
+
+@media (max-width: 600px) {
+    .clock-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+}

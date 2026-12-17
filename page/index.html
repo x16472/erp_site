@@ -12,296 +12,293 @@
 </head>
 
 <body data-page="index" class="public-body" data-theme="shield">
-    <main class="portal-shell public-shell">
-        <div class="portal-main public-main">
-            <header class="portal-topbar public-header">
-                <a class="public-logo" href="/">
-                    <div class="illustration" aria-label="使用CSS繪製盾牌縮圖"></div>
-                    <span>
-                        <b>企業入口網站&nbsp;</b>
-                        <small>Silver&nbsp;Shield</small>
-                    </span>
-                </a>
-                <button class="mobile-menu" id="menuButton" aria-label="開啟選單" aria-controls="publicNav"
-                    aria-expanded="false">☰</button>
-                <nav class="public-nav" id="publicNav">
-                    <a href="#about">企業宗旨</a>
-                    <a href="#industries">產業據點</a>
-                    <!-- 服務內容下拉選單 -->
-                    <div class="nav-dropdown">
-                        <a href="#service" class="dropdown-trigger">服務內容&nbsp;▾</a>
-                        <div class="dropdown-menu">
-                            <a href="#service-1">服務一</a>
-                            <a href="#service-2">商品介紹</a>
-                            <a href="#service-3">諮詢表單</a>
-                        </div>
+    <div class="portal-shell">
+        <header class="public-header">
+            <a class="public-logo" href="/">
+                <div class="illustration" aria-label="使用CSS繪製盾牌縮圖"></div>
+                <span>
+                    <b>企業入口網站&nbsp;</b>
+                    <small>Silver&nbsp;Shield</small>
+                </span>
+            </a>
+            <button class="mobile-menu" id="menuButton" aria-label="開啟選單" aria-controls="publicNav"
+                aria-expanded="false">☰</button>
+            <nav class="public-nav" id="publicNav">
+                <a href="#about">企業宗旨</a>
+                <a href="#industries">產業據點</a>
+                <!-- 服務內容下拉選單 -->
+                <div class="nav-dropdown">
+                    <a href="#service" class="dropdown-trigger">服務內容&nbsp;▾</a>
+                    <div class="dropdown-menu">
+                        <a href="#service-1">服務一</a>
+                        <a href="#service-2">商品介紹</a>
+                        <a href="#service-3">諮詢表單</a>
                     </div>
-                    <a href="#visit">聯絡我們</a>
-                    <a href="#team">專業團隊</a>
-                    <a class="btn second" href="home.html">員工入口</a>
-                    <button class="theme-toggle" type="button" data-theme-toggle aria-label="切換為深色模式"
-                        aria-pressed="false">切換深色</button>
-                </nav>
-            </header>
-            <div class="portal-content">
-                <section class="public-bg">
-                    <div class="hero-copy-public">
-                        <h1 id="heroTitle">銀盾共同體：公告</h1>
-                        <p id="heroSubtitle">以家族為核心、誠信與慷慨為本，整合行政、商務、生產與資源服務，讓成員共享成果並拓展事業。</p>
-                        <p id="announcement"></p>
-                        <div class="actions">
-                            <a class="btn red" href="#visit">商務合作</a>
-                            <a class="btn second" href="#industries">探索旗下產業</a>
-                        </div>
+                </div>
+                <a href="#visit">聯絡我們</a>
+                <a href="#team">專業團隊</a>
+                <a class="btn second" href="home.html">員工入口</a>
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="切換為深色模式"
+                    aria-pressed="false">切換深色</button>
+            </nav>
+        </header>
+    </div>
+    <main class="public-main">
+        <div class="portal-content">
+            <section class="public-bg">
+                <div class="hero-copy-public">
+                    <h1 id="heroTitle">銀盾共同體：公告</h1>
+                    <p id="heroSubtitle">以家族為核心、誠信與慷慨為本，整合行政、商務、生產與資源服務，讓成員共享成果並拓展事業。</p>
+                    <p id="announcement"></p>
+                    <div class="actions">
+                        <a class="btn red" href="#visit">商務合作</a>
+                        <a class="btn second" href="#industries">探索旗下產業</a>
                     </div>
-                    <div class="hero-stage">
-                        <div class="hero-card"></div>
-                        <div class="public-stats" id="campus">
-                            <div class="public-stat">專業成員</div>
-                            <div class="public-stat">營運部門</div>
-                            <div class="public-stat">營運流程</div>
-                        </div>
+                </div>
+                <div class="hero-stage">
+                    <div class="hero-card"></div>
+                    <div class="public-stats" id="campus">
+                        <div class="public-stat">專業成員</div>
+                        <div class="public-stat">營運部門</div>
+                        <div class="public-stat">營運流程</div>
                     </div>
-                </section>
-                <section id="about">
-                    <div class="section-intro">
-                        <div>
-                            <span class="eyebrow">OUR&nbsp;PHILOSOPHY</span>
-                            <h2>誠信連結每一份事業</h2>
-                            <h4>我們重視成員間的連結、承諾與公平分配，鼓勵每一位成員發展專長、建立事業，並在共同體的資源與信任中穩健成長。</h4>
-                        </div>
-                    </div>
-                    <div class="philosophy-grid">
-                        <article class="philosophy-card">
-                            <span>01</span>
-                            <h3>多樣化產業營運</h3>
-                            <p>涵蓋行政管理、商業零售、工藝製造與資源開發，建立跨產業協作網絡。</p>
-                        </article>
-                        <article class="philosophy-card">
-                            <span>02</span>
-                            <h3>成員獨立與權益共享</h3>
-                            <p>鼓勵成員自創事業並注重利益分配。</p>
-                        </article>
-                        <article class="philosophy-card">
-                            <span>03</span>
-                            <h3>誠信經營與永續發展</h3>
-                            <p>以透明決策、可靠交付與長期責任建立信任，讓商業成果與共同體價值同步成長。</p>
-                        </article>
-                    </div>
-                </section>
-                <section class="section-intro" id="industries">
+                </div>
+            </section>
+            <section id="about">
+                <div class="section-intro">
                     <div>
-                        <span class="eyebrow">Four&nbsp;Strategic&nbsp;Hubs&amp;One&nbsp;Seamless&nbsp;Chain</span>
-                        <h2>四大產業據點，共構完整營運鏈</h2>
-                        <p>從共同體治理、顧客服務、生產製造到原料取得，各據點彼此支援並共享專業資源。</p>
+                        <span class="eyebrow">OUR&nbsp;PHILOSOPHY</span>
+                        <h2>誠信連結每一份事業</h2>
+                        <h4>我們重視成員間的連結、承諾與公平分配，鼓勵每一位成員發展專長、建立事業，並在共同體的資源與信任中穩健成長。</h4>
                     </div>
-                    <div class="day-grid">
-                        <article class="day-item sector-card">
-                            <img src="./static/png/company/01_羅瓦德莊園.png">
-                            <a href="https://home.gamer.com.tw/artwork.php?sn=2902203" target="_blank">
-                                <h3>羅瓦德莊園</h3>
-                            </a>
-                            <p>共同體根據地、住宅與管理總部，承擔行政決策、成員服務及跨事業資源協調。</p>
-                            <time>01&nbsp;·&nbsp;Roawdon Manor</time>
-                        </article>
-
-                        <article class="day-item sector-card">
-                            <img src="./static/png/company/02_可可藝術沙龍.png">
-                            <a href="https://home.gamer.com.tw/artwork.php?sn=3100618" target="_blank">
-                                <h3>可可藝術沙龍</h3>
-                            </a>
-                            <p>對外營運的藝術、餐飲與高端甜品事業，提供精緻商品及完整顧客體驗。</p>
-                            <time>02&nbsp;·&nbsp;CocoaArtSalon</time>
-                        </article>
-                        <article class="day-item sector-card">
-                            <img src="./static/png/company/03_聯合工匠街.png">
-                            <a href="https://home.gamer.com.tw/artwork.php?sn=3096117" target="_blank">
-                                <h3>聯合工匠街</h3>
-                            </a>
-                            <p>整合鍛造、裁縫、抄錄與客製生產，以製程標準和工藝能力支援多元訂單。</p>
-                            <time>03&nbsp;·&nbsp;CRAFT&nbsp;&amp;&nbsp;MANUFACTURING</time>
-                        </article>
-                        <article class="day-item sector-card">
-                            <img src="./static/png/company/04_地下堅石礦場.png">
-                            <a href="https://home.gamer.com.tw/artwork.php?sn=3108124" target="_blank">
-                                <h3>地下堅石礦場</h3>
-                            </a>
-                            <p>負責原物料採集、地下探勘與重機具營運，以工安制度支撐穩定的資源供應。</p>
-                            <time>04&nbsp;·&nbsp;RESOURCES&nbsp;&amp;&nbsp;INFRASTRUCTURE</time>
-                        </article>
-                    </div>
-                </section>
-                <section id="service" class="section-intro">
-                    <div>
-                        <span class="eyebrow">Our&nbsp;Service</span>
-                        <h2>讓專業團隊為您服務</h2>
-                        <p>歡迎商業夥伴提出採購、製造、場域、技術或長期合作需求，由營運團隊安排專責窗口。</p>
-                    </div>
-
-                </section>
-                <section id="service-1" class="section-intro">
+                </div>
+                <div class="philosophy-grid">
+                    <article class="philosophy-card">
+                        <span>01</span>
+                        <h3>多樣化產業營運</h3>
+                        <p>涵蓋行政管理、商業零售、工藝製造與資源開發，建立跨產業協作網絡。</p>
+                    </article>
+                    <article class="philosophy-card">
+                        <span>02</span>
+                        <h3>成員獨立與權益共享</h3>
+                        <p>鼓勵成員自創事業並注重利益分配。</p>
+                    </article>
+                    <article class="philosophy-card">
+                        <span>03</span>
+                        <h3>誠信經營與永續發展</h3>
+                        <p>以透明決策、可靠交付與長期責任建立信任，讓商業成果與共同體價值同步成長。</p>
+                    </article>
+                </div>
+            </section>
+            <section class="section-intro" id="industries">
+                <div>
+                    <span class="eyebrow">Four&nbsp;Strategic&nbsp;Hubs&amp;One&nbsp;Seamless&nbsp;Chain</span>
+                    <h2>四大產業據點，共構完整營運鏈</h2>
+                    <p>從共同體治理、顧客服務、生產製造到原料取得，各據點彼此支援並共享專業資源。</p>
+                </div>
+                <div class="day-grid">
+                    <article class="day-item sector-card">
+                        <img src="./static/png/company/01_羅瓦德莊園.png">
+                        <a href="https://home.gamer.com.tw/artwork.php?sn=2902203" target="_blank">
+                            <h3>羅瓦德莊園</h3>
+                        </a>
+                        <p>共同體根據地、住宅與管理總部，承擔行政決策、成員服務及跨事業資源協調。</p>
+                        <time>01&nbsp;·&nbsp;Roawdon Manor</time>
+                    </article>
+                    <article class="day-item sector-card">
+                        <img src="./static/png/company/02_可可藝術沙龍.png">
+                        <a href="https://home.gamer.com.tw/artwork.php?sn=3100618" target="_blank">
+                            <h3>可可藝術沙龍</h3>
+                        </a>
+                        <p>對外營運的藝術、餐飲與高端甜品事業，提供精緻商品及完整顧客體驗。</p>
+                        <time>02&nbsp;·&nbsp;CocoaArtSalon</time>
+                    </article>
+                    <article class="day-item sector-card">
+                        <img src="./static/png/company/03_聯合工匠街.png">
+                        <a href="https://home.gamer.com.tw/artwork.php?sn=3096117" target="_blank">
+                            <h3>聯合工匠街</h3>
+                        </a>
+                        <p>整合鍛造、裁縫、抄錄與客製生產，以製程標準和工藝能力支援多元訂單。</p>
+                        <time>03&nbsp;·&nbsp;CRAFT&nbsp;&amp;&nbsp;MANUFACTURING</time>
+                    </article>
+                    <article class="day-item sector-card">
+                        <img src="./static/png/company/04_地下堅石礦場.png">
+                        <a href="https://home.gamer.com.tw/artwork.php?sn=3108124" target="_blank">
+                            <h3>地下堅石礦場</h3>
+                        </a>
+                        <p>負責原物料採集、地下探勘與重機具營運，以工安制度支撐穩定的資源供應。</p>
+                        <time>04&nbsp;·&nbsp;RESOURCES&nbsp;&amp;&nbsp;INFRASTRUCTURE</time>
+                    </article>
+                </div>
+            </section>
+            <section id="service" class="section-intro">
+                <div>
                     <span class="eyebrow">Our&nbsp;Service</span>
-                    <h2>服務一</h2>
-                    <p>歡迎商業夥伴提出期合作需求。</p>
-                </section>
-                <section id="service-2" class="section-intro">
-                    <span class="eyebrow">Product</span>
-                    <h2>商品介紹</h2>
-                    <p>希望我們的商品能深得您心</p>
-                </section>
-                <section id="service-3" class="section-intro">
-                    <span class="eyebrow">Inquiry&nbsp;form</span>
-                    <h2>諮詢表單</h2>
-                    <p>如果想與我們合作，還請留下您的資料。</p>
-                    <div>
-                        <form id="submitForm">
-                            <div>
-                                <ul>
-                                    <li>
-                                        <label>姓名：</label>
-                                        <input type="text" name="cm_name" maxlength="50" autocomplete="name"
-                                            placeholder="姓名*" required>
-                                    </li>
-                                    <li>
-                                        <label>公司名稱（選填）：</label>
-                                        <input type="text" name="cm_company" maxlength="100"
-                                            autocomplete="organization">
-                                    </li>
-                                    <li>
-                                        <label>性別：</label>
-                                        <input class="" type="radio" name="cm_sex" id="inlineRadio1" value="1" checked>
-                                        <label for="inlineRadio1">先生</label>
-                                        <input class="" type="radio" name="cm_sex" id="inlineRadio2" value="0">
-                                        <label for="inlineRadio2">女士</label>
-                                    </li>
-                                    <li>
-                                        <label>可連絡電話：</label>
-                                        <input type="tel" name="cm_tel" maxlength="50" autocomplete="tel"
-                                            placeholder="電話*" required>
-                                    </li>
-                                    <li>
-                                        <label>可連絡信箱：</label>
-                                        <input type="email" name="cm_mail" maxlength="250" autocomplete="email"
-                                            placeholder="信箱*" required>
-                                    </li>
-                                </ul>
-                            </div>
-                            <div>
-                                <ul>
-                                    <li>
-                                        <label>社交平台帳號：</label>
-                                        <select name="cm_chat">
-                                            <option value="">其他聯繫方式</option>
-                                            <option value="line">Line</option>
-                                            <option value="wechat">微信</option>
-                                        </select>
-                                        <input type="text" name="cm_id" maxlength="100" placeholder="帳號ID（選填）">
-                                    </li>
-                                </ul>
-                            </div>
-                            <div>
-                                <ul>
-                                    <li>
-                                        <label>我們可以透過甚麼時間聯繫您：</label>
-                                        <select name="cm_time" required>
-                                            <option value="">方便聯繫時間</option>
-                                            <option value="09:00～12:00">09:00～12:00</option>
-                                            <option value="12:00～15:00">12:00～15:00</option>
-                                            <option value="15:00～18:00">15:00～18:00</option>
-                                            <option value="各時段均可">各時段均可</option>
-                                        </select>
-                                    </li>
-                                    <li>
-                                        <label>居住區域：</label>
-                                        <select name="cm_area" required>
-                                            <option value="">請選擇</option>
-                                            <option value="亞洲">亞洲</option>
-                                            <option value="美洲">美洲</option>
-                                            <option value="歐洲">歐洲</option>
-                                            <option value="非洲">非洲</option>
-                                            <option value="大洋洲">大洋洲</option>
-                                            <option value="南極洲">南極洲</option>
-                                        </select>
-                                    </li>
-                                    <li>
-                                        <label>想詢問的內容：</label>
-                                        <select name="cm_service" required>
-                                            <option value="">請選擇問題</option>
-                                            <option value="訂單問題">訂單問題</option>
-                                            <option value="帳務問題">帳務問題</option>
-                                            <option value="服務協助">服務協助</option>
-                                            <option value="其他問題">其他問題</option>
-                                            <option value="無法分類">無法分類</option>
-                                        </select>
-                                    </li>
-                                    <li>
-                                        <label>想補充的內容：</label>
-                                        <textarea name="cm_message" rows="4" maxlength="2000"
-                                            placeholder="諮詢內容，請勿提供付款卡號、密碼或其他非必要資料。" required></textarea>
-                                    </li>
-                                    <li>
-                                        <label for="contactAnswer">
-                                            驗證：
-                                            <img id="contactQuestion" class="contactQuestion" alt="點擊刷新驗證題目">
-                                        </label>
-                                        <input id="contactAnswer" name="verification" type="text" inputmode="numeric"
-                                            maxlength="4" pattern="[0-9]{4}" autocomplete="off" required>
-                                        <button class="sr-only" type="button" id="contactRefresh">更新驗證題目</button>
-                                    </li>
+                    <h2>讓專業團隊為您服務</h2>
+                    <p>歡迎商業夥伴提出採購、製造、場域、技術或長期合作需求，由營運團隊安排專責窗口。</p>
+                </div>
 
-                                    <li>
-                                        <label><input type="checkbox" name="consent"
-                                                required>我同意提供上述聯絡資料，供營運團隊處理本次諮詢與聯繫使用。</label>
-                                        <p>資料僅供授權人員處理諮詢；如需更正或刪除，請透過下方聯絡方式告知受理編號。</p>
-                                        <label hidden>網站<input name="website" tabindex="-1" autocomplete="off"></label>
-                                        <button class="btn" type="submit" id="submit_btn" disabled>送出諮詢</button>
-                                        <p id="contactStatus" role="status"></p>
-                                    </li>
-                                </ul>
-                            </div>
-                        </form>
-                    </div>
-                </section>
-                <section id="visit">
-                    <div class="section-intro">
-                        <div class="day-grid">
-                            <span class="eyebrow">Connect&nbsp;US</span>
-                            <h2>共同體營運總部</h2>
-                            <p>歡迎商業夥伴提出採購、製造、場域、技術或長期合作需求，由營運團隊安排專責窗口，讓專業團隊成為您的可靠的後盾。</p>
-                            <div>
-                                <h3>聯繫我們</h3>
-                                <a href="mailto:dog0830430@gmail.com">dog0830430@gmail.com</a>
-                                <br>
-                                <a href="tel:+886910366734">0910-366-734</a>
-                            </div>
-                            <iframe
-                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3618.040033650518!2d121.16941751164306!3d24.930706077791232!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x34682361c065cbe9%3A0xc24080034849b3e3!2z5Yue5YuV6YOo5Yue5YuV5Yqb55m85bGV572y5qGD56u56IuX5YiG572y5bm8542F6IG35qWt6KiT57e05aC0!5e0!3m2!1szh-TW!2stw!4v1786915477769!5m2!1szh-TW!2stw"
-                                class="location-map" allowfullscreen="" loading="lazy"
-                                referrerpolicy="strict-origin-when-cross-origin">
-                            </iframe>
+            </section>
+            <section id="service-1" class="section-intro">
+                <span class="eyebrow">Our&nbsp;Service</span>
+                <h2>服務一</h2>
+                <p>歡迎商業夥伴提出期合作需求。</p>
+            </section>
+            <section id="service-2" class="section-intro">
+                <span class="eyebrow">Product</span>
+                <h2>商品介紹</h2>
+                <p>希望我們的商品能深得您心</p>
+            </section>
+            <section id="service-3" class="section-intro">
+                <span class="eyebrow">Inquiry&nbsp;form</span>
+                <h2>諮詢表單</h2>
+                <p>如果想與我們合作，還請留下您的資料。</p>
+                <div>
+                    <form id="submitForm">
+                        <div>
+                            <ul>
+                                <li>
+                                    <label>姓名：</label>
+                                    <input type="text" name="cm_name" maxlength="50" autocomplete="name"
+                                        placeholder="姓名*" required>
+                                </li>
+                                <li>
+                                    <label>公司名稱（選填）：</label>
+                                    <input type="text" name="cm_company" maxlength="100" autocomplete="organization">
+                                </li>
+                                <li>
+                                    <label>性別：</label>
+                                    <input class="" type="radio" name="cm_sex" id="inlineRadio1" value="1" checked>
+                                    <label for="inlineRadio1">先生</label>
+                                    <input class="" type="radio" name="cm_sex" id="inlineRadio2" value="0">
+                                    <label for="inlineRadio2">女士</label>
+                                </li>
+                                <li>
+                                    <label>可連絡電話：</label>
+                                    <input type="tel" name="cm_tel" maxlength="50" autocomplete="tel" placeholder="電話*"
+                                        required>
+                                </li>
+                                <li>
+                                    <label>可連絡信箱：</label>
+                                    <input type="email" name="cm_mail" maxlength="250" autocomplete="email"
+                                        placeholder="信箱*" required>
+                                </li>
+                            </ul>
                         </div>
+                        <div>
+                            <ul>
+                                <li>
+                                    <label>社交平台帳號：</label>
+                                    <select name="cm_chat">
+                                        <option value="">其他聯繫方式</option>
+                                        <option value="line">Line</option>
+                                        <option value="wechat">微信</option>
+                                    </select>
+                                    <input type="text" name="cm_id" maxlength="100" placeholder="帳號ID（選填）">
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <ul>
+                                <li>
+                                    <label>我們可以透過甚麼時間聯繫您：</label>
+                                    <select name="cm_time" required>
+                                        <option value="">方便聯繫時間</option>
+                                        <option value="09:00～12:00">09:00～12:00</option>
+                                        <option value="12:00～15:00">12:00～15:00</option>
+                                        <option value="15:00～18:00">15:00～18:00</option>
+                                        <option value="各時段均可">各時段均可</option>
+                                    </select>
+                                </li>
+                                <li>
+                                    <label>居住區域：</label>
+                                    <select name="cm_area" required>
+                                        <option value="">請選擇</option>
+                                        <option value="亞洲">亞洲</option>
+                                        <option value="美洲">美洲</option>
+                                        <option value="歐洲">歐洲</option>
+                                        <option value="非洲">非洲</option>
+                                        <option value="大洋洲">大洋洲</option>
+                                        <option value="南極洲">南極洲</option>
+                                    </select>
+                                </li>
+                                <li>
+                                    <label>想詢問的內容：</label>
+                                    <select name="cm_service" required>
+                                        <option value="">請選擇問題</option>
+                                        <option value="訂單問題">訂單問題</option>
+                                        <option value="帳務問題">帳務問題</option>
+                                        <option value="服務協助">服務協助</option>
+                                        <option value="其他問題">其他問題</option>
+                                        <option value="無法分類">無法分類</option>
+                                    </select>
+                                </li>
+                                <li>
+                                    <label>想補充的內容：</label>
+                                    <textarea name="cm_message" rows="4" maxlength="2000"
+                                        placeholder="諮詢內容，請勿提供付款卡號、密碼或其他非必要資料。" required></textarea>
+                                </li>
+                                <li>
+                                    <label for="contactAnswer">
+                                        驗證：
+                                        <img id="contactQuestion" class="contactQuestion" alt="點擊刷新驗證題目">
+                                    </label>
+                                    <input id="contactAnswer" name="verification" type="text" inputmode="numeric"
+                                        maxlength="4" pattern="[0-9]{4}" autocomplete="off" required>
+                                    <button class="sr-only" type="button" id="contactRefresh">更新驗證題目</button>
+                                </li>
+                                <li>
+                                    <label><input type="checkbox" name="consent"
+                                            required>我同意提供上述聯絡資料，供營運團隊處理本次諮詢與聯繫使用。</label>
+                                    <p>資料僅供授權人員處理諮詢；如需更正或刪除，請透過下方聯絡方式告知受理編號。</p>
+                                    <label hidden>網站<input name="website" tabindex="-1" autocomplete="off"></label>
+                                    <button class="btn" type="submit" id="submit_btn" disabled>送出諮詢</button>
+                                    <p id="contactStatus" role="status"></p>
+                                </li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            <section id="visit">
+                <div class="section-intro">
+                    <div class="day-grid">
+                        <span class="eyebrow">Connect&nbsp;US</span>
+                        <h2>共同體營運總部</h2>
+                        <p>歡迎商業夥伴提出採購、製造、場域、技術或長期合作需求，由營運團隊安排專責窗口，讓專業團隊成為您的可靠的後盾。</p>
+                        <div>
+                            <h3>聯繫我們</h3>
+                            <a href="mailto:dog0830430@gmail.com">dog0830430@gmail.com</a>
+                            <br>
+                            <a href="tel:+886910366734">0910-366-734</a>
+                        </div>
+                        <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3618.040033650518!2d121.16941751164306!3d24.930706077791232!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x34682361c065cbe9%3A0xc24080034849b3e3!2z5Yue5YuV6YOo5Yue5YuV5Yqb55m85bGV572y5qGD56u56IuX5YiG572y5bm8542F6IG35qWt6KiT57e05aC0!5e0!3m2!1szh-TW!2stw!4v1786915477769!5m2!1szh-TW!2stw"
+                            class="location-map" allowfullscreen="" loading="lazy"
+                            referrerpolicy="strict-origin-when-cross-origin">
+                        </iframe>
                     </div>
-                </section>
-                <section class="section-intro" id="team">
-                    <div>
-                        <span class="eyebrow">Our&nbsp;Partner</span>
-                        <h2>專業後勤團隊，成為客戶最強力的支柱</h2>
-                        <p>各領域的夥伴將會以專業能力支援客戶。</p>
-                    </div>
-                    <div class="team-toolbar">
-                        <label class="field">
-                            <span>依部門查看</span>
-                            <select id="departmentFilter">
-                                <option value="">全部部門</option>
-                            </select>
-                        </label>
-                        <span id="teamCount">正在整理團隊資料</span>
-                    </div>
-                    <div class="staff-grid" id="staffGrid">
-                        <div class="empty">正在載入專業團隊…</div>
-                    </div>
-                </section>
-            </div>
+                </div>
+            </section>
+            <section class="section-intro" id="team">
+                <div>
+                    <span class="eyebrow">Our&nbsp;Partner</span>
+                    <h2>專業後勤團隊，成為客戶最強力的支柱</h2>
+                    <p>各領域的夥伴將會以專業能力支援客戶。</p>
+                </div>
+                <div class="team-toolbar">
+                    <label class="field">
+                        <span>依部門查看</span>
+                        <select id="departmentFilter">
+                            <option value="">全部部門</option>
+                        </select>
+                    </label>
+                    <span id="teamCount">正在整理團隊資料</span>
+                </div>
+                <div class="staff-grid" id="staffGrid">
+                    <div class="empty">正在載入專業團隊…</div>
+                </div>
+            </section>
         </div>
     </main>
 </body>

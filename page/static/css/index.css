@@ -1,51 +1,63 @@
 @import url("./style.css");
 @import url("https://cdn.jsdelivr.net/npm/halfmoon@2.0.2/css/halfmoon.min.css");
 
-/* 首頁專用樣式 */
-.floating-note {
-    position: absolute;
-    z-index: 3;
-    padding: 16px 20px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--surface-subtle);
-    box-shadow: var(--shadow);
+/* 頁面專用樣式：由共用樣式表移入。 */
+/*各大類*/
+
+.section-intro {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 30px;
+    margin-bottom: 34px;
 }
 
-.floating-note.one {
-    left: 0;
-    bottom: 80px;
+.section-intro h2 {
+    margin: 8px 0;
+    font-size: clamp(32px, 4vw, 50px);
+    line-height: 1.15;
 }
 
-.floating-note.two {
-    right: 0;
-    top: 35px;
-}
-
-.floating-note b {
-    display: block;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 20px;
-    color: var(--heading);
-}
-
-.floating-note small {
+.section-intro p {
+    max-width: 520px;
     color: var(--muted);
 }
 
-.public-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    max-width: 1100px;
-    margin: -38px auto 0;
-    position: relative;
-    z-index: 4;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    box-shadow: var(--shadow);
-    overflow: hidden;
+
+/* 官網強制隱藏任何後台左側欄 */
+/* 1. 確保官網最外層緊貼視窗頂部，不留任何外邊距或隱藏頂欄高度 */
+/* 讓上方導覽列（紅框處）永遠固定貼齊視窗最頂端與左右兩側 */
+public-body {
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    margin: 0 !important;
+    box-sizing: border-box;
+    z-index: 100;
 }
+
+/* 2. 消除導覽列與下方主視覺圖之間的空隙，並讓背景滿版貼齊視窗兩側 */
+.public-body .portal-content,
+.public-body .public-content {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.public-body .portal-shell {
+    display: block !important;
+    min-height: auto !important;
+}
+
+/* 2. 修正主視覺區塊（.public-bg）上方與內部過大的留白 */
+/* 3. 讓第一塊主視覺（.public-bg）直接緊貼上方列底部，不留白邊 */
+.public-body .public-content>.public-bg:first-child {
+    margin-top: 0 !important;
+}
+
 
 /* 主選單資訊 */
 .public-stat {
@@ -69,43 +81,83 @@
     }
 }
 
+.public-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1100px;
+    margin: -38px auto 0;
+    position: relative;
+    z-index: 4;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+
+/*主選單的樹狀下拉選單*/
+/* 1. 外層容器設定相對定位 */
+.nav-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+/* 2. 子選單本體（預設隱藏） */
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    /* 緊貼主選單下方 */
+    left: 0;
+    min-width: 100px;
+    background-color: var(--public-theme-light);
+    box-shadow: 0 8px 20px var(--shadow);
+    /* 類似圖片的柔和陰影 */
+    border-radius: 4px;
+    padding: 8px 0;
+    z-index: 1000;
+}
+
+/* 3. 滑鼠移到「服務內容」區域時顯示子選單 */
+.nav-dropdown:hover .dropdown-menu {
+    display: block;
+}
+
+/* 4. 子選單內的連結樣式 */
+.dropdown-menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    color: var(--public-theme-accent);
+    text-decoration: none;
+    font-size: 15px;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+/* 5. 滑鼠移到子項目上的變色效果 */
+.dropdown-menu a:hover {
+    background-color: var(--public-theme-dark);
+    color: var(--public-theme-accent);
+}
+
+
+
 /* 官網的大區段留白僅套用到共用內容區的直接子層。 */
 :where(.public-content)>section {
     margin: auto;
     padding: 95px 30px;
 }
 
-.section-number {
-    margin-bottom: 22px;
-    color: var(--muted);
-    font: 800 11px/1 ui-monospace, monospace;
-    letter-spacing: .16em;
-}
-
-.section-intro {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 30px;
-    margin-bottom: 34px;
-}
-
-.section-intro h2 {
-    margin: 8px 0;
-    font-size: clamp(32px, 4vw, 50px);
-    line-height: 1.15;
-}
-
-.section-intro p {
-    max-width: 520px;
-    color: var(--muted);
-}
-
+/*介紹小圖卡*/
 .philosophy-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 18px;
 }
+
 
 .philosophy-card {
     position: relative;
@@ -165,6 +217,7 @@
     color: var(--muted);
 }
 
+/*官網設施介紹*/
 .day-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -223,6 +276,7 @@
     font-size: 25px;
 }
 
+/*底部選單列*/
 .public-footer {
     display: grid;
     /* 1 欄較寬的簡介 + 4 欄等寬的連結/聯絡區塊 = 總共 5 個直列 */
@@ -251,52 +305,7 @@ footer a {
     margin: 7px 0;
 }
 
-/*主選單的樹狀下拉選單*/
-/* 1. 外層容器設定相對定位 */
-.nav-dropdown {
-    position: relative;
-    display: inline-block;
-}
 
-/* 2. 子選單本體（預設隱藏） */
-.dropdown-menu {
-    display: none;
-    position: absolute;
-    top: 100%;
-    /* 緊貼主選單下方 */
-    left: 0;
-    min-width: 100px;
-    background-color: var(--public-theme-light);
-    box-shadow: 0 8px 20px var(--shadow);
-    /* 類似圖片的柔和陰影 */
-    border-radius: 4px;
-    padding: 8px 0;
-    z-index: 1000;
-}
-
-/* 3. 滑鼠移到「服務內容」區域時顯示子選單 */
-.nav-dropdown:hover .dropdown-menu {
-    display: block;
-}
-
-/* 4. 子選單內的連結樣式 */
-.dropdown-menu a {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 20px;
-    color: var(--public-theme-accent);
-    text-decoration: none;
-    font-size: 15px;
-    white-space: nowrap;
-    transition: background-color 0.2s, color 0.2s;
-}
-
-/* 5. 滑鼠移到子項目上的變色效果 */
-.dropdown-menu a:hover {
-    background-color: var(--public-theme-dark);
-    color: var(--public-theme-accent);
-}
 
 /* ===== 專業團隊、打卡與內部營運手冊 ===== */
 .staff-grid {

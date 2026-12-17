@@ -31,6 +31,7 @@ iframe {
 }
 
 /* 視覺隱藏原生元件，但保留無障礙與鍵盤操作（用於自訂檔案上傳按鈕） */
+
 .sr-only {
     position: absolute;
     width: 1px;
@@ -40,6 +41,7 @@ iframe {
 }
 
 /* 直接美化原生檔案選擇按鈕，同時保留右側的檔名顯示 */
+
 input[type="file"]::file-selector-button {
     color: var(--ink);
     border: 1px solid var(--public-theme-dark);
@@ -114,6 +116,7 @@ input[type="file"]::file-selector-button {
 }
 
 /* 區段共用基礎格式；卡片與工作區依現有元件設定內距。 */
+
 section {
     min-width: 0;
     margin: 0;
@@ -124,9 +127,37 @@ section {
     margin-top: 12px;
 }
 
-/* ===== 員工入口共用 ===== */
+/* 主框架 */
+
 .portal-shell {
+    display: flex;
     min-height: 100vh;
+}
+
+/* 左側欄：改用sticky固定在視窗頂部，同時保留佔位空間 */
+
+.portal-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
+    width: var(--sidebar-width);
+    padding: 25px 17px 84px;
+    background: linear-gradient(180deg, var(--brand-deep), var(--brand-deep));
+    color: var(--on-brand);
+    z-index: 20;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+/* 中間主畫面：自動填滿剩餘視窗寬度 */
+
+.portal-main {
+    flex: 1;
+    width: 100%;
+    /* 確保沒有外層 .portal-shell時也能撐滿視窗 */
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .portal-brand img {
@@ -148,9 +179,10 @@ section {
 }
 
 /*主選單*/
+
 .portal-nav {
     display: grid;
-    gap: 6px;
+    gap: 4px;
 }
 
 .portal-nav a {
@@ -166,6 +198,7 @@ section {
 }
 
 /*底部選單*/
+
 .portal-foot {
     position: absolute;
     left: 25px;
@@ -173,12 +206,6 @@ section {
     bottom: 24px;
     color: var(--on-brand-muted);
     font-size: 11px;
-}
-
-.portal-main {
-    /*電腦端頁面設定*/
-    margin-left: var(--sidebar-width);
-    min-width: 0;
 }
 
 .portal-topbar h1 {
@@ -211,35 +238,6 @@ section {
 .api-state.ok:before {
     background: var(--green);
     box-shadow: 0 0 0 3px var(--focus-ring);
-}
-
-.portal-welcome {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 30px;
-    padding: 30px 34px;
-    border-radius: var(--radius-lg);
-    background: linear-gradient(120deg, var(--brand-deep), var(--brand-hover));
-    color: var(--on-brand);
-}
-
-.portal-welcome h2 {
-    margin: 6px 0;
-    font-size: 35px;
-}
-
-.portal-welcome p {
-    margin: 0;
-    color: var(--on-brand-muted);
-}
-
-.portal-welcome img {
-    width: 150px;
-    height: 95px;
-    border-radius: var(--radius-md);
-    object-fit: cover;
-    background: var(--surface);
 }
 
 .metric-grid {
@@ -342,6 +340,7 @@ section {
 }
 
 /* 右側按鈕群組：按鈕間距固定，且不會被左側長文字壓扁 */
+
 .card-actions {
     display: flex;
     gap: 8px;
@@ -349,119 +348,12 @@ section {
     flex-shrink: 0;
 }
 
-/* 改變欄數，下個連結就會自動換行 */
-.quick-links {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-}
-
-.quick-link {
-    padding: 17px;
-    border-radius: var(--radius-md);
-    background: var(--info-surface);
-    text-decoration: none;
-}
-
-.quick-link b {
-    display: block;
-}
-
-.quick-link small {
-    color: var(--muted);
-}
-
-.class-list,
-.bar-list,
 .result-list {
     gap: 9px;
 }
 
-.class-row,
-.result-row {
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    padding: 12px;
-    border-radius: var(--radius-md);
-    background: var(--surface-subtle);
-}
-
-.class-row span {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-sm);
-    background: var(--info-surface);
-    color: var(--blue);
-    font-size: 11px;
-    font-weight: 900;
-}
-
-.class-row div {
-    margin-right: auto;
-}
-
-.class-row small {
-    display: block;
-    color: var(--muted);
-}
-
-.search-box {
-    position: relative;
-}
-
-.search-box input {
-    width: 100%;
-    padding: 13px 45px 13px 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    outline: none;
-}
-
-.search-box input:focus {
-    border-color: var(--blue);
-    box-shadow: 0 0 0 3px var(--focus-ring);
-}
-
-.search-box span {
-    position: absolute;
-    right: 15px;
-    top: 12px;
-}
-
-.knowledge-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 11px;
-    margin-top: 15px;
-}
-
-.knowledge-card {
-    padding: 17px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    text-align: left;
-    cursor: pointer;
-}
-
-.knowledge-card:hover {
-    border-color: var(--blue);
-}
-
-.knowledge-card h3 {
-    margin: 8px 0 4px;
-}
-
-.knowledge-card p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 13px;
-}
-
 /* ===== 表單、流程與管理 ===== */
+
 .form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -498,46 +390,6 @@ section {
 .field textarea:focus {
     border-color: var(--blue);
     box-shadow: 0 0 0 3px var(--focus-ring);
-}
-
-.process-list {
-    display: grid;
-    gap: 0;
-}
-
-.process-node {
-    display: grid;
-    grid-template-columns: 42px 1fr auto;
-    gap: 12px;
-    align-items: center;
-    padding: 13px 0;
-    border-bottom: 1px solid var(--line);
-}
-
-.process-node:last-child {
-    border: 0;
-}
-
-.process-node>span {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--info-surface);
-    color: var(--blue);
-    font: 800 10px monospace;
-}
-
-.process-node small {
-    display: block;
-    color: var(--muted);
-}
-
-.process-node em {
-    font-style: normal;
-    color: var(--muted);
-    font-size: 12px;
 }
 
 .submission-card {
@@ -624,62 +476,6 @@ section {
     display: block;
 }
 
-.settings-preview {
-    padding: 25px;
-    border-radius: var(--radius);
-    background: linear-gradient(125deg, var(--public-theme-dark), var(--public-theme-mid));
-    color: var(--on-brand);
-}
-
-.settings-preview h2 {
-    font-size: 30px;
-    margin: 7px 0;
-}
-
-.admin-data-layout {
-    display: grid;
-    grid-template-columns: 400px minmax(0, 1fr);
-    min-height: 540px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-}
-
-.catalog-list {
-    display: grid;
-    gap: 3px;
-    max-height: 470px;
-    overflow: auto;
-    margin-top: 10px;
-}
-
-.catalog-item {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 9px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    text-align: left;
-    cursor: pointer;
-}
-
-.catalog-item.active,
-.catalog-item:hover {
-    background: var(--info-surface);
-    color: var(--blue);
-}
-
-.catalog-item small {
-    color: var(--muted);
-}
-
-.data-pane {
-    min-width: 0;
-    padding: 16px;
-}
-
 .table-scroll {
     overflow: auto;
     max-height: 430px;
@@ -714,15 +510,6 @@ section {
     background: var(--danger-surface);
 }
 
-.pager {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 10px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
 .close {
     position: absolute;
     right: 15px;
@@ -749,30 +536,7 @@ section {
     display: block;
 }
 
-.quiz-option {
-    display: block;
-    width: 100%;
-    margin: 9px 0;
-    padding: 13px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    text-align: left;
-    cursor: pointer;
-}
-
-.quiz-option.correct {
-    background: var(--success-surface);
-    border-color: var(--green);
-}
-
-.quiz-option.wrong {
-    background: var(--danger-surface);
-    border-color: var(--red);
-}
-
-.progress,
-.progress-track {
+.progress {
     /*練習進度顯示*/
     display: block;
     appearance: none;
@@ -784,141 +548,16 @@ section {
     overflow: hidden;
 }
 
-.progress::-webkit-progress-bar,
-.progress-track::-webkit-progress-bar {
+.progress::-webkit-progress-bar {
     /*題目數底色*/
     border-radius: var(--radius-pill);
     background: var(--surface-subtle);
 }
 
-.progress::-webkit-progress-value,
-.progress-track::-webkit-progress-value {
+.progress::-webkit-progress-value {
     /*題目數讀數顏色*/
     border-radius: var(--radius-pill);
     background: var(--button-bg);
-}
-
-/* ===== YouTube ===== */
-.youtube-control {
-    margin-bottom: 22px;
-}
-
-.youtube-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
-    align-items: end;
-}
-
-.youtube-form .btn {
-    min-height: 47px;
-}
-
-.youtube-stage {
-    padding: 0;
-    overflow: hidden;
-}
-
-.youtube-player {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16/9;
-    background: var(--brand-deep);
-}
-
-.youtube-player iframe {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-}
-
-.youtube-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    padding: 22px 25px;
-}
-
-.youtube-meta h2 {
-    margin: 4px 0 0;
-    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-    font-size: 18px;
-}
-
-/* YouTube 縮圖下載 */
-/* 每欄最小 240px（容器較窄時縮到 100%），平均分配剩餘空間 */
-.thumbnail-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: 16px;
-}
-
-/* overflow 隱藏可讓圖片四角跟著圓角裁切 */
-.thumbnail-card {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-}
-
-.thumbnail-card-body {
-    padding: 16px;
-}
-
-/* 最近瀏覽：橫向排列、不換行，整體寬度限制為 60% */
-.thumbnail-recent-list {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 10px;
-    width: 60%;
-}
-
-/* 按鈕只當透明點擊層 */
-.thumbnail-recent-list button {
-    cursor: pointer;
-    background: none;
-    border: none;
-    padding: 0;
-    margin: 0;
-}
-
-.thumbnail-card img,
-.thumbnail-recent-list img {
-    display: block;
-}
-
-.thumbnail-card img {
-    width: 100%;
-    height: auto;
-}
-
-.thumbnail-recent-list img {
-    width: 100%;
-    aspect-ratio: 16/9;
-    object-fit: contain;
-}
-
-.clock-panel {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 18px;
-    margin: 15px;
-    padding: 5px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-}
-
-.clock-panel h2 {
-    margin: 2px;
-}
-
-.clock-panel p {
-    margin: 0;
-    color: var(--muted);
 }
 
 .live-clock {
@@ -940,151 +579,6 @@ section {
     font: 800 25px monospace;
 }
 
-.clock-form {
-    display: flex;
-    align-items: end;
-    gap: 10px;
-    min-width: 145px;
-}
-
-.clock-actions {
-    display: flex;
-    gap: 7px;
-}
-
-.clock-result {
-    width: 100%;
-    max-width: 500px;
-    min-height: 48px;
-    padding: 11px 13px;
-    border-radius: var(--radius-sm);
-    background: var(--surface-subtle);
-    color: var(--muted);
-}
-
-.training-toolbar {
-    display: grid;
-    grid-template-columns: 1fr 220px;
-    gap: 12px;
-    margin-bottom: 18px;
-}
-
-.training-toolbar .field {
-    align-self: stretch;
-}
-
-.training-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 13px;
-}
-
-.training-card {
-    padding: 20px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    text-align: left;
-    cursor: pointer;
-}
-
-.training-card:hover {
-    border-color: var(--blue);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow);
-}
-
-.training-card h3 {
-    margin: 10px 0 5px;
-}
-
-.training-card p,
-.training-card small {
-    color: var(--muted);
-}
-
-.training-reader {
-    max-width: 960px;
-    margin: auto;
-}
-
-.training-reader .card-head {
-    margin-top: 24px;
-}
-
-.training-sections {
-    display: grid;
-    gap: 10px;
-}
-
-.training-section {
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    overflow: hidden;
-}
-
-.training-section summary {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 15px 18px;
-    cursor: pointer;
-    font-weight: 800;
-}
-
-.training-section summary span {
-    color: var(--blue);
-    font: 800 11px monospace;
-}
-
-.training-section>div {
-    padding: 0 20px 20px;
-    color: var(--ink);
-    line-height: 1.9;
-}
-
-.training-quiz {
-    margin-top: 35px;
-}
-
-.training-quiz #quiz {
-    max-width: 800px;
-    margin: 20px auto;
-}
-
-.attendance-filter {
-    display: grid;
-    grid-template-columns: 220px 300px auto;
-    align-items: end;
-    gap: 12px;
-    margin-bottom: 18px;
-}
-
-.attendance-metrics {
-    grid-template-columns: repeat(3, 1fr);
-}
-
-.attendance-table {
-    width: 100%;
-}
-
-.admin-tool-row {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    margin-top: 16px;
-}
-
-.admin-tool-row>div {
-    margin-right: auto;
-}
-
-.admin-tool-row h3,
-.admin-tool-row p {
-    margin: 0;
-}
-
 .staff-admin-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1094,17 +588,9 @@ section {
 }
 
 /* 員工名冊才有照片欄，固定維持照片、資訊、按鈕三欄。 */
+
 #staffList .staff-admin-card {
     grid-template-columns: 52px minmax(0, 1fr) auto;
-}
-
-.training-document-card .compact-action {
-    justify-self: end;
-    width: auto;
-    min-width: 0;
-    padding: 6px 14px;
-    font-size: 13px;
-    white-space: nowrap;
 }
 
 .staff-admin-card>div:first-child {
@@ -1150,50 +636,11 @@ section {
     color: var(--muted);
 }
 
-.staff-adm .staff-maintenance {
-    align-items: start;
-    margin-bottom: 38px;
-}
-
-.staff-maintenance {
-    margin-bottom: 12px;
-}
-
-.primary-key-field {
-    padding: 11px;
-    border: 2px solid var(--warning-border);
-    border-radius: var(--radius-md);
-    background: var(--warning-surface);
-}
-
-.primary-key-field.locked {
-    border-color: var(--danger-border);
-    background: var(--danger-surface);
-}
-
-.primary-key-field input[readonly] {
-    border-color: var(--danger-border);
-    background: var(--danger-surface);
-    color: var(--danger-text);
-    cursor: not-allowed;
-}
-
-.photo-upload small {
-    display: block;
-    margin-top: 6px;
-    color: var(--muted);
-}
-
 .question-image {
     display: block;
     max-width: 100%;
     height: auto;
     margin: 12px 0;
-}
-
-.question-image-preview .question-image {
-    max-height: 320px;
-    object-fit: contain;
 }
 
 .staff-photo-preview {
@@ -1208,6 +655,7 @@ section {
 }
 
 /* 員工與題庫共用側欄、清單、明細的主從式工作區。 */
+
 .staff-manager-workspace {
     display: grid;
     grid-template-columns: var(--workspace-sidebar-width) minmax(0, 1fr);
@@ -1230,8 +678,7 @@ section {
 
 .organization-head,
 .staff-directory-toolbar,
-.staff-detail-title,
-.staff-detail-footer {
+.staff-detail-title {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1243,99 +690,6 @@ section {
 .staff-detail-title h2 {
     margin: 2px 0 0;
     font-size: 18px;
-}
-
-.tree-actions {
-    display: flex;
-    gap: 4px;
-}
-
-.tree-actions button {
-    padding: 4px 8px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--muted);
-    font-size: 11px;
-    cursor: pointer;
-}
-
-.organization-option {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin: 16px 2px 10px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.organization-tree {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-}
-
-.organization-node {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    padding: 9px 10px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--blue);
-    text-align: left;
-    cursor: pointer;
-}
-
-.organization-node:hover,
-.organization-node.active {
-    background: var(--info-surface);
-    color: var(--blue);
-}
-
-.organization-node span:before {
-    content: "▣";
-    margin-right: 8px;
-    color: var(--success-text);
-}
-
-.organization-node.root-node {
-    font-weight: 900;
-}
-
-.organization-node.root-node span:before {
-    content: "▾";
-    color: var(--heading);
-}
-
-.organization-node em {
-    flex: 0 0 auto;
-    color: var(--muted);
-    font-size: 11px;
-    font-style: normal;
-}
-
-.organization-branches {
-    position: relative;
-    display: grid;
-    gap: 2px;
-    margin: 3px 0 0 17px;
-    padding-left: 12px;
-    border-left: 1px dotted var(--line);
-}
-
-.organization-tree.collapsed .organization-branches {
-    display: none;
-}
-
-.organization-summary {
-    margin: 12px -14px -14px;
-    padding: 10px 14px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 11px;
 }
 
 .staff-master-detail {
@@ -1428,20 +782,6 @@ section {
     background: var(--surface-subtle);
 }
 
-.staff-name-cell {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.staff-name-cell img {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--info-surface);
-}
-
 .employment-status {
     display: inline-block;
     padding: 2px 8px;
@@ -1466,100 +806,6 @@ section {
     background: var(--surface);
 }
 
-.maintenance-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 16px;
-}
-
-.maintenance-actions .btn {
-    min-width: 0;
-    padding: 9px 8px;
-    font-size: 12px;
-}
-
-.maintenance-bulk-section {
-    margin-top: 12px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
-}
-
-.maintenance-bulk-section>.btn {
-    width: 100%;
-}
-
-.question-control-pane .organization-summary {
-    margin-bottom: 0;
-}
-
-.question-control-pane [aria-live] {
-    overflow-wrap: anywhere;
-}
-
-.question-directory-table .question-text-cell {
-    min-width: 220px;
-    max-width: 380px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-
-#questionPanel .staff-directory-toolbar {
-    display: block;
-}
-
-#questionPanel .staff-master-detail {
-    grid-template-rows: minmax(420px, 50vh) minmax(390px, auto);
-}
-
-#questionPanel .staff-directory-actions {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
-    align-items: end;
-}
-
-#questionPanel .search {
-    grid-column: 1 / -1;
-    order: 1;
-}
-
-#questionPanel .search input {
-    width: 100%;
-}
-
-.manual-section-content {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    padding: var(--panel-space);
-}
-
-.manual-toc {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: var(--panel-space);
-}
-
-.question-text-cell .text-action {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--heading);
-    font: inherit;
-    text-align: left;
-}
-
-.question-text-cell small {
-    display: block;
-    margin-top: 4px;
-    color: var(--muted);
-}
-
-.question-directory-table tbody tr.selected {
-    background: var(--info-surface);
-    box-shadow: inset 3px 0 var(--blue);
-}
-
 .staff-editing-label {
     max-width: 50%;
     color: var(--muted);
@@ -1567,40 +813,6 @@ section {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.staff-detail-body {
-    display: grid;
-    grid-template-columns: 145px minmax(0, 1fr);
-    gap: 20px;
-    margin-top: 12px;
-}
-
-.staff-photo-column {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-}
-
-.staff-photo-column .staff-photo-preview {
-    width: 130px;
-    height: 130px;
-    margin: 0 auto 4px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    box-shadow: none;
-}
-
-.photo-select-button {
-    width: 100%;
-    cursor: pointer;
-}
-
-.staff-photo-column small {
-    color: var(--muted);
-    font-size: 10px;
-    text-align: center;
 }
 
 .staff-fields {
@@ -1639,72 +851,8 @@ section {
     background: transparent;
 }
 
-.staff-detail-footer {
-    align-items: end;
-    margin-top: 12px;
-    padding-top: 11px;
-    border-top: 1px solid var(--line);
-}
-
-.staff-detail-footer p {
-    margin: 0;
-    font-size: 12px;
-}
-
-.staff-detail-footer .actions {
-    display: flex;
-    gap: 8px;
-    margin-left: auto;
-}
-
-.staff-detail-footer .btn {
-    min-height: 34px;
-    padding: 7px 14px;
-    border-radius: var(--radius-xs);
-    font-size: 12px;
-}
-
 .compact-field {
     min-width: 150px;
-}
-
-.employee-access-card .live-clock {
-    margin-bottom: 20px;
-
-}
-
-/* 設定員工的打卡操作區塊*/
-.employee-access-card .clock-actions {
-    /* 啟用 CSS Grid 網格佈局，方便排列子元素 */
-    display: grid;
-    /* 將網格分為等寬的兩欄，左右各佔一半空間 (1:1 比例，例如：上班打卡、下班打卡按鈕）*/
-    grid-template-columns: 1fr 1fr;
-    /* 設定與上方元素的間距為 18 像素，拉開視覺空間 */
-    margin-top: 18px;
-    /*文字置中*/
-    text-align: center;
-}
-
-.employee-access-card h2 {
-    /*員工的打卡操作區標題置中*/
-    text-align: center;
-}
-
-.employee-access-card .btn {
-    /* 按鈕的樣式設定景*/
-    min-height: 50px;
-}
-
-.access-time {
-    padding: 22px 20px;
-    background: linear-gradient(135deg, var(--brand-deep), var(--button-bg));
-}
-
-.access-time strong {
-    display: block;
-    margin-top: 6px;
-    font-size: clamp(30px, 4vw, 46px);
-    letter-spacing: -.04em;
 }
 
 .attendance-warning {
@@ -1712,215 +860,6 @@ section {
     background: var(--warning-surface);
     color: var(--warning-text);
     font-weight: 900;
-}
-
-.attendance-session-state {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 6px;
-}
-
-.attendance-policy {
-    color: var(--danger-text) !important;
-    font-size: 12px;
-    font-weight: 800;
-    margin: 0;
-}
-
-.attendance-session-actions {
-    display: grid;
-    gap: 6px;
-    min-width: 300px;
-}
-
-/* 兩個按鈕同時顯示時並列 */
-.attendance-session-actions:has(.btn:not([hidden]) + .btn:not([hidden])) {
-    grid-template-columns: 1fr 1fr;
-}
-
-.queue-head,
-.review-event-head,
-.review-pane-title {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-}
-
-.queue-head {
-    margin-bottom: 18px;
-}
-
-.queue-head h2,
-.queue-head p,
-.review-event-head h3 {
-    margin: 3px 0;
-}
-
-.queue-head p,
-.review-pane-title small {
-    color: var(--muted);
-}
-
-.review-workspace {
-    display: grid;
-    grid-template-columns: var(--workspace-sidebar-width) minmax(0, 1fr);
-    height: calc(100vh - 160px);
-    min-height: 560px;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-}
-
-/* 左側：員工列表（內層 .review-person-list 負責滾動，避免雙重滾動條） */
-.review-people {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 18px;
-    border-right: 1px solid var(--line);
-    background: var(--surface-subtle);
-    box-sizing: border-box;
-    overflow: hidden;
-}
-
-.review-person-list {
-    display: grid;
-    gap: 7px;
-    flex: 1;
-    overflow-y: auto;
-}
-
-.review-person {
-    display: grid;
-    grid-template-columns: 44px 1fr auto;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 10px;
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    background: transparent;
-    text-align: left;
-    cursor: pointer;
-}
-
-.review-person:hover,
-.review-person.active {
-    border-color: var(--line);
-    background: var(--info-surface);
-}
-
-.review-person img,
-.review-avatar {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-sm);
-    background: var(--navy);
-    color: var(--on-brand);
-    object-fit: cover;
-    font: 800 10px ui-monospace, monospace;
-}
-
-.review-person small {
-    display: block;
-    color: var(--muted);
-}
-
-.review-person em {
-    font-style: normal;
-    font-weight: 900;
-    color: var(--blue);
-}
-
-/* 右側：申請事件（標題與篩選固定，只有 .result-list 滾動） */
-.review-events {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 0;
-    box-sizing: border-box;
-    overflow: hidden;
-}
-
-.review-event-head,
-.queue-filters {
-    padding-left: 24px;
-    padding-right: 24px;
-    flex-shrink: 0;
-}
-
-.review-event-head {
-    padding-top: 24px;
-}
-
-.queue-filters {
-    display: flex;
-    gap: 7px;
-    margin: 17px 0;
-    padding-top: 12px;
-    padding-bottom: 12px;
-    overflow: auto;
-}
-
-.queue-filters button {
-    padding: 7px 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
-    background: var(--surface);
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-.queue-filters button.active {
-    border-color: var(--navy);
-    background: var(--navy);
-    color: var(--on-brand);
-}
-
-.review-events .result-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: 12px 24px 24px 24px;
-}
-
-.review-event-card {
-    width: 100%;
-    text-align: left;
-    cursor: pointer;
-}
-
-.review-event-card:hover {
-    border-color: var(--blue);
-    box-shadow: var(--shadow);
-}
-
-.review-event-card footer {
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    margin-top: 10px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-/* ===== 申請與作答 ===== */
-.operation-history,
-.essay-review-panel {
-    margin-top: 24px;
-}
-
-.process-list.compact {
-    margin-top: 18px;
-}
-
-.operation-thread,
-.essay-answer-card {
-    display: block;
 }
 
 .activity-list {
@@ -1939,165 +878,10 @@ section {
     color: var(--muted);
 }
 
-.operation-reply,
-.review-form {
-    margin-top: 14px;
-}
-
-.question-type-tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 18px;
-}
-
-.question-type-tabs button {
-    padding: 10px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    cursor: pointer;
-}
-
-.question-type-tabs button.active {
-    color: var(--on-brand);
-    border-color: var(--primary);
-    background: var(--primary);
-}
-
-.reading-passage,
-.essay-answer-text {
-    margin: 14px 0 20px;
-    padding: 18px;
-    border-left: 4px solid var(--primary);
-    border-radius: var(--radius-sm);
-    background: var(--info-surface);
-    line-height: 1.8;
-}
-
-.quiz-option.selected {
-    outline: 3px solid var(--brand-overlay);
-    border-color: var(--primary);
-}
-
-.quiz-feedback {
-    white-space: pre-wrap;
-}
-
-/* ===== 題庫練習中心 ===== */
-.training-hero,
-.session-head,
-.practical-card header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-}
-
-.training-hero {
-    margin-bottom: 20px;
-    padding: 24px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: linear-gradient(130deg, var(--surface), var(--info-surface));
-}
-
-.training-hero h2,
-.subject-card h3,
-.session-head h2 {
-    margin: 5px 0;
-}
-
-.training-home-actions,
-.session-actions {
+.training-home-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 9px;
-}
-
-.subject-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-}
-
-.subject-card {
-    padding: 22px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    box-shadow: var(--shadow);
-}
-
-.subject-card p {
-    min-height: 42px;
-    color: var(--muted);
-}
-
-.subject-progress {
-    display: grid;
-    gap: 10px;
-    margin: 14px 0 20px;
-}
-
-.subject-progress>div>span {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 5px;
-    color: var(--ink);
-    font-size: .88rem;
-}
-
-.subject-progress small {
-    color: var(--muted);
-}
-
-.progress-track {
-    height: 6px;
-}
-
-.training-mode-picker {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-bottom: 18px;
-}
-
-.training-mode-picker label {
-    display: flex;
-    gap: 10px;
-    padding: 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-}
-
-.training-mode-picker span,
-.training-mode-picker small {
-    display: block;
-}
-
-.training-mode-picker small {
-    margin-top: 3px;
-    color: var(--muted);
-}
-
-.training-filter-grid {
-    align-items: start;
-}
-
-.filter-field {
-    min-width: 0;
-    margin: 0;
-    padding: 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-}
-
-.filter-field legend {
-    padding: 0 6px;
-    font-weight: 800;
 }
 
 .check-grid {
@@ -2113,230 +897,6 @@ section {
     gap: 7px;
 }
 
-.training-session {
-    display: grid;
-    gap: 15px;
-}
-
-.session-clock {
-    min-width: 130px;
-    padding: 10px 16px;
-    border-radius: var(--radius-md);
-    background: var(--navy);
-    color: var(--on-brand);
-    text-align: center;
-}
-
-.session-clock small,
-.session-clock strong {
-    display: block;
-}
-
-.session-clock strong {
-    margin-top: 3px;
-    font: 800 24px ui-monospace, Consolas, monospace;
-}
-
-.session-layout {
-    display: grid;
-    grid-template-columns: 190px minmax(0, 1fr);
-    gap: 10px;
-    align-items: start;
-}
-
-/* 沒有側邊欄時改為單欄 */
-.session-layout.no-sidebar {
-    grid-template-columns: 1fr;
-}
-
-.question-navigator {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 7px;
-    position: sticky;
-    top: 20px;
-    padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-}
-
-.question-navigator button {
-    aspect-ratio: 1;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    cursor: pointer;
-}
-
-.question-navigator button.answered {
-    border-color: var(--green);
-    background: var(--success-surface);
-}
-
-.question-navigator button.flagged {
-    box-shadow: inset 0 -4px var(--warning-border);
-}
-
-.question-navigator button.active {
-    border-color: var(--navy);
-    background: var(--navy);
-    color: var(--on-brand);
-}
-
-.question-stage {
-    min-height: 440px;
-}
-
-.question-text {
-    margin: 16px 0;
-    font-size: 18px;
-    line-height: 1.8;
-}
-
-.question-code {
-    overflow: auto;
-    margin: 15px 0;
-    padding: 18px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--brand-deep);
-    color: var(--on-brand);
-    line-height: 1.65;
-    tab-size: 4;
-}
-
-.answer-label {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-}
-
-.answer-label input {
-    margin-top: 4px;
-}
-
-.session-actions {
-    margin-top: 22px;
-}
-
-.session-actions .active {
-    border-color: var(--warning-border);
-    background: var(--warning-surface);
-}
-
-.result-hero {
-    padding: 25px;
-    text-align: center;
-}
-
-.result-hero strong {
-    display: block;
-    margin: 10px 0;
-    color: var(--blue);
-    font-size: clamp(38px, 7vw, 68px);
-}
-
-.review-list,
-.wrong-list,
-.practical-list {
-    display: grid;
-    gap: 12px;
-}
-
-.review-question,
-.wrong-card {
-    padding: 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-}
-
-.review-question.correct {
-    border-left: 5px solid var(--green);
-}
-
-.review-question.wrong {
-    border-left: 5px solid var(--red);
-}
-
-.review-question summary {
-    cursor: pointer;
-    font-weight: 800;
-}
-
-.wrong-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 15px;
-    align-items: start;
-}
-
-.practical-card {
-    max-width: 960px;
-    margin: 0 auto;
-}
-
-.text-action {
-    margin: 3px;
-    padding: 4px 7px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-xs);
-    background: var(--surface);
-    color: var(--blue);
-    cursor: pointer;
-}
-
-.training-bulk-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-.training-bulk-toolbar select {
-    min-width: 150px;
-    padding: 8px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-}
-
-.question-card>[data-question-select] {
-    width: 18px;
-    height: 18px;
-}
-
-/* ===== SD ===== */
-#drop-zone {
-    border: 2px dashed var(--line);
-    border-radius: var(--radius-sm);
-    padding: 40px 20px;
-    text-align: center;
-    cursor: pointer;
-    background: var(--info-surface);
-    transition: all 0.3s;
-}
-
-#drop-zone:hover,
-#drop-zone.dragover {
-    border-color: var(--blue);
-    background: var(--info-surface);
-}
-
-#file-input {
-    display: none;
-}
-
-.preview-img {
-    max-width: 100%;
-    max-height: 180px;
-    display: block;
-    margin: 0 auto 20px auto;
-    border-radius: var(--radius-xs);
-    box-shadow: var(--shadow);
-}
-
 .error {
     color: var(--danger-text);
     background: var(--danger-surface);
@@ -2347,11 +907,13 @@ section {
 }
 
 /* 隱藏使用過的互動元件 */
+
 [hidden] {
     display: none !important;
 }
 
 /* 所有頁面沿用工作面板的外殼；多欄工作區沿用員工管理的分隔面板。 */
+
 body {
     margin: 0;
     background: var(--paper);
@@ -2450,18 +1012,6 @@ textarea::placeholder {
     margin-top: 20px;
 }
 
-.portal-sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: var(--sidebar-width);
-    padding: 25px 17px;
-    background: linear-gradient(180deg, var(--brand-deep), var(--brand-deep));
-    color: var(--on-brand);
-    z-index: 20;
-    overflow-y: auto;
-    padding-bottom: 84px;
-}
-
 .portal-brand {
     display: flex;
     margin: 0 8px 32px;
@@ -2558,37 +1108,13 @@ textarea::placeholder {
     background: var(--surface-subtle);
 }
 
-.admin-data-layout,
-.review-workspace {
-    grid-template-columns: var(--workspace-sidebar-width) minmax(0, 1fr);
-}
-
-.session-layout.workspace-layout {
-    gap: 0;
-}
-
-.session-layout.workspace-layout>.question-navigator {
-    align-content: start;
-    padding: var(--panel-space);
-    border-right: 1px solid var(--line);
-    background: var(--surface-subtle);
-}
-
-.session-layout.workspace-layout>.question-stage {
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-}
-
 .form-grid,
 .staff-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .field,
-.staff-directory-actions,
-.training-bulk-toolbar>*,
-.youtube-form>* {
+.staff-directory-actions {
     min-width: 0;
 }
 
@@ -2605,84 +1131,8 @@ textarea::placeholder {
 }
 
 .staff-admin-card .btn-group,
-.actions,
-.clock-actions {
+.actions {
     flex-wrap: wrap;
-}
-
-.question-card .question-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-
-.employee-access-content {
-    display: grid;
-    min-height: calc(100dvh - 80px);
-    align-items: center;
-    justify-items: center;
-}
-
-.employee-access-card {
-    padding: 20px;
-    border: 1px solid var(--brand-line);
-    color: var(--ink);
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(12px);
-    width: min(600px, 100%);
-    border-radius: var(--radius);
-    background: var(--surface);
-}
-
-.workflow-panel {
-    padding: var(--panel-space);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: var(--shadow);
-}
-
-.workflow-panel .card-head,
-#drop-zone,
-#result {
-    width: 100%;
-    min-width: 0;
-}
-
-.workflow-panel textarea {
-    display: block;
-    min-height: 140px;
-    margin-bottom: 18px;
-}
-
-.workflow-panel button {
-    min-height: 42px;
-    padding: 8px 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--secondary-bg);
-}
-
-.workflow-table-scroll {
-    max-width: 100%;
-    overflow-x: auto;
-}
-
-.workflow-panel .data-table {
-    width: 100%;
-    table-layout: fixed;
-    border: 1px solid var(--line);
-}
-
-.workflow-panel .data-table td,
-.workflow-panel .data-table th {
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-
-.workflow-panel .data-table th {
-    position: static;
 }
 
 .portal-content {
@@ -2706,8 +1156,8 @@ textarea::placeholder {
 }
 
 /*平板版（680px 到 960px 之間）*/
-@media (max-width: 960px) {
 
+@media (max-width: 960px) {
     .portal-brand {
         display: none;
     }
@@ -2741,74 +1191,6 @@ textarea::placeholder {
         grid-column: 1/-1;
     }
 
-    .clock-panel {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .training-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .admin-data-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .catalog-list {
-        display: flex;
-        max-height: none;
-    }
-
-    .catalog-item {
-        min-width: 170px;
-    }
-
-    /* 取消桌面版固定高度，隨網頁自然延伸 */
-    .review-workspace {
-        grid-template-columns: 1fr;
-        height: auto;
-        overflow: visible;
-    }
-
-    .review-people {
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
-        height: auto;
-        overflow: visible;
-    }
-
-    .review-events {
-        height: auto;
-        overflow: visible;
-        padding: 0;
-    }
-
-    .review-event-head,
-    .queue-filters {
-        padding-left: 16px;
-        padding-right: 16px;
-    }
-
-    /* 只有卡片列表滾動，上方標題與篩選按鈕固定 */
-    .review-events .result-list {
-        height: 400px;
-        overflow-y: auto;
-        box-sizing: border-box;
-        padding: 12px 16px 20px 16px;
-    }
-
-    .subject-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .session-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .question-navigator {
-        position: static;
-        grid-template-columns: repeat(8, 1fr);
-    }
-
     .staff-manager-workspace {
         grid-template-columns: 1fr;
     }
@@ -2816,14 +1198,6 @@ textarea::placeholder {
     .organization-pane {
         border-right: 0;
         border-bottom: 1px solid var(--line);
-    }
-
-    .organization-tree {
-        max-height: 190px;
-    }
-
-    .organization-branches {
-        grid-template-columns: repeat(2, minmax(180px, 1fr));
     }
 
     :root {
@@ -2839,32 +1213,13 @@ textarea::placeholder {
 
     .portal-grid.workspace-layout,
     .portal-grid.workspace-layout:has(> .narrow:first-child),
-    .portal-grid.workspace-layout:has(> .wide:first-child),
-    .admin-data-layout,
-    .review-workspace {
+    .portal-grid.workspace-layout:has(> .wide:first-child) {
         grid-template-columns: minmax(0, 1fr);
     }
 
     .portal-grid.workspace-layout>.portal-card+.portal-card {
         border-left: 0;
         border-top: 1px solid var(--line);
-    }
-
-    .session-layout.workspace-layout>.question-navigator {
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
-    }
-
-    .review-person-list {
-        display: grid;
-        max-height: 300px;
-        overflow-y: auto;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .employee-access-content {
-        min-height: 0;
-        padding-block: 32px;
     }
 
     .staff-admin-card.question-card {
@@ -2876,15 +1231,11 @@ textarea::placeholder {
         justify-self: stretch;
         flex-wrap: wrap;
     }
-
-    #pl6 .adventure-slots-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
 }
 
 /*手機版（600px 以下）*/
-@media (max-width: 600px) {
 
+@media (max-width: 600px) {
     .btn {
         margin-top: 20px;
     }
@@ -2893,22 +1244,8 @@ textarea::placeholder {
         padding: 24px;
     }
 
-    .portal-welcome {
-        display: block;
-    }
-
-    .portal-welcome img {
-        margin-top: 18px;
-    }
-
     .metric-grid,
-    .quick-links,
-    .knowledge-grid,
-    .form-grid,
-    .clock-panel,
-    .training-toolbar,
-    .training-grid,
-    .attendance-filter {
+    .form-grid {
         grid-template-columns: 1fr;
     }
 
@@ -2916,21 +1253,8 @@ textarea::placeholder {
         grid-column: auto;
     }
 
-    .clock-form,
-    .clock-actions {
-        display: grid;
-        grid-template-columns: 1fr;
-    }
-
-    .admin-tool-row {
-        display: block;
-    }
-
-    .admin-tool-row .btn {
-        margin-top: 12px;
-    }
-
     /* 窄螢幕改直式排列：文字／照片在上，按鈕群組在下，避免文字被壓成省略號或按鈕變形 */
+
     .staff-admin-card,
     #staffList .staff-admin-card {
         grid-template-columns: 1fr;
@@ -2957,66 +1281,7 @@ textarea::placeholder {
         margin-top: 8px;
     }
 
-    .youtube-form {
-        grid-template-columns: 1fr;
-    }
-
-    .youtube-meta {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .youtube-meta .btn {
-        width: 100%;
-        text-align: center;
-    }
-
-    .employee-access-card .clock-actions {
-        grid-template-columns: 1fr;
-    }
-
-    .queue-head,
-    .review-event-head,
-    .review-event-card footer {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .review-events {
-        padding: 18px;
-    }
-
-    .attendance-session-actions {
-        grid-template-columns: 1fr;
-        min-width: 0;
-    }
-
-    .attendance-session-actions .btn:first-child:not([hidden]) {
-        grid-column: auto;
-    }
-
-    .training-hero,
-    .session-head,
-    .wrong-card {
-        display: grid;
-        grid-template-columns: 1fr;
-    }
-
-    .subject-grid,
-    .training-mode-picker {
-        grid-template-columns: 1fr;
-    }
-
-    .question-navigator {
-        grid-template-columns: repeat(5, 1fr);
-    }
-
-    .session-actions .btn {
-        flex: 1 1 calc(50% - 9px);
-    }
-
-    .staff-directory-toolbar,
-    .staff-detail-footer {
+    .staff-directory-toolbar {
         align-items: stretch;
         flex-direction: column;
     }
@@ -3030,38 +1295,16 @@ textarea::placeholder {
         flex: 1;
     }
 
-    .staff-detail-body {
-        grid-template-columns: 1fr;
-    }
-
-    .staff-photo-column {
-        width: 180px;
-        margin: auto;
-    }
-
     .staff-fields .field.full {
         grid-column: auto;
     }
 
-    .staff-detail-footer .actions {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        width: 100%;
-        margin: 0;
-    }
-
-    .organization-branches {
-        grid-template-columns: 1fr;
-    }
-
-    .staff-directory-actions,
-    .staff-detail-footer .actions {
+    .staff-directory-actions {
         grid-template-columns: 1fr;
         flex-direction: column;
     }
 
-    .staff-directory-actions .btn,
-    .staff-detail-footer .btn {
+    .staff-directory-actions .btn {
         width: 100%;
     }
 
@@ -3100,14 +1343,6 @@ textarea::placeholder {
         padding: 18px var(--content-space);
     }
 
-    .employee-access-card {
-        padding: var(--panel-space);
-    }
-
-    .review-person-list {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
     .staff-admin-card.question-card {
         grid-template-columns: 24px minmax(0, 1fr);
     }
@@ -3120,15 +1355,12 @@ textarea::placeholder {
         flex: 1 1 100px;
     }
 
-    .training-bulk-toolbar>*,
-    .training-bulk-toolbar select,
     .training-home-actions,
     .training-home-actions .btn {
         width: 100%;
         min-width: 0;
     }
 
-    .attendance-filter,
     .form-grid,
     .staff-fields {
         grid-template-columns: minmax(0, 1fr);
@@ -3138,102 +1370,13 @@ textarea::placeholder {
         grid-template-rows: minmax(300px, 48vh) auto;
     }
 
-    .review-workspace {
-        min-height: 0;
-    }
-
     .data-table,
     .staff-directory-table {
         font-size: 12px;
-    }
-
-    .workflow-panel h1 {
-        font-size: 26px;
     }
 
     .login-shell {
         padding: var(--content-space);
         min-height: 60vh;
     }
-
-    #pl6 .adventure-mobile-tabs {
-        display: flex;
-        flex-wrap: wrap;
-        margin-bottom: var(--panel-space);
-    }
-}
-
-/* 工作面板冒險沿用共用元件；此處只補充配置與狀態顯示。 */
-#pl6 .adventure-slots-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--panel-space);
-}
-
-#pl6 .adventure-sidebar,
-#pl6 .adventure-traits-list,
-#pl6 .adventure-char-meta {
-    display: grid;
-    align-content: start;
-    gap: var(--panel-space);
-    min-width: 0;
-}
-
-#pl6 .adventure-entry>div+div,
-#pl6 .adventure-top-controls {
-    margin-top: var(--panel-space);
-}
-
-#pl6 .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-#pl6 .adventure-mobile-tabs {
-    display: none;
-}
-
-#pl6 .adventure-trait-card.selected {
-    border-color: var(--blue);
-}
-
-#pl6 .adventure-char-avatar,
-#pl6 .adventure-preview-avatar {
-    width: 72px;
-    height: 72px;
-}
-
-#pl6 .adventure-npc-pill img {
-    width: 28px;
-    height: 28px;
-    object-fit: cover;
-    vertical-align: middle;
-}
-
-#pl6 .adventure-log-stream {
-    max-height: 360px;
-    overflow: auto;
-    overflow-wrap: anywhere;
-}
-
-#pl6 progress {
-    width: 100%;
-    accent-color: var(--blue);
-}
-
-#pl6 .adventure-main-stage {
-    overflow: auto;
-}
-
-#pl6 .adventure-sidebar .adventure-card+.adventure-card {
-    padding-top: var(--panel-space);
-    border-top: 1px solid var(--line);
-}
-
-#advCreateModal {
-    width: min(640px, calc(100vw - 32px));
-    max-height: calc(100dvh - 32px);
-    overflow: auto;
-    color: var(--ink);
 }

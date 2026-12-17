@@ -1,0 +1,60 @@
+@import url("./style.css");
+
+/* 本頁專用樣式；框架與共用元件沿用 style.css。 */
+.process-list {
+    display: grid;
+    gap: 0;
+}
+
+.process-node {
+    display: grid;
+    grid-template-columns: 42px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.process-node:last-child {
+    border: 0;
+}
+
+.process-node>span {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--info-surface);
+    color: var(--blue);
+    font: 800 10px monospace;
+}
+
+.process-node small {
+    display: block;
+    color: var(--muted);
+}
+
+.process-node em {
+    font-style: normal;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* ===== 申請與作答 ===== */
+
+.operation-history {
+    margin-top: 24px;
+}
+
+.process-list.compact {
+    margin-top: 18px;
+}
+
+.operation-thread {
+    display: block;
+}
+
+.operation-reply {
+    margin-top: 14px;
+}

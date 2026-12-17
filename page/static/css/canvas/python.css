@@ -71,10 +71,45 @@
     opacity: 0.55;
 }
 
-#sql_canvas .card-actions { display: flex; }
-#sql_canvas #sql-tables { display: grid; gap: 12px; padding: 12px 0; }
-#sql_canvas #sql-tables pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-#sql_canvas .sql-grid-scroll { max-height: 360px; overflow: auto; margin: 12px 0; }
-#sql_canvas table { width: 100%; border-collapse: collapse; }
-#sql_canvas th, #sql_canvas td { border: 1px solid var(--line); padding: 8px; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
-#sql_canvas th { position: sticky; top: 0; background: var(--surface-subtle); }
+
+/*SQL Playground*/
+#sql_canvas .card-actions {
+    display: flex;
+}
+
+#sql_canvas #sql-tables {
+    display: grid;
+    gap: 12px;
+    padding: 12px 0;
+}
+
+#sql_canvas #sql-tables pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#sql_canvas .sql-grid-scroll {
+    max-height: 360px;
+    overflow: auto;
+    margin: 12px 0;
+}
+
+#sql_canvas table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#sql_canvas th,
+#sql_canvas td {
+    border: 1px solid var(--line);
+    padding: 8px;
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#sql_canvas th {
+    position: sticky;
+    top: 0;
+    background: var(--surface-subtle);
+}

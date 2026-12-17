@@ -28,10 +28,10 @@ Phoenix 已確認網站 Docker 部署於 OMV（`10.10.0.4`），採用專案的 
 
 共用與各頁 CSS 放在 `page/static/css/`，JavaScript 模組放在 `page/static/js/`；Canvas 功能與 module Worker 集中在 `page/static/js/canvas/`。圖片、圖示、員工照片及 Go WASM 執行資源維持在 `page/static/` 原有子目錄；`page/static/golang-runtime/` 的配套 `wasm_exec.js` 隨執行資源保留。
 
-每個 HTML 僅引用 script.js，由 body 的 data-page 指定頁面控制器；主題與分頁由核心先初始化：
+每個 HTML 只載入同名 CSS 與 script.js；頁面 CSS 引用 style.css 及需要的功能樣式，由 body 的 data-page 指定頁面控制器。以 home.html 為例，主題與分頁由核心先初始化：
 
 ```html
-<link rel="stylesheet" href="./static/css/style.css">
+<link rel="stylesheet" href="./static/css/home.css">
 <script type="module" src="./static/js/script.js"></script>
 ```
 
