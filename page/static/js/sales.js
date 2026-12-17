@@ -76,8 +76,10 @@ export const SalesPage = {
         async function refreshSummary() {
             try {
                 const items = await request('/api/operations', { cache: 'no-store' });
-                process.innerHTML = items.length ? items.map(item => `<div class="process-node"><span>${esc(item.id)}</span>
-                <div><b>${esc(item.stage)}</b><small>${esc(item.description)}</small></div>
+                process.innerHTML = items.length ? items.map(item => `<div class="process-node">
+                <span>${esc(item.id)}</span>
+                <div><b>${esc(item.stage)}</b>
+                <small>${esc(item.description)}</small></div>
                 <em>${number(item.count)} 筆</em></div>`).join('') : '<div class="empty">目前沒有填報分類摘要。</div>';
             } catch (error) { process.innerHTML = `<div class="error-note">摘要載入失敗：${esc(error.message)}</div>`; }
         }

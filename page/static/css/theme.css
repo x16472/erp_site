@@ -1,0 +1,150 @@
+:root {
+    /* 共用參數：顏色、側欄、內容間距；響應式規則統一放在檔尾。 */
+    color-scheme: light;
+    --navy: #17365f;
+    --primary: #17365f;
+    --blue: #087da9;
+    --red: #c53549;
+    --gold: #d9a11b;
+    --green: #298263;
+    --accent: #087da9;
+    --ink: #26344a;
+    --heading: #17365f;
+    --muted: #596779;
+    --paper: #f3f5f8;
+    --white: #ffffff;
+    --surface: #ffffff;
+    --surface-subtle: #f0f4f8;
+    --surface-overlay: #fffffff2;
+    --line: #cdd6e1;
+    --button-bg: #1a9bce;
+    --button-hover: #6cd3ff;
+    --button-red-hover: #ff9090;
+    --secondary-bg: #e6ecf2;
+    --info-surface: #e5f3fc;
+    --success-surface: #e6f5ed;
+    --success-text: #196549;
+    --danger-surface: #fdebed;
+    --danger-text: #a42c3c;
+    --danger-border: #d45c6d;
+    --warning-surface: #fff4d9;
+    --warning-text: #795100;
+    --warning-border: #ba8615;
+    --brand-deep: #101b2d;
+    --brand-hover: #24415f;
+    --on-brand: #f7faff;
+    --on-brand-muted: #c3d2e2;
+    --on-brand-faint: #ffffff12;
+    --brand-line: #ffffff33;
+    --brand-overlay: #ffffff14;
+    --accent-soft: #0798d31a;
+    --focus-ring: #087da94d;
+    --shadow-color: #10243b26;
+    --shadow: 0 5px 18px var(--shadow-color);
+    /*圓角設定*/
+    --radius: 14px;
+    --radius-xs: 6px;
+    --radius-sm: 12px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-pill: 20px;
+    /*左邊主選單寬度*/
+    --sidebar-width: 170px;
+    --workspace-sidebar-width: minmax(220px, 280px);
+    --content-space: clamp(18px, 3vw, 42px);
+    --panel-space: 18px;
+    --silver-shield-navy: #101b2d;
+    --silver-shield-blue: #244a73;
+    --silver-shield-red: #8f2634;
+    --silver-shield-silver: #c8ced6;
+    --silver-shield-gold: #c79b42;
+    /*地圖濾鏡*/
+    --map-filter: grayscale(100%);
+}
+
+:root[data-color-mode="dark"] {
+    /*全域深色模式CSS變數*/
+    color-scheme: dark;
+    --blue: #78cffa;
+    --red: #c83e53;
+    --gold: #edbd58;
+    --green: #64cf9e;
+    --accent: #78cffa;
+    --ink: #e3ebf5;
+    --heading: #c2ddff;
+    --muted: #a7b7ca;
+    --paper: #0d1521;
+    --white: #172334;
+    --surface: #172334;
+    --surface-subtle: #1e2d40;
+    --surface-overlay: #172334f2;
+    --line: #3a4c62;
+    --button-bg: #005072;
+    --button-hover: #00344b;
+    --button-red-hover: #790000;
+    --secondary-bg: #2b3d52;
+    --info-surface: #17394f;
+    --success-surface: #173c30;
+    --success-text: #8ce2b5;
+    --danger-surface: #452631;
+    --danger-text: #ffb3bf;
+    --danger-border: #c77988;
+    --warning-surface: #41351d;
+    --warning-text: #f5d386;
+    --warning-border: #c39c49;
+    --accent-soft: #78cffa1a;
+    --focus-ring: #78cffa66;
+    --shadow-color: #00000040;
+}
+
+/* 銀盾共同體企業主題：統一公開網站與內部入口的沉穩品牌色。 */
+
+.staff-admin-card.question-card {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+}
+
+.public-body,
+.settings-preview.shield {
+    /*主題顏色*/
+    --public-theme-dark: #101b2d;
+    --public-theme-mid: #244a73;
+    --public-theme-light: #41658f;
+    --public-theme-accent: #c7c7c7;
+    --public-theme-detail: #26288f;
+    --public-theme-surface: #f4f5f6;
+}
+
+.public-body[data-theme="medal"],
+.settings-preview.medal {
+    --public-theme-dark: #3a1117;
+    --public-theme-mid: #8f2634;
+    --public-theme-light: #c2555f;
+    --public-theme-accent: #e17171;
+    --public-theme-detail: #b10808;
+    --public-theme-surface: #f8f2f1;
+}
+
+.public-body[data-theme="steel"],
+.settings-preview.steel {
+    --public-theme-dark: #252a31;
+    --public-theme-mid: #4f5b68;
+    --public-theme-light: #778492;
+    /* 稍微加深，強化灰階區塊感 */
+    --public-theme-accent: #cfd6df;
+    --public-theme-detail: #8e9aa6;
+    /* 調暗底色，跟 White 拉開背景差距 */
+    --public-theme-surface: #e6eaee;
+}
+
+.public-body[data-theme="white"],
+.settings-preview.white {
+    --public-theme-dark: #202833;
+    --public-theme-mid: #425165;
+    --public-theme-light: #78899c;
+    /* 極淺灰白 */
+    --public-theme-accent: #f7fafc;
+    /* 改用更柔和的淺灰邊框，減少厚重感 */
+    --public-theme-detail: #cbd5e0;
+    /* 改為純白背景，符合 White 主題定位 */
+    --public-theme-surface: #ffffff;
+}

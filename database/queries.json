@@ -95,7 +95,7 @@
     "read_only": true
   },
   "domain.operations_process.1": {
-    "sql": "SELECT CONCAT(N'OP-',RIGHT(N'00'+CONVERT(nvarchar(2),c.display_order),2)) AS id,\n               c.category_code AS stage,N'Company_OperationSubmission' AS [table],\n               COUNT_BIG(s.submission_id) AS [count],\n               N'依營運分類彙整待審與已填報日報。' AS [description]\n        FROM dbo.Company_OperationCategory c\n        LEFT JOIN dbo.Company_OperationSubmission s ON s.category_code=c.category_code\n        GROUP BY c.category_code,c.display_order\n        ORDER BY c.display_order",
+    "sql": "SELECT CONCAT(N'OP-',RIGHT(N'00'+CONVERT(nvarchar(2),c.display_order),2)) AS id,\n               c.category_code AS stage,N'Company_OperationSubmission' AS [table],\n               COUNT_BIG(s.submission_id) AS [count],\n               N'依分類彙整出：' AS [description]\n        FROM dbo.Company_OperationCategory c\n        LEFT JOIN dbo.Company_OperationSubmission s ON s.category_code=c.category_code\n        GROUP BY c.category_code,c.display_order\n        ORDER BY c.display_order",
     "dynamic": 0,
     "read_only": true
   },
