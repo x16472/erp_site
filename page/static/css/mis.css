@@ -439,9 +439,9 @@
     overflow-wrap: anywhere;
 }
 
-/*平板版（680px 到 960px 之間）*/
+/* 平板與手機版（980px 以下） */
 
-@media (max-width: 960px) {
+@media (max-width: 980px) {
     .admin-data-layout {
         grid-template-columns: 1fr;
     }
@@ -508,11 +508,12 @@
 
 @media (max-width: 600px) {
     .admin-tool-row {
-        display: block;
+        flex-wrap: wrap;
+        gap: 12px;
     }
 
     .admin-tool-row .btn {
-        margin-top: 12px;
+        margin-top: 0;
     }
 
     .queue-head,
@@ -532,7 +533,7 @@
 
     .training-bulk-toolbar>*,
     .training-bulk-toolbar select {
-        width: 100%;
+        flex: 1 1 140px;
         min-width: 0;
     }
 

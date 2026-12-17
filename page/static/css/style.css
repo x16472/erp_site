@@ -1,10 +1,13 @@
 @import url(./theme.css);
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: inherit;
 }
 
 html {
+    box-sizing: border-box;
     scroll-behavior: smooth;
 }
 
@@ -349,6 +352,8 @@ section {
 }
 
 .result-list {
+    display: grid;
+    align-content: start;
     gap: 9px;
 }
 
@@ -383,6 +388,19 @@ section {
 .field textarea {
     min-height: 100px;
     resize: vertical;
+}
+
+/* 非網格表單的相鄰欄位仍需保留間距，不重複加大 form-grid 的 gap。 */
+.portal-main form:not(.form-grid)>:is(.field, .form-grid)+:is(.field, .form-grid, label),
+.portal-main form:not(.form-grid)>:is(.actions, .training-home-actions) {
+    margin-top: 16px;
+}
+
+.portal-main form>label:not(.field) {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .field input:focus,
@@ -964,6 +982,12 @@ button {
     background: var(--button-hover);
 }
 
+/* 內部頁面的獨立按鈕維持行內排列，間距交由操作列管理。 */
+.portal-main .btn {
+    display: inline-flex;
+    margin-top: 0;
+}
+
 .btn.red:hover {
     background: var(--button-red-hover);
 }
@@ -1007,7 +1031,8 @@ textarea::placeholder {
     opacity: 1;
 }
 
-.login-submit {
+.login-submit,
+.portal-main .login-submit {
     width: 100%;
     margin-top: 20px;
 }
@@ -1135,6 +1160,12 @@ textarea::placeholder {
     flex-wrap: wrap;
 }
 
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
 .portal-content {
     width: 100%;
     min-width: 0;
@@ -1155,15 +1186,20 @@ textarea::placeholder {
     margin-top: 24px;
 }
 
-/*平板版（680px 到 960px 之間）*/
+/* 平板與手機版（980px 以下） */
 
-@media (max-width: 960px) {
+@media (max-width: 980px) {
+    .portal-shell {
+        flex-direction: column;
+    }
+
     .portal-brand {
         display: none;
     }
 
     .portal-nav {
         display: flex;
+        min-width: 0;
         overflow: auto;
     }
 
@@ -1207,6 +1243,7 @@ textarea::placeholder {
 
     .portal-sidebar {
         position: static;
+        height: auto;
         width: auto;
         padding-bottom: 18px;
     }
@@ -1301,16 +1338,16 @@ textarea::placeholder {
 
     .staff-directory-actions {
         grid-template-columns: 1fr;
-        flex-direction: column;
+        flex-wrap: wrap;
     }
 
     .staff-directory-actions .btn {
-        width: 100%;
+        flex: 1 1 auto;
     }
 
     .staff-fields {
         grid-template-columns: 1fr;
-        gap: 4px;
+        gap: 10px;
     }
 
     :root {
@@ -1355,9 +1392,13 @@ textarea::placeholder {
         flex: 1 1 100px;
     }
 
-    .training-home-actions,
-    .training-home-actions .btn {
+    .training-home-actions {
         width: 100%;
+        min-width: 0;
+    }
+
+    .training-home-actions .btn {
+        flex: 1 1 auto;
         min-width: 0;
     }
 

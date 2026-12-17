@@ -83,25 +83,11 @@
     position: static;
 }
 
-/*平板版（680px 到 960px 之間）*/
-
-@media (max-width: 960px) {
-    #pl6 .adventure-slots-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
 /*手機版（600px 以下）*/
 
 @media (max-width: 600px) {
     .workflow-panel h1 {
         font-size: 26px;
-    }
-
-    #pl6 .adventure-mobile-tabs {
-        display: flex;
-        flex-wrap: wrap;
-        margin-bottom: var(--panel-space);
     }
 }
 
@@ -179,4 +165,18 @@
     max-height: calc(100dvh - 32px);
     overflow: auto;
     color: var(--ink);
+}
+/* 響應式規則置於基礎設定之後，避免被同一選擇器覆寫。 */
+@media (max-width: 980px) {
+    #pl6 .adventure-slots-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    #pl6 .adventure-mobile-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: var(--panel-space);
+    }
 }
