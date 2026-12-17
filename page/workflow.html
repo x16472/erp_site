@@ -212,18 +212,18 @@ for number in range(1, 4):
                 <section class="panel workflow-panel" id="pl4">
                     <div id="sql_canvas">
                         <div class="card-head">
-                            <h2>SQL Playground</h2>
+                            <h2>SQLite Playground</h2>
                             <p>上方撰寫&nbsp;SQL&nbsp;查詢，下方操作&nbsp;SQLite命令列&nbsp;。Ctrl&nbsp;/&nbsp;⌘&nbsp;+&nbsp;Enter&nbsp;執行。
                             </p>
                         </div>
                         <div class="card-actions">
                             <button class="btn" type="button" id="sql-run" disabled>執行 SQL／選取範圍</button>
-                            <button class="btn second" type="button" id="sql-example">載入範例</button>
+                            <button class="btn second" type="button" id="sql-example">載入 CRUD 範例</button>
                             <button class="btn second" type="button" id="sql-refresh" disabled>更新物件總管</button>
                             <button class="btn second" type="button" id="sql-clear">清除輸出</button>
                             <span id="sql-state" role="status">尚未連線</span>
                         </div>
-                        <p id="sql-help">SQLite 語法，資料儲存於共用的 Playground.db。可執行查詢、新增、修改、刪除資料及資料表／索引 DDL；禁止刪除資料庫或存取其他資料庫檔案。
+                        <p id="sql-help">SQLite 語法，資料儲存於共用的 Playground.db。提供資料列 CRUD 範本、資料表、索引、檢視表、觸發程序、虛擬資料表、PRAGMA 與 VACUUM；禁止刪除資料庫或存取其他資料庫檔案。
                         </p>
                         <details>
                             <summary>物件總管</summary>
@@ -242,7 +242,7 @@ for number in range(1, 4):
                                 placeholder="輸入 SQL 指令，或 .tables, .schema, .exit" disabled>
                             <button type="submit" id="sql-send" disabled>送出</button>
                         </form>
-                        <p>命令列支援 .tables、.schema、.help、.exit、clear；多行 SQL 以分號結尾送出，Esc 取消尚未送出的內容。每批次自動提交或回復；不跨請求保留交易。</p>
+                        <p>命令列支援 .tables、.schema、.help、.exit、clear；多行 SQL 以分號結尾送出，Esc 取消尚未送出的內容。採 SQLite 原生交易，未使用 BEGIN 時逐句自動提交；需要整批回復時請將 BEGIN 與 COMMIT／ROLLBACK 一起送出。不跨請求保留交易。</p>
                         <p>SQL 在伺服器執行，每批次限 5 秒、100 個敘述，每個結果最多顯示 500 列。SQLite 與 SQL Server 語法不同，例如使用 LIMIT 取代 TOP。</p>
                     </div>
                 </section>

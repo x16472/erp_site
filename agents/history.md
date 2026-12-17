@@ -556,3 +556,17 @@ Phoenix 指定參照現有 Python／Go Playground 實作 SQLite Playground、讓
 - 同步後端／前端 CRM 文件、Go 後端說明、README 及全新安裝建表定義。
 
 驗證：記憶體替身確認獨立 UUID4、相同請求重送、內容衝突、唯一衝突重試及移除更新入口（405）。執行實際前端產生程式取得 100 個不同 UUID4 樣本，DOM 替身確認純接收畫面、電話／郵件入口與歡迎樣式。Python／ESM 語法、Go vet、build、--check 及 git diff --check 通過；未建立永久測試程式、寫入正式客戶、執行正式 DDL 或部署網站。
+
+## 2026-12-17｜依目前工作區同步 README 與全部專案 docs
+
+Phoenix 要求依目前專案全部檔案更新 Readme.md 及所有 docs Markdown。本輪更新 README、backend/docs 七份與 page/docs 五份，共 13 份文件；保留原先未提交的 README、Go 後端及 SQLite 文件內容並接續修正。
+
+- 同步伺服器 SQLite 的 API、原生交易、CRUD 範本、顯示／執行限制及 /app/database 持久化，區分 Company SQL Server 與瀏覽器 Python／Go Worker。
+- 補齊 IP／遮罩第五分頁、冒險第六分頁、CRM 公開接收與全員工查閱、SOP 上傳／同步、題目附圖及管理員 CSRF 契約。
+- 修正 css/canvas、css/exam 與 theme.css 路徑、目前 erp-site:latest 標籤、Dockerfile 的 golang:1.27-alpine 設定與 go.mod 最低 1.23.0，建立全 docs 索引。
+- 本機 Compose 以空 env-file 解析成功，正規化 /app/data 選用 named volume；文件記錄原始檔同時宣告 bind／volume、Jenkins 仍比對 bind、database 掛載未有專用前置檢查，以及 Tunnel token 雙重來源差異。僅記錄現況，未擅改設定或正式資料。
+- 清理盤點文件只移除重複的驗證段落，保留 2026-12-13 清理數量與歷史證據，補充目前已完成 SQL Playground、九份 SQL 與新增資料來源；其他歷史驗證亦標示未在本輪重跑。
+
+驗證：13 份文件共 60 個本機連結無失效，程式碼圍欄與日期檢查通過；六個工作面板、CSS 路徑與九份 SQL 已核對。git diff --check 通過，只有 LF／CRLF 提示。以任務開始時的 SHA-256 基準確認所有非 Markdown 追蹤檔均未改動。
+
+本次未讀取 .env／token 值、開啟正式或練習資料庫、啟動服務、執行程式測試／編譯、建置映像、連線 OMV 或觸發 Jenkins。Compose 有 Docker 本機設定權限及 CLOUDFLARED_TOKEN 空值警告；解析成功不代表正式部署驗收。

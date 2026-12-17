@@ -1,5 +1,7 @@
 # 專案檔案盤點與精簡紀錄
 
+本次文件核對：2026-12-17。以下數量與清理結果屬於 2026-12-13 的歷史紀錄；現況差異見文末，本次未刪除檔案。
+
 盤點日期：2026-12-13。範圍為目前工作區、Git 追蹤檔案、Go／Python 匯入、HTML／CSS／JavaScript 引用、啟動與容器建置設定，以及本機工具目錄。沒有連線正式資料庫、更新容器或停止既有網站。Phoenix 指定員工 CSV 不得更動，本次保留所有 CSV 與包含它們的備份。
 
 ## backend.proto 尚未棄用
@@ -67,8 +69,8 @@ Go 編譯與 Python 匯入使用上述產生檔，因此啟動時不需要讀取
 | `page/static/staff/` | 由員工資料與 API 動態組合圖片網址，SeedEmployees.sql 亦有對應，不能只依 HTML 搜尋判定未使用 |
 | `page/static/golang-runtime/` | Go Playground 動態載入 WASM、wasm_exec.js 及授權文件，均保留 |
 | `database/queries.json`、`normalized_queries.json` | Go 分別內嵌查詢目錄並依結構套用，並非可以互刪的重複資料 |
-| 其餘八份 SQL | 包含新庫初始化、種子資料及人工選用的 RPG／題庫維護用途；未自動執行不等於已棄用 |
-| SQL Playground 的 HTML 與 sql.js | 尚未完成的功能骨架，目前仍被 workflow.js 動態載入，保留現行功能範圍 |
+| 盤點當時其餘八份 SQL | 包含新庫初始化、種子資料及人工選用的 RPG／題庫維護用途；未自動執行不等於已棄用 |
+| SQL Playground 的 HTML 與 sql.js | 盤點當時仍是骨架，故保留；目前已實作伺服器 SQLite，詳見文末 |
 | backend 各層 `__init__.py` | Python 套件邊界，Docker 也明確複製部分檔案；空檔不等於廢棄 |
 | `backend/deploy/` 與 systemd 文件 | 仍保留為替代部署方式，不因主要使用 Docker 就擅自移除 |
 | `agents/`、`CHANGELOG.md` | 開發規範、設計與歷史紀錄，不因未被程式引用就刪除 |
@@ -86,12 +88,19 @@ Go 編譯與 Python 匯入使用上述產生檔，因此啟動時不需要讀取
 
 上述為靜態與建置檢查，未重新啟動網站、進行瀏覽器流程驗收、建置容器或驗證正式資料庫。
 
-## 驗證結果
+## 2026-12-17 現況補充
 
-- `go vet ./...`、`go build -mod=readonly ./...` 通過；使用暫存目錄作為 Go 建置快取、保留的 `.deps/go-mod` 作為模組目錄，停用模組下載，未覆寫 bin 執行檔。
-- 16 份 Python 原始碼 AST 語法檢查及 `.venv` 的 `pip check` 通過，未產生專案內 Python 位元碼快取。
-- 56 處 JavaScript 相對模組／URL 引用、141 處 HTML／CSS 本機引用均無缺檔；本次修改文件中的本機連結檢查通過。
-- `git diff --check` 通過，僅有 Git 的 LF／CRLF 轉換提示。
-- 再次確認 `.deps/structure-backup-20261030/staff.csv` 保留，大小 4,446 位元組、修改時間仍為 2026-08-18；未寫入任何 CSV。
+本次重新核對工作區來源與部署設定，沒有重跑上方的清理、建置、套件檢查或歷史資料雜湊，也沒有操作 CSV／備份。歷史表格中「已移除」不代表現在可依該表再次刪除資料夾。
 
-上述為靜態與建置檢查，未重新啟動網站、進行瀏覽器流程驗收、建置容器或驗證正式資料庫。
+| 項目 | 目前狀態 |
+| --- | --- |
+| SQL Playground | sql.js 與 backend/src/erp/sql_playground.py 已實作 API、物件總管、CRUD 範本與原生 SQLite 交易；原先空的 sql-worker.js 仍不存在，工具不使用瀏覽器 SQL Worker |
+| database/ | 有九份 SQL，新增 CustomerInquiryTables.sql；Go 內嵌查詢、種子 SQL、Playground.db 與歷史 Product.db 用途不同，不能整批清理 |
+| SQLite 檔案 | Playground.db 與 Product.db 在本機存在但由 Git 排除；本次只核對存在與路徑，未開啟內容。Playground.db 在 Docker ignore 中有例外，需核對映像與執行期掛載 |
+| 前端樣式 | 每頁使用同名 CSS；Canvas 樣式在 css/canvas/，考試基礎與浮動樣式在 css/exam/，共用參數在 theme.css |
+| 工作面板 | 六分頁：SD、Go、Python、SQL、IP／遮罩、冒險；冒險目前是 pl6，IP 工具在 ipmask.js |
+| CRM | contact-form.js、captcha.js、crm.js 與 crm.py／contact.py 提供公開接收、後端驗證及全員工查閱，不提供追蹤更新 |
+| SOP | 來源除 data/exam/ 外，還有 data/raw/sop/ 上傳目錄及 data/processed/sop/ 轉檔快取；都須保留並依實際掛載備份 |
+| 部署差異 | Compose 對 /app/data 重複宣告，正規化選 named volume，但 Jenkins 檢查仍要求 bind；資料與程式不可因配置衝突而直接刪除或搬移 |
+
+新功能與資料維護詳見 [SQLite](../../page/docs/sql-playground.md)、[CRM](crm.md)、[SOP 上傳](sop-upload.md) 與 [部署差異](jenkins-omv.md)。.deps、.venv、data、secrets、.env 及員工照片仍不能僅憑未被文字搜尋命中就判定可刪。

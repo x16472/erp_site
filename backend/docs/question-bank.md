@@ -1,5 +1,7 @@
 # 題庫關聯、維護與附圖
 
+核對日期：2026-12-17。
+
 ## 主鍵與內部關聯
 
 `dbo.TrainingQuestions.Id` 是資料列主鍵，由 SQL Server IDENTITY 自動產生。`QuestionNo` 是不可變動的永久主檔編號，由 `UX_TrainingQuestions_1` 唯一索引保證不重複。兩者用途不同，允許不同數值及跳號，不依部門編排，也不在刪除後重排。
@@ -20,7 +22,7 @@
 
 `database/CreateTables.sql` 與 `database/RepairTrainingQuestionRelations.sql` 使用相同的唯一索引、三個外鍵及觸發程序定義，維護時須同步兩份定義。重跑會驗證索引及外鍵實際參照欄位，並重新 CHECK 外鍵、啟用觸發程序；發現錯誤定義或無效既有題號會停止，不自動改寫歷史資料。建表腳本的 `TrainingQuestionNoContract` 區塊以交易保護，可單獨套用既有且資料正確的題庫；整份 CreateTables.sql 用於完整建置，不應為本次升級在正式環境重跑無關結構或種子資料。正常網站啟動不會執行這項結構更新。
 
-目前 database 保留八份 SQL：CreateTables.sql、RepairTrainingQuestionRelations.sql 同步新規則；SeedData.sql、SeedEmployees.sql、SeedOperationCategories.sql、SeedAdventure.sql、AdventureTables.sql、HardenAdventureColumns.sql 沒有題庫寫入或題號外鍵。舊 RenumberTrainingQuestions.sql 原僅以 THROW 拒絕重編，已於 2026-12-13 移除檔案，不再提供該入口；永久編號保護仍由建表與修復腳本中的索引、外鍵及觸發程序維護。若日後新增題庫種子資料，須使用上述交易取號流程，不能固定填入舊題號。
+目前 database 保留九份 SQL：CreateTables.sql、RepairTrainingQuestionRelations.sql 同步新規則；SeedData.sql、SeedEmployees.sql、SeedOperationCategories.sql、SeedAdventure.sql、AdventureTables.sql、HardenAdventureColumns.sql、CustomerInquiryTables.sql 沒有題庫寫入或題號外鍵。舊 RenumberTrainingQuestions.sql 原僅以 THROW 拒絕重編，已於 2026-12-13 移除檔案，不再提供該入口；永久編號保護仍由建表與修復腳本中的索引、外鍵及觸發程序維護。若日後新增題庫種子資料，須使用上述交易取號流程，不能固定填入舊題號。
 
 若既有資料庫已發生孤兒關聯，須另外核對實際資料與備份，不能從 Id 猜測並覆寫 QuestionNo；本輪實際修復情形如下。
 
@@ -32,7 +34,7 @@
 
 ## 題目附圖
 
-選取附圖後可預覽，按「儲存題目」才會上傳。支援 JPEG、PNG、WebP，檔案大小介於 128 Bytes 至 5 MB。更換與移除附圖也須儲存才生效；編輯其他欄位時會保留既有附圖與程式碼區塊。
+選取附圖後可預覽，按「儲存題目」才會上傳。支援 JPEG、PNG、WebP，檔案大小介於 128 bytes 至 5 MiB。更換與移除附圖也須儲存才生效；編輯其他欄位時會保留既有附圖與程式碼區塊。
 
 圖片存放於 `data/exam/images/`，第一次上傳時建立目錄。檔名使用關聯文件的主檔名；未指定文件時使用科目名稱，另加隨機識別碼及圖片副檔名，避免互相覆寫。名稱中的空白與檔案系統不適用字元轉為底線。
 
@@ -57,3 +59,11 @@
 在獨立測試結構及回復交易內完成 24 項 SQL Server 行為驗證，涵蓋未作答及已作答題目改號／刪除、重複編號、補號、無效格式、批次寫入、軟刪除後取號、三張表孤兒外鍵、重跑恢復 CHECK／觸發程序及錯誤結構拒絕。全新建置與初始化連續重跑兩次，並執行三條實際新增查詢，均通過；測試結構已隨交易回復，未留下測試題目。
 
 178 筆題目、1 筆申論作答及 106 筆錯題的完整資料雜湊在套用前後一致。期間實際系統另新增 10 筆考卷題目，原有 1436 筆 TrainingSessionQuestions 雜湊仍相同；沒有刪除或覆寫新紀錄，三張表孤兒關聯皆為 0。相關證據存於 `data/processed/training-relations/permanent-number-*-20261114.jsonl`。Go 全部測試、vet 與 Python 107 項測試通過。
+
+## 2026-12-17 檔案與部署核對
+
+本次核對的是工作區的建表、修復、題目輸入驗證、附圖保存與靜態資源；上方 2026-11-14 的筆數、雜湊、SQL Server 與自動測試結果是歷史證據，本次沒有連線資料庫重新確認。
+
+附圖經管理員題目保存 API 的 `image` 物件上傳，JSON 會先經 Go 的 7 MiB 本文限制，再由 Python 檢查影像格式與 128 bytes～5 MiB 範圍。題圖存在 `data/exam/images/`，與 SOP 來源上傳的 4 MiB 上限不同；正式作答畫面透過 `GET /api/training/image?name=...` 讀取，需員工登入。
+
+題庫頁面載入 `page/static/css/exam.css`，內部引用 `exam/exam-layout.css` 與 `exam/exam-floating.css`；新增模組與圖片回應都要與新版 Python／Go 一起部署。容器內 `/app/data` 的資料來源以實際掛載為準，目前 Compose 宣告與 Jenkins bind mount 前置檢查有差異，見 [Jenkins／OMV](jenkins-omv.md)。SQL Server 正式題庫與 `database/Playground.db` 練習資料分開，不應以 Playground 操作維護正式題號。

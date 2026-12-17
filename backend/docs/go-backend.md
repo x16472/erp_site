@@ -1,5 +1,7 @@
 # Go 後端與 Python gRPC
 
+核對日期：2026-12-17。
+
 `backend/cmd/erp/main.go` 是唯一服務入口，`page/tools/go-playground/playground_js_wasm.go` 僅供瀏覽器 WASM 工具。舊 backend/app.py 的 HTTP 服務由 Go 取代；API 業務轉移至 backend/src/erp/api.py、domain.py，其他文件／影音／輸入模組一併搬到 backend/src/erp。backend/data.py 的 SQL 驅動與 DDL 已由 database/data.go 與 database 腳本取代。
 
 Go 提供頁面白名單、靜態檔案邊界檢查、HTTP 限流、請求大小與期限；API 的方法、路徑、標頭與本文透過 protobuf 傳給 Python。重複 Set-Cookie 逐筆保留，目前 Secure 旗標只依 Go 收到的請求是否具有 TLS（`r.TLS != nil`）設定；反向代理以 HTTP 轉送時不會自動加入 Secure。GET、POST、DELETE 沿用既有契約，工作階段與 CSRF 驗證仍由 Python 業務層執行。
@@ -14,11 +16,11 @@ HTTP 預設只監聽 `127.0.0.1`。直接提供 HTTPS 時設定 `--host`、`--po
 
 Go 停止時先停止背景 SOP 同步與長時間同步請求，取消其資料庫範圍並回復未提交交易；已提交的變更仍會保留。一般 API 等待完成，HTTP 清理期限為 90 秒；之後通知 Python 停止，逾時則回收子程序。systemd 與 Compose 的停止期限為 110 秒，涵蓋 HTTP 與子程序清理。Python 監測父程序 stdin EOF 防止孤兒程序。Python 意外停止會讓 Go 結束，由 systemd／Compose 重新啟動。單一服務目前仍只使用一個 Python 工作程序；不支援共享記憶體工作階段的多副本部署。
 
-`start.bat` 預設監聽 `0.0.0.0:80`，`start.sh` 預設監聽 `0.0.0.0:8080`，兩者都傳入 `--allow-lan-http`。目前 HTTP 層的私有／回送來源檢查已註解停用，命令列的監聽位址限制仍保留；此旗標不能取代防火牆或代理網路隔離。以上依 2026-12-12 原始碼核對，未在本次修改 HTTP 或 Cookie 行為。
+`start.bat` 預設監聽 `0.0.0.0:80`，`start.sh` 預設監聽 `0.0.0.0:8080`，兩者都傳入 `--allow-lan-http`。目前 HTTP 層的私有／回送來源檢查已註解停用，命令列的監聽位址限制仍保留；此旗標不能取代防火牆或代理網路隔離。以上依 2026-12-17 原始碼核對，未在本次修改 HTTP 或 Cookie 行為。
 
 ## 資料庫相容性
 
-啟動時辨識 dbo.Employees 實體表與 dbo.Company_Staff 檢視表，選擇新／舊查詢目錄。新結構透過 17 個單表檢視表保留原業務欄位名稱，實體命名與型別依 DATABASE.md。Python 不執行 DDL、不接受任意 SQL。每次更改內嵌查詢 JSON 後必須重新編譯 Go。切換資料庫結構後必須重啟服務。
+啟動時辨識 dbo.Employees 實體表與 dbo.Company_Staff 檢視表，選擇新／舊查詢目錄。新結構透過 17 個單表檢視表保留原業務欄位名稱，實體命名與型別依 [資料庫規範](../../agents/DATABASE.md)。正式 SQL Server 業務資料的 Python 層不執行 DDL、不接受任意 SQL。獨立的 [SQLite 遊樂場](../../page/docs/sql-playground.md) 透過 POST /api/playground/sql，在固定 database/Playground.db 接受 SQLite SQL，支援資料列 CRUD、資料表、檢視表、觸發程序、虛擬資料表、PRAGMA、VACUUM 與原生交易；不提供資料庫刪除或任意檔案存取。每次更改內嵌查詢 JSON 後必須重新編譯 Go。切換資料庫結構後必須重啟服務。
 
 `--init-db` 只用於全新資料庫，順序為建立結構、辨識結構、匯入初始員工，再執行 Python 業務初始化，確保依員工計算的部門狀態正確。`--sync-docs` 執行 SOP 同步後退出；`--skip-doc-sync` 預設為 false，一般啟動會先提供 HTTP 服務，再於背景同步文件。背景同步失敗不關閉網站，記錄階段、gRPC 狀態碼、錯誤類別與耗時，不記錄原始錯誤訊息。員工由 Go 執行 database/SeedEmployees.sql 一次性初始化，不再讀取 CSV，之後由員工管理維護；同一初始化交易以 SeedOperationCategories.sql 補齊日報必要類別，不覆寫既有值。`--check` 不連資料庫，環境檢查期限為 30 秒。
 
@@ -49,3 +51,13 @@ GET /api/operations/categories 提供員工可填報的資料庫類別，與既�
 ## 官網諮詢與 CRM
 
 CRM 僅接收諮詢及提供已登入員工查閱，後續由電話／郵件聯繫。後端驗證公開表單與四位驗證碼 token，以交易鎖、RequestId 唯一限制及內容雜湊防重；請求與受理編號使用獨立 UUID4。移除追蹤、指派、歷程及更新 API，不改寫既有資料庫歷史。詳見 [CRM 接收文件](crm.md)。
+
+## SOP 上傳與 SQLite 例外
+
+`GET /api/admin/manuals/upload-settings` 提供上傳目錄、格式與大小；`POST /api/admin/manuals/upload` 驗證員工、管理員及 CSRF，接受 `file_name`、`content_base64`，只保存來源檔至 `data/raw/sop/`。單檔上限 4 MiB，Go HTTP 本文上限 7 MiB；管理員另行同步才解析及建立草稿，詳見 [SOP 上傳](sop-upload.md)。
+
+`POST /api/playground/sql` 通過員工與 CSRF 後，由 `sql_playground.py` 使用 Python 標準 `sqlite3` 存取固定 `database/Playground.db`，不使用 Company 的 SQL Server 連線或 Go 查詢白名單。每次請求新建連線，未提交交易會回復，先前自動提交的敘述仍保留。所有員工共用練習資料，限制與回應契約見 [SQLite Playground](../../page/docs/sql-playground.md)。
+
+`--check` 只驗證 Python 版本與既有相依模組匯入，不開啟 Playground.db、不驗證 SQLite 可寫性、Company 結構、SOP 來源或瀏覽器功能。部署須另核對 `database/`、`data/` 與照片目錄；Go 編譯內嵌查詢，但 SeedEmployees.sql、SeedOperationCategories.sql 仍在啟動時由檔案讀取，不能將整個 database/ 只留下 SQLite 檔。
+
+本次只核對文件及靜態配置，未建置程式、啟動服務或驗收資料庫。

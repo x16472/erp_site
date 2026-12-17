@@ -6,6 +6,10 @@ const EXAMPLE = `CREATE TABLE IF NOT EXISTS Products (
     Price NUMERIC NOT NULL DEFAULT 0
 );
 INSERT INTO Products (ProductName, Price) VALUES ('練習商品', 120);
+SELECT * FROM Products ORDER BY Id;
+UPDATE Products SET Price = 150 WHERE ProductName = '練習商品';
+SELECT * FROM Products ORDER BY Id;
+DELETE FROM Products WHERE ProductName = '練習商品';
 SELECT * FROM Products ORDER BY Id;`;
 
 export const SQLPlayground = {
@@ -61,11 +65,51 @@ export const SQLPlayground = {
                 const details = document.createElement('details'), summary = document.createElement('summary');
                 summary.textContent = name;
                 const schema = document.createElement('pre'); schema.textContent = definition;
-                const select = document.createElement('button'); select.type = 'button'; select.className = 'btn second';
-                select.textContent = '產生查詢';
-                select.onclick = () => { editor.value = `SELECT * FROM "${name.replaceAll('"', '""')}" LIMIT 100;`; editor.focus(); };
                 details.append(summary, schema);
-                if (/^CREATE TABLE/i.test(definition)) details.append(select);
+                const quote = value => `"${String(value).replaceAll('"', '""')}"`;
+                if (/^CREATE\s+(?:VIRTUAL\s+)?TABLE/i.test(definition)) {
+                    for (const [operation, label] of [['select', '查詢'], ['insert', '新增'], ['update', '修改'], ['delete', '刪除']]) {
+                        const button = document.createElement('button');
+                        button.type = 'button'; button.className = 'btn second';
+                        button.textContent = `產生${label} SQL`;
+                        button.onclick = async () => {
+                            if (busy || !connected) return;
+                            busy = true; controls('讀取欄位…');
+                            try {
+                                const metadata = await query(`PRAGMA table_xinfo(${quote(name)});`);
+                                const columns = metadata.results[0].rows.filter(row => row[6] === 0);
+                                const keys = columns.filter(row => row[5] > 0).sort((a, b) => a[5] - b[5]);
+                                const writable = columns.filter(row => !(keys.length === 1 && row[5] && row[2].toUpperCase() === 'INTEGER'));
+                                const literal = row => {
+                                    if (row[4] !== null) return row[4];
+                                    if (!row[3]) return 'NULL';
+                                    if (/INT|REAL|FLOA|DOUB|NUM|DEC|BOOL/i.test(row[2])) return '0';
+                                    return /BLOB/i.test(row[2]) ? "X''" : "''";
+                                };
+                                const target = quote(name);
+                                const condition = keys.length ? keys.map(row => `${quote(row[1])} = NULL`).join(' AND ') : '1 = 0';
+                                const hint = '-- 請先填寫欄位值與 WHERE 條件，再執行；NULL 比較請依需求改為 IS NULL。\n';
+                                if (operation === 'select') editor.value = `SELECT * FROM ${target} LIMIT 100;`;
+                                if (operation === 'insert') editor.value = writable.length
+                                    ? `${hint}INSERT INTO ${target} (${writable.map(row => quote(row[1])).join(', ')})\nVALUES (${writable.map(literal).join(', ')});`
+                                    : `INSERT INTO ${target} DEFAULT VALUES;`;
+                                if (operation === 'update') {
+                                    const updates = writable.length ? writable : columns;
+                                    editor.value = `${hint}UPDATE ${target}\nSET ${updates.map(row => `${quote(row[1])} = ${literal(row)}`).join(',\n    ')}\nWHERE ${condition};`;
+                                }
+                                if (operation === 'delete') editor.value = `${hint}DELETE FROM ${target} WHERE ${condition};`;
+                                editor.focus();
+                            } catch (error) { message(error.message); }
+                            finally { busy = false; controls('就緒'); }
+                        };
+                        details.append(button);
+                    }
+                } else if (/^CREATE\s+VIEW/i.test(definition)) {
+                    const select = document.createElement('button');
+                    select.type = 'button'; select.className = 'btn second'; select.textContent = '產生查詢 SQL';
+                    select.onclick = () => { editor.value = `SELECT * FROM ${quote(name)} LIMIT 100;`; editor.focus(); };
+                    details.append(select);
+                }
                 tables.append(details);
             }
             if (!tables.childNodes.length) tables.textContent = '尚無資料表，請建立第一個練習資料表。';
@@ -77,10 +121,15 @@ export const SQLPlayground = {
             try {
                 const response = await query(sql);
                 response.results.forEach(renderResult);
-                message(`批次${response.committed ? '已提交' : '已回復（ROLLBACK）'}：${response.results.length} 個敘述，${response.elapsed_ms} ms。每個結果最多 ${response.row_limit} 列。`);
+                message(`執行完成：${response.results.length} 個敘述，${response.elapsed_ms} ms。採 SQLite 原生交易（依 COMMIT／ROLLBACK 決定保存），每個結果最多 ${response.row_limit} 列。`);
                 try { await refreshTables(); }
                 catch (error) { message(`執行成功；物件總管更新失敗：${error.message}`); }
-            } catch (error) { message(error.message); }
+            } catch (error) {
+                message(error.message);
+                // 原生交易可能已提交前面的 DDL，錯誤後仍需同步物件總管。
+                try { await refreshTables(); }
+                catch (refreshError) { message(`物件總管更新失敗：${refreshError.message}`); }
+            }
             finally { busy = false; controls('就緒'); }
         }
         async function connect() {
@@ -127,7 +176,7 @@ export const SQLPlayground = {
             }
         });
         editor.value = EXAMPLE;
-        message('SQLite 練習環境。所有員工共用 Playground.db；資料會保留，請使用自己的資料表名稱。');
+        message('SQLite 遊樂場。所有員工共用 Playground.db；支援資料列 CRUD、檢視表、觸發程序、索引、虛擬資料表、PRAGMA 與 VACUUM（依伺服器 SQLite 編譯功能）。資料會保留，請使用自己的資料表名稱。');
         await connect();
     },
 };

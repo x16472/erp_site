@@ -22,21 +22,26 @@ LOCK = threading.Lock()
 
 def _authorize(action: int, first: str | None, second: str | None,
                database: str | None, source: str | None) -> int:
-    """以 SQLite 編譯階段授權阻擋附加檔案及資料庫層級操作。"""
+    """開放 SQLite 物件操作，保留固定檔案與伺服器資源邊界。"""
     forbidden = {
-        sqlite3.SQLITE_ATTACH, sqlite3.SQLITE_DETACH, sqlite3.SQLITE_TRANSACTION,
-        sqlite3.SQLITE_CREATE_VTABLE, sqlite3.SQLITE_DROP_VTABLE,
-        sqlite3.SQLITE_CREATE_VIEW, sqlite3.SQLITE_DROP_VIEW,
-        sqlite3.SQLITE_CREATE_TRIGGER, sqlite3.SQLITE_DROP_TRIGGER,
-        sqlite3.SQLITE_CREATE_TEMP_VIEW, sqlite3.SQLITE_DROP_TEMP_VIEW,
-        sqlite3.SQLITE_CREATE_TEMP_TRIGGER, sqlite3.SQLITE_DROP_TEMP_TRIGGER,
+        sqlite3.SQLITE_ATTACH, sqlite3.SQLITE_DETACH,
     }
-    if action in forbidden or (database and database not in ("main", "temp")):
+    if action in forbidden:
         return sqlite3.SQLITE_DENY
-    if action == sqlite3.SQLITE_PRAGMA and (first or "").lower() not in {
-        "table_info", "table_xinfo", "table_list", "index_list", "index_info", "foreign_key_list",
-    }:
-        return sqlite3.SQLITE_DENY
+    if action == sqlite3.SQLITE_PRAGMA:
+        name = (first or "").lower()
+        if name in {"writable_schema", "temp_store_directory", "data_store_directory"}:
+            return sqlite3.SQLITE_DENY
+        if second is not None and name in {"max_page_count", "hard_heap_limit", "soft_heap_limit", "threads"}:
+            return sqlite3.SQLITE_DENY
+        if name == "busy_timeout" and second is not None:
+            try:
+                if not 0 <= int(second) <= 1000:
+                    return sqlite3.SQLITE_DENY
+            except ValueError:
+                return sqlite3.SQLITE_DENY
+        if name == "journal_mode" and (second or "").lower() == "off":
+            return sqlite3.SQLITE_DENY
     if action == sqlite3.SQLITE_FUNCTION and (second or "").lower() in {
         "load_extension", "writefile", "readfile",
     }:
@@ -69,20 +74,8 @@ def _cell(value: Any) -> Any:
     return value
 
 
-def _transaction_marker(statement: str) -> str:
-    """辨識整批交易外框；真正 SQL 仍交給 SQLite 編譯與授權。"""
-    text = re.sub(r"--[^\n]*|/\*.*?\*/", "", statement, flags=re.DOTALL).strip().rstrip(";").strip().upper()
-    if re.fullmatch(r"BEGIN(?: (?:DEFERRED|IMMEDIATE|EXCLUSIVE))?(?: TRANSACTION)?", text):
-        return "begin"
-    if re.fullmatch(r"(?:COMMIT|END)(?: TRANSACTION)?", text):
-        return "commit"
-    if re.fullmatch(r"ROLLBACK(?: TRANSACTION)?", text):
-        return "rollback"
-    return ""
-
-
 def execute(sql: str) -> dict[str, Any]:
-    """在固定檔案執行完整批次，錯誤時回復全部資料與資料表變更。"""
+    """在固定檔案依 SQLite 原生交易語意執行，不跨請求保留交易。"""
     if not isinstance(sql, str) or not sql.strip() or len(sql) > MAX_SQL_LENGTH:
         raise ValueError(f"請輸入 SQL，最多 {MAX_SQL_LENGTH} 個字元。")
     command = sql.strip().lower()
@@ -91,12 +84,6 @@ def execute(sql: str) -> dict[str, Any]:
     elif command == ".schema":
         sql = "SELECT name, sql FROM sqlite_schema WHERE sql IS NOT NULL ORDER BY type, name"
     statements = _statements(sql)
-    rollback = False
-    if statements and _transaction_marker(statements[0]) == "begin":
-        if len(statements) < 2 or _transaction_marker(statements[-1]) not in ("commit", "rollback"):
-            raise ValueError("BEGIN 與 COMMIT／ROLLBACK 必須放在同一次送出的批次內。")
-        rollback = _transaction_marker(statements[-1]) == "rollback"
-        statements = statements[1:-1]
     started = time.monotonic()
     if not LOCK.acquire(timeout=EXECUTION_SECONDS):
         raise ValueError("練習資料庫忙碌中，請稍後重試。")
@@ -114,13 +101,23 @@ def execute(sql: str) -> dict[str, Any]:
         connection.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1024 * 1024)
         connection.setlimit(sqlite3.SQLITE_LIMIT_SQL_LENGTH, MAX_SQL_LENGTH * 4)
         connection.setlimit(sqlite3.SQLITE_LIMIT_COLUMN, 200)
-        connection.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED, 0)
-        connection.execute("BEGIN IMMEDIATE")
-        connection.set_authorizer(_authorize)
+        # VACUUM 需一個內部暫存庫；外部 ATTACH 仍由授權器拒絕。
+        connection.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED, 1)
+
+        def authorize(action, first, second, database, source):
+            # VACUUM 內部附加暫存庫，非空目的路徑仍禁止。
+            if allow_vacuum and action == sqlite3.SQLITE_ATTACH and first == "":
+                return sqlite3.SQLITE_OK
+            return _authorize(action, first, second, database, source)
+
+        allow_vacuum = False
+        connection.set_authorizer(authorize)
         connection.set_progress_handler(lambda: int(time.monotonic() - started > EXECUTION_SECONDS), 1000)
         results = []
         result_size = 0
         for index, statement in enumerate(statements, 1):
+            leading = re.sub(r"\A(?:\s|--[^\n]*(?:\n|$)|/\*[\s\S]*?\*/)*", "", statement)
+            allow_vacuum = bool(re.match(r"VACUUM\b", leading, re.IGNORECASE))
             cursor = connection.execute(statement)
             columns = [column[0] for column in cursor.description] if cursor.description else []
             rows = []
@@ -136,29 +133,29 @@ def execute(sql: str) -> dict[str, Any]:
                     shown = [_cell(value) for value in row]
                     result_size += len(json.dumps(shown, ensure_ascii=False).encode("utf-8"))
                     if result_size > MAX_RESULT_BYTES:
-                        raise ValueError("結果超過 1 MB，請減少欄位或使用 LIMIT；本批次已回復。")
+                        raise ValueError("結果超過 1 MB，請減少欄位或使用 LIMIT；未提交交易已回復，先前自動提交的敘述仍保留。")
                     rows.append(shown)
             result = {"statement": index, "columns": columns, "rows": rows,
                       "affected": max(0, cursor.rowcount), "truncated": truncated}
             result_size += len(json.dumps(columns, ensure_ascii=False).encode("utf-8")) + 200
             if result_size > MAX_RESULT_BYTES:
-                raise ValueError("結果超過 1 MB，請減少欄位或使用 LIMIT；本批次已回復。")
+                raise ValueError("結果超過 1 MB，請減少欄位或使用 LIMIT；未提交交易已回復，先前自動提交的敘述仍保留。")
             results.append(result)
             cursor.close()
         connection.set_progress_handler(None, 0)
         connection.set_authorizer(None)
-        if rollback:
+        if connection.in_transaction:
             connection.rollback()
-        else:
-            connection.commit()
+            raise ValueError("交易尚未結束，未提交內容已回復；BEGIN／SAVEPOINT 與 COMMIT／ROLLBACK／RELEASE 必須在同一次送出內完成。")
         return {"results": results, "elapsed_ms": round((time.monotonic() - started) * 1000),
-                "database": "Playground.db", "engine": "SQLite", "row_limit": MAX_ROWS, "committed": not rollback}
+                "database": "Playground.db", "engine": "SQLite", "row_limit": MAX_ROWS,
+                "transaction_mode": "sqlite-native"}
     except sqlite3.Error as exc:
         if "not authorized" in str(exc).lower():
-            raise ValueError("只允許查詢、DML 與資料表／索引 DDL；禁止切換或刪除資料庫及檔案存取。BEGIN 與 COMMIT／ROLLBACK 請放在同一批次最外層。") from exc
+            raise ValueError("此操作超出 Playground.db 範圍，或涉及檔案存取、擴充載入及伺服器保護設定；禁止刪除資料庫。未提交交易已回復，先前自動提交的敘述仍保留。") from exc
         if "interrupted" in str(exc).lower():
-            raise ValueError("SQL 執行超過 5 秒，本批次已回復。") from exc
-        raise ValueError(f"SQL 錯誤：{exc}；本批次已回復。") from exc
+            raise ValueError("SQL 執行超過 5 秒；未提交交易已回復，先前自動提交的敘述仍保留。") from exc
+        raise ValueError(f"SQL 錯誤：{exc}；未提交交易已回復，先前自動提交的敘述仍保留。") from exc
     except OSError as exc:
         raise ValueError("無法開啟練習資料庫，請確認 database 目錄可寫入。") from exc
     finally:

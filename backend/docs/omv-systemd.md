@@ -1,5 +1,7 @@
 # OMV 上以 systemd 執行網站
 
+核對日期：2026-12-17。
+
 此文件保留為主機直接執行的替代方案。2026-11-03 起主要部署改為 Alpine Linux 容器與 Cloudflare Tunnel，請見 [Jenkins 與 OMV 容器部署](jenkins-omv.md)；兩種方案不可同時占用 8080。
 
 部署目標為 OMV 主機 `10.10.0.4`，網站由主機上的 Go 提供，Python 3.11 由 Go 以 gRPC 管理，連線至同一主機 Docker 容器對外發布的 MSSQL `10.10.0.4:1433`。systemd 範本設定只監聽 `127.0.0.1:8080`，由 HTTPS 反向代理提供瀏覽器入口。若直接由 Go 提供 HTTPS，請設定 `WEB_HOST`、`ERP_TLS_CERT` 與 `ERP_TLS_KEY`，並確認憑證對應實際網域。目前只有 Go 直接收到 TLS 請求才設定 Secure Cookie；代理以 HTTP 轉送時，即使設定 `ERP_TLS_PROXY=1` 也不會自動加入 Secure。`start.sh` 傳入 `--allow-lan-http`，但 HTTP 層來源檢查目前已註解停用；代理至網站之間的來源隔離仍須由監聽位址、網路與防火牆實際設定，詳見 [Go 後端設計](go-backend.md)。
@@ -33,7 +35,7 @@ sudo -u erp-site go mod download
 sudo -u erp-site go build -trimpath -o bin/erp-site ./backend/cmd/erp
 ```
 
-`useradd` 僅在首次建立服務帳號時執行。服務帳號需要專案目錄的讀取與穿越權限，以及 `page/static/staff/` 與 `data/exam/` 的寫入權限，分別用於員工照片與文件快取。若專案位於 OMV 共用資料夾，需一併確認上層目錄的權限與 ACL。
+`useradd` 僅在首次建立服務帳號時執行。服務帳號需要專案目錄的讀取與穿越權限，以及 `page/static/staff/`、`data/exam/`、`data/raw/sop/`、`data/processed/sop/` 與 `database/` 的寫入權限，供照片、題目附圖、SOP 原檔／快取及 Playground.db 相鄰日誌使用。若專案位於 OMV 共用資料夾，需一併確認上層目錄的權限與 ACL。
 
 需要舊版 DOC 轉檔或掃描文件 OCR 時，再安裝對應工具：
 
@@ -50,7 +52,7 @@ DatabaseIP=10.10.0.4
 DatabasePort=1433
 ```
 
-`.env` 是由 Go 直接解析的設定檔，請勿用 `source .env` 載入。systemd 的 `EnvironmentFile` 也不能取代此檔案。MSSQL 容器必須已將 TCP 1433 發布到主機 `10.10.0.4`，且資料庫帳號具備應用資料存取所需權限；只有明確初始化／遷移才需要 DDL 權限。
+`.env` 是由 Go 直接解析的設定檔，請勿用 `source .env` 載入。systemd 的 `EnvironmentFile` 也不能取代此檔案。MSSQL 容器必須已將 TCP 1433 發布到主機 `10.10.0.4`，且資料庫帳號具備應用資料存取所需權限；只有明確的新庫初始化或經核准的結構維護才需要 DDL 權限；本專案不提供一般啟動隱含搬移。
 
 先進行不連線資料庫的環境檢查：
 
@@ -95,10 +97,18 @@ sudo journalctl -u erp-site.service -f
 
 手動前景執行可使用 `bash start.sh`；可傳入既有後端參數，例如 `bash start.sh --port 8081 --skip-doc-sync`。命令列參數會覆寫監聽環境變數。`--skip-doc-sync` 僅略過文件同步，仍會辨識資料庫版本；不執行結構初始化。
 
-目前 OMV SSH 主機指紋未通過 Phoenix 核對，依指示暫停連線；尚未在遠端安裝或啟動本次 Go 服務。部署帳號設定由 .env 的 DokerPublishName／DokerPublishPassword 提供，不將值寫入文件或記錄。
+Phoenix 已確認 OMV 目前使用 Docker；本文件只保留 systemd 替代方式，不表示已在主機啟用此範本。先前 SSH 主機指紋尚待核對的限制維持，本次未連線遠端。應用程式 .env 與 Jenkins SCM 憑證分別管理，不將帳密寫入文件或命令。
 
-## 本次前端與題庫更新
+## 前端與題庫更新檢查
 
 更新時須同步 `page/static/js/` 全部模組，包含新增的 `canvas/` 子目錄。自動測試已依指示移除；發布前以瀏覽器確認頁面操作。內嵌題庫新增查詢已調整，需先重新編譯 Go，再重啟服務；不執行題目重編腳本或重新初始化既有資料庫；缺少 QuestionNo／外鍵的既有資料須先完成 question-bank.md 所載的一次性還原。
 
 SOP 查閱頁位於 `exam.html`；查閱使用既有員工 API。若目錄空白，先由 MIS 確認來源同步與文件啟用狀態，查閱頁不會自行啟動來源同步。更新後檢查科目／章節篩選及既有續作、申論、錯題本；真實資料庫的關聯驗收須在核准環境另外進行。
+
+## 目前功能與本次核對
+
+systemd 直接使用主機專案目錄，沒有 Compose 的掛載轉換。SQLite Playground 固定使用 `database/Playground.db`，服務帳號需能在 database/ 建立及更新 SQLite 日誌；此目錄同時保留 Go 啟動時讀取的種子 SQL，不能只部署一個空 SQLite 資料目錄。
+
+SOP 上傳只保存原檔，管理員另行同步，見 [SOP 上傳](sop-upload.md)；CRM 表格結構需先由維運核對，見 [CRM](crm.md)。Python／Go Worker 在瀏覽器執行，SQL Playground 則在伺服器執行，不共用套件或權限設定。
+
+目前 go.mod 最低為 Go 1.23.0；Dockerfile 指定 golang:1.27-alpine 是容器建置設定，不能據此替換 systemd 主機工具鏈或宣稱該映像已建置成功。本次只核對範本、腳本與文件，沒有執行本文件的安裝、權限或服務操作。

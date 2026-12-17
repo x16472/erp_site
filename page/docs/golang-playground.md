@@ -1,6 +1,8 @@
 # Golang Playground 維護說明
 
-工作面板第二分頁原本的 F & Q 已改為 Golang Playground，沿用 Python 分頁的上方編輯器、下方命令列與共用 CSS。根元素為 `golang_canvas`，控制項使用 `golang-` 前綴。
+核對日期：2026-12-17。
+
+工作面板第二分頁 `pl2` 為 Golang Playground，沿用 Python 分頁的上方編輯器、下方命令列與共用 CSS。根元素為 `golang_canvas`，控制項使用 `golang-` 前綴。
 
 ## 操作
 
@@ -16,7 +18,7 @@
 
 使用 Yaegi 0.16.1 解譯 Go，執行環境由 Go 1.22.12 編譯成 WebAssembly。這是瀏覽器內的 Go 解譯環境，語法與函式庫相容性以 Yaegi 為準。沒有提供主機 Shell、`go get`、外部 Go modules、原生編譯或完整的主機檔案與程序操作。
 
-部署使用已建置的靜態檔案，主要後端及 `requirements.txt` 不需修改，也無須在部署主機安裝 Go。程式碼與標準輸入不會送到外部編譯服務。
+部署使用已建置的靜態檔案，主要後端及 `requirements.txt` 不需修改，瀏覽器 Playground 不要求主機安裝 Go；網站後端若採 systemd 直接建置，仍須依後端部署文件準備 Go。程式碼與標準輸入不會送到外部編譯服務。
 
 執行環境只在首次開啟第二分頁時載入。壓縮後的 `golang.wasm.gz` 約 8 MB，由瀏覽器 `DecompressionStream` 解壓縮，因此需使用支援此功能的現代瀏覽器。支援 Cache Storage 時會以 `golang-playground-` 前綴保存快取；其他情況使用正常下載與瀏覽器 HTTP 快取。不使用 Cookie 儲存執行檔或建立不存在的套件安裝清單。
 
@@ -25,7 +27,7 @@
 - `page/static/js/canvas/golang.js`：介面、指令歷史、Worker 生命週期及格式化回填。
 - `page/static/js/canvas/golang-worker.js`：載入 WASM、瀏覽器快取、輸出緩衝與每次輸出上限。
 - `page/static/golang-runtime/`：壓縮 WASM、配對的官方 `wasm_exec.js` 與 Go／Yaegi 授權文件，部署時須一併包含。
-- `page/static/css/python.css`：Python 與 Go 共用排版，以各自的根元素限定範圍，沿用 `style.css` 的元件與色彩。
+- `page/static/css/canvas/python.css`：Python 與 Go 共用排版，以各自的根元素限定範圍，沿用 `style.css` 的元件與色彩。
 - `page/tools/go-playground/`：僅用於建置前端 WASM 的原始碼、固定依賴與建置腳本；不提供伺服器功能。來源檔為 `playground_js_wasm.go`，與網站入口 `backend/cmd/erp/main.go` 區分；頁面編輯器中的 `main.go` 是使用者練習檔名。
 
 ## VS Code 平台辨識
@@ -38,10 +40,12 @@
 
 腳本使用 Go 模組校驗碼驗證依賴，並檢查 `wasm_exec.js` 的固定 SHA-256。修改 WASM 原始碼並重新建置後，須同步更新 `golang-worker.js` 的 `GOLANG_BUILD`，避免沿用舊快取。
 
-## 已驗證
+## 歷史驗證與本次核對
 
-以 Edge 實測範例程式、UTF-8 標準輸入、語法錯誤、panic、多行 REPL、格式化、即時輸出、goroutine／channel、輸出上限、瀏覽器快取、背景工作釋放、停止無窮迴圈及重啟、遊戲鍵盤隔離、390px 手機版面與深色模式；範例執行過程沒有外部編譯請求。
+既有紀錄曾以 Edge 實測範例程式、UTF-8 標準輸入、語法錯誤、panic、多行 REPL、格式化、即時輸出、goroutine／channel、輸出上限、瀏覽器快取、背景工作釋放、停止無窮迴圈及重啟、遊戲鍵盤隔離、390px 手機版面與深色模式；範例執行過程沒有外部編譯請求。
 
 官方參考：[Yaegi v0.16.1 說明與限制](https://github.com/traefik/yaegi/tree/v0.16.1)、[配對的 Go 1.22.12 JavaScript 執行環境](https://github.com/golang/go/blob/go1.22.12/misc/wasm/wasm_exec.js)。
 
 HTML 由 script.js 統一啟動 workflow.js；Worker 以 import.meta.url 解析位置，使用 module 模式載入。搬移時須連同 canvas/ 子目錄與 Go WASM 配套資源一起部署。
+
+本次（2026-12-17）只核對控制器、Worker、版本常數與檔案引用；未重新執行範例、安裝套件或驗收瀏覽器。SQL 使用伺服器 SQLite，與本文件的瀏覽器 Worker 執行環境不同。

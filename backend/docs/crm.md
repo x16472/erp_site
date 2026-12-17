@@ -1,6 +1,6 @@
 # CRM 諮詢接收
 
-更新日期：2026-12-16。以 Phoenix 最新指示為準，CRM 僅接收及展示客戶諮詢，聯繫由人員使用客戶電話或郵件另行處理。
+更新日期：2026-12-17。以 Phoenix 最新指示為準，CRM 僅接收及展示客戶諮詢，聯繫由人員使用客戶電話或郵件另行處理。
 
 ## 範圍與權限
 
@@ -61,4 +61,16 @@ Company 先前已建立的追蹤欄位及 CustomerInquiryActivities 留在原處
 
 ## 驗證界線
 
-使用記憶體替身檢查 UUID4 版本、隨機獨立性、重送取回、內容衝突及唯一衝突後重試，未建立真實測試客戶。實際瀏覽器及 SQL Server 並行行為仍需部署驗收。
+既有實作紀錄曾使用記憶體替身檢查 UUID4 版本、隨機獨立性、重送取回、內容衝突及唯一衝突後重試，未建立真實測試客戶。實際瀏覽器及 SQL Server 並行行為仍需部署驗收。
+
+## 請求、回應與發布核對
+
+公開提交本文接受 `request_id`、`contact_name`、`company`、`salutation`、`phone`、`email`、`social_platform`、`social_account`、`contact_period`、`region`、`topic`、`message`、`consent`、防機器人欄位 `website`，另帶驗證碼 `token`、字串 `answer`。`consent` 必須為 true，`website` 必須空白；LINE／WeChat 平台與帳號須同時提供或同時留白。欄位清單與選項由 input.py 驗證，不接受前端指定負責人或狀態。
+
+`GET /api/contact/challenge` 的 `data` 包含 token、code、相容的 question 與 expires_in，四位碼會交給瀏覽器繪圖；這是目前的基本驗證流程，不是只在伺服器保存答案的圖像服務。提交成功回傳 HTTP 201，`data` 為 `sheet_no` 與 `status: 已受理`；內容衝突回傳 409，限流回傳 429 並帶 Retry-After: 600，資料庫結果未確認則回傳 503。重試需保留原 request_id 與內容。
+
+CRM 三個 GET API 都先驗證員工，無 MIS 管理員或部門限定；列表回傳 items、page、page_size、total。時間由 SQL Server 的 UTC CreateTime 輸出，前端轉為使用者本機時間。公開提交另外拒絕 Sec-Fetch-Site 為 cross-site 的請求；它不使用員工登入或員工 CSRF，不能將此流程與員工寫入 API 混為一談。
+
+目前資料庫目錄有獨立 CustomerInquiryTables.sql，CreateTables.sql 也包含接收主檔；兩份結構須同步維護，既有庫不由一般啟動補建 CRM 表。新版部署前由維運核對結構，不能把 2026-12-16 的實作紀錄當成目前 Company 結構已驗收。
+
+本次只核對原始碼與文件，未新增諮詢、讀取客戶資料、執行 SQL 或重新跑既有替身驗證。介面說明見 [CRM 接收介面](../../page/docs/crm.md)。

@@ -1,6 +1,8 @@
 # 銀盾共同體營運中心
 
-銀盾共同體營運中心整合企業官網、員工工作台與 MIS 後台，提供出勤管理、營運填報、教育訓練與企業宣導功能。前端使用原生 HTML、CSS 與 JavaScript，後端由 Go 提供 HTTP、程序管理與 SQL Server 存取，Python 3.11 透過私有 gRPC 執行既有業務邏輯，業務資料存放於 SQL Server。
+核對日期：2026-12-17。
+
+銀盾共同體營運中心整合企業官網、員工工作台與 MIS 後台，提供出勤管理、營運填報、CRM 諮詢接收、教育訓練與企業宣導功能。前端使用原生 HTML、CSS 與 JavaScript，後端由 Go 提供 HTTP、程序管理與 SQL Server 存取，Python 3.11 透過私有 gRPC 執行既有業務邏輯，業務資料存放於 SQL Server。
 
 Phoenix 已確認網站 Docker 部署於 OMV（`10.10.0.4`），採用專案的 Alpine Linux 容器設定，搭配 Cloudflare Tunnel 與既有 MSSQL 容器。Go 管理 Python 3.11 gRPC 工作程序，Jenkins 在容器內執行靜態檢查及映像建置，詳見 [Jenkins 與 OMV 容器部署](backend/docs/jenkins-omv.md)。另保留 Windows 本機啟動與 [OMV systemd 替代部署方式](backend/docs/omv-systemd.md)。本文件依專案原始碼、設定與 Phoenix 提供的部署現況整理；Jenkins 自動更新流程仍須完成 Job 設定後實際驗證。
 
@@ -9,13 +11,14 @@ Phoenix 已確認網站 Docker 部署於 OMV（`10.10.0.4`），採用專案的 
 | 功能 | 說明 |
 | --- | --- |
 | 企業官網 | 企業資訊、四大產業據點、公開員工資料與部門篩選、合作資訊與地圖；後台可調整首頁文字、公告與四種視覺主題 |
+| 客戶諮詢與 CRM | 官網表單、四位驗證碼與防重受理；全體已登入員工可分類查閱並依電話／郵件另行聯繫 |
 | 員工入口 | 以有效員工編號登入，可選擇上班打卡或僅進入系統 |
 | 工作台與出勤 | 伺服器校時、出勤狀態、上下班打卡與常用入口 |
 | 員工管理 | 組織架構、員工搜尋與明細、員工照片、部門維護及打卡紀錄查詢 |
 | 營運填報 | 日報提交、個人紀錄搜尋、日期／狀態篩選、重新整理、補件回覆及管理端審閱 |
 | 教育訓練 | 分類練習、伺服器校時倒數模擬考、自動儲存與到期交卷、續作、錯題本、術科申論及 SOP 文件查閱 |
-| 文件與題庫 | 來源文件同步與狀態維護、題目草稿審核、科目與章節維護、題目發布與停用 |
-| 工作面板 | SD 參數讀取、Go WASM Playground、Python 3.11 瀏覽器 Playground、伺服器 SQLite Playground |
+| 文件與題庫 | MIS 上傳 SOP 來源、同步與狀態維護、題目附圖、題目草稿審核、科目與章節維護、題目發布與停用 |
+| 工作面板 | SD 參數讀取、Go WASM Playground、Python 3.11 瀏覽器 Playground、伺服器 SQLite Playground，以及 IPv4／遮罩與子網路切割 |
 | 企業宣導與遊戲 | YouTube、BiliBili、ニコニコ、Douyin、TikTok 分頁播放與標題解析、YouTube 縮圖下載，以及俄羅斯方塊、小精靈與星際戰機 |
 | 穿越冒險 RPG | 員工身分穿越異世界冒險，同事映射為劇中 NPC，包含探險、對話、生活打工、回合戰鬥與多結局章節；MIS 提供視覺化劇本工作區 |
 | MIS 後台 | 官網設定、資料表查閱、營運與申論審核、教育資料管理、冒險世界劇本設計與版本發布 |
@@ -39,7 +42,7 @@ Phoenix 已確認網站 Docker 部署於 OMV（`10.10.0.4`），採用專案的 
 
 - 公開官網包含企業理念、四大產業據點、部門篩選名冊與合作資訊。據點圖片使用 `page/static/png/company/` 的相對路徑，可隨網站部署位址載入。
 - MIS 官網設定提供銀盾藍（`shield`）、勳章紅（`medal`）、鋼鐵灰（`steel`）及專業白（`white`）四種主題，並提供首頁預覽。
-- 七個內部頁面共用「工作台、營運日報、題庫練習、工作面板、宣導影音、員工管理、後台管理」側邊導覽。一般頁面側欄標示「內部使用」，員工管理與 MIS 則標示需管理員登入。
+- 八個內部業務頁面共用「工作台、營運日報、顧客管理、題庫練習、工作面板、宣導影音、員工管理、後台管理」側邊導覽。一般頁面側欄標示「內部使用」，員工管理與 MIS 則標示需管理員登入。
 - 內部頁面統一內容寬度、卡片間距與表單樣式，透過 CSS 媒體查詢調整窄螢幕的導覽、欄位、員工清單與縮圖排列。
 - 員工入口以醒目時鐘、員工編號及兩種進入方式呈現；題庫、員工管理、MIS、宣導影音與工作面板將分頁導覽置於頂部狀態列。
 
@@ -54,9 +57,10 @@ flowchart LR
     DB --> SQL[SQL Server]
     Go --> Pages[page 靜態資源]
     Python --> Files[照片與來源文件]
+    Python --> SQLite[database/Playground.db 獨立練習資料]
 ```
 
-唯一後端入口為 `backend/cmd/erp/main.go`；`database/data.go` 管理 SQL Server 連線池、參數化查詢與交易。SQL 本文集中於 Go 內嵌的查詢目錄，Python 不載入 SQL 驅動、不開 HTTP 服務。兩個內部 gRPC 端點僅綁定 `127.0.0.1` 的動態埠，並驗證每次啟動產生的權杖。Go 管理 Python 生命週期、請求期限與交易清理。
+唯一後端入口為 `backend/cmd/erp/main.go`；`database/data.go` 管理 SQL Server 連線池、參數化查詢與交易。SQL 本文集中於 Go 內嵌的查詢目錄，Python 不載入 SQL Server 驅動、不開 HTTP 服務；SQLite Playground 另以 Python 標準 `sqlite3` 存取固定練習檔。兩個內部 gRPC 端點僅綁定 `127.0.0.1` 的動態埠，並驗證每次啟動產生的權杖。Go 管理 Python 生命週期、請求期限與交易清理。
 
 Python 保留輸入驗證、工作階段、CSRF、教育訓練、文件解析及影音解析。HTTP API 路徑與 JSON 契約沿用既有介面。Python 程序停止會使 Go 結束，由 systemd／Compose 重啟。工作階段仍在記憶體中，重啟後須重新登入。
 
@@ -113,17 +117,18 @@ erp_site/
 
 ## OMV Alpine 容器與 Jenkins
 
-網站使用 `python:3.11-alpine3.22`，Go 以多階段建置產生 Linux 執行檔，對外入口搭配 `cloudflare/cloudflared:2026.10.5`。目前支援 `linux/amd64`；既有 MSSQL 容器獨立運作，Compose 不建立或修改資料庫服務。
+網站使用 `python:3.11-alpine3.22`，目前 Dockerfile 的 Go 階段指定 `golang:1.27-alpine`（`go.mod` 最低為 1.23.0），以多階段建置產生 Linux 執行檔，對外入口搭配 `cloudflare/cloudflared:2026.10.5`。目前支援 `linux/amd64`；既有 MSSQL 容器獨立運作，Compose 不建立或修改資料庫服務。
 
 - Jenkins agent 標籤為 `linux-docker`，安裝 Git、Docker Engine 與 Compose v2。Pipeline 約每五分鐘檢查 GitHub `main` 更新，依序執行 Go vet、映像建置及既有網站容器更新，等待健康檢查通過；自動測試檔案及其 CI 階段維持移除。
 - `.env` 於執行時唯讀掛載到 `/app/.env`，不進入映像；資料庫位址使用容器可連線的 OMV 主機位址與 MSSQL 已發布埠，不能使用 `127.0.0.1` 代表另一個容器。
-- `data/` 掛載至 `/app/data`；員工照片使用 `staff_photos` named volume，保留重建後的資料。
+- `database/` 以 bind mount 掛載至 `/app/database`，保存 `Playground.db` 與 SQLite 日誌；啟動仍須讀取該目錄的種子 SQL。員工照片使用 `staff_photos` named volume。
+- Compose 對 `/app/data` 同時宣告 `./data` bind mount 與 `data` named volume；本機正規化採用 named volume，Jenkins 卻仍要求既有部署目錄的 bind mount。設定差異見部署文件。
 - Go 監聽 `8080`，主機僅發布 `127.0.0.1:8080`，供主機本機存取。Cloudflare Tunnel 使用同一 Compose 網路的 `http://erp_service:8080`。
-- Tunnel token 存放於未納入版控的 `secrets/cloudflared-token.txt`；Cloudflare 後台設定公開網域路由。外部 HTTPS 由 Cloudflare 提供，容器之間使用 HTTP。
+- Tunnel 命令使用未納版控的 `secrets/cloudflared-token.txt`，另有 `TUNNEL_TOKEN=${CLOUDFLARED_TOKEN}` 環境設定；兩個來源需由維運核對，不在文件保存值。Cloudflare 後台設定公開網域路由。外部 HTTPS 由 Cloudflare 提供，容器之間使用 HTTP。
 - 容器包含 LibreOffice Writer、Tesseract 英文與繁體中文資料；PyMuPDF 1.26.4 在 Alpine 由原始碼編譯，首次建置需較多時間與記憶體。
 - 健康檢查使用 `/api/health`，涵蓋 Python 與 SQL Server；網站健康後才啟動 Tunnel。Docker 健康檢查失敗本身不會觸發容器重啟。
 
-依 [部署文件](backend/docs/jenkins-omv.md) 準備 `.env`、Tunnel token 及 Cloudflare 路由後，在 OMV 專案目錄執行：
+以下是手動部署指令。須先依 [部署文件](backend/docs/jenkins-omv.md) 核對掛載／Jenkins 差異與 Go 映像標籤，再準備 `.env`、Tunnel token 及 Cloudflare 路由；完成前不應直接更新既有服務。本次未驗證完整映像建置。
 
 ```bash
 docker compose build erp_service
@@ -132,7 +137,7 @@ docker compose ps
 docker compose logs --tail 100 erp_service cloudflared
 ```
 
-預設網站映像為 `erp-site:alpine`；Jenkins 使用個別建置標籤，詳細使用方式見部署文件。Jenkins agent 必須使用 OMV 既有 Docker daemon；填妥 `OMV_DEPLOY_DIR`、`OMV_COMPOSE_PROJECT` 後可自動更新 `erp_service`，不操作現有 Tunnel 或 MSSQL，也不使用 SSH／registry。儲存庫已確認為 `https://github.com/x16472/erp_site.git`，憑證 ID 與未知部署參數留空，設定步驟見部署文件。成功版本配置保存於部署目錄的 `.jenkins-deploy/`，手動維護應沿用該版配置與映像標籤。既有 systemd 網站若占用 8080，切換前需先由維運人員停用，避免兩份網站同時執行。
+預設網站映像為 `erp-site:latest`；Jenkins 使用個別建置標籤，詳細使用方式見部署文件。Jenkins agent 必須使用 OMV 既有 Docker daemon；填妥 `OMV_DEPLOY_DIR`、`OMV_COMPOSE_PROJECT` 後可自動更新 `erp_service`，不操作現有 Tunnel 或 MSSQL，也不使用 SSH／registry。儲存庫已確認為 `https://github.com/x16472/erp_site.git`，憑證 ID 與未知部署參數留空，設定步驟見部署文件。成功版本配置保存於部署目錄的 `.jenkins-deploy/`，手動維護應沿用該版配置與映像標籤。既有 systemd 網站若占用 8080，切換前需先由維運人員停用，避免兩份網站同時執行。
 
 ## Windows 本機執行
 
@@ -203,7 +208,7 @@ go build -trimpath -o bin/erp-site-next.exe ./backend/cmd/erp
 | `/sales.html` | 提交營運日報、查看審閱結果與回覆補件 |
 | `/crm.html` | 官網諮詢接收、分類與明細，全體員工可查看並依電話／郵件聯繫 |
 | `/exam.html` | 學科刷題、模擬考、未完成題組續作、錯題本、術科申論與 SOP 文件查閱 |
-| `/workflow.html` | SD 參數讀取、Go 與 Python 3.11 瀏覽器 Playground、SQL Playground（`pl4`）、穿越冒險 RPG（`pl6`） |
+| `/workflow.html` | SD 參數讀取、Go 與 Python 3.11 瀏覽器 Playground、SQL Playground（`pl4`）、IP／遮罩計算（`pl5`）、穿越冒險 RPG（`pl6`） |
 | `/game.html` | 五個影音平台、影片標題、原站連結、YouTube 縮圖下載，以及俄羅斯方塊、小精靈與星際戰機 |
 | `/staff.html` | 員工組織、明細、部門與打卡紀錄管理 |
 | `/mis.html` | 官網設定、資料查閱、營運與教育訓練管理、冒險世界劇本設計與版本發布 |
@@ -212,11 +217,11 @@ go build -trimpath -o bin/erp-site-next.exe ./backend/cmd/erp
 
 上下班打卡依序交替，系統以 SQL Server 時間換算台灣工作日，並透過交易控制避免重複打卡。營運日報可由管理員要求補件、核准或退回，員工可查閱個人紀錄並回覆。
 
-員工管理採組織架構、員工清單與員工明細三區介面，提供搜尋與停用員工篩選。員工照片支援 JPEG、PNG 與 WebP，單張上限為 5 MB。
+員工管理採組織架構、員工清單與員工明細三區介面，提供搜尋與停用員工篩選。員工照片支援 JPEG、PNG 與 WebP，單張上限為 5 MiB。
 
 工作面板可由側邊導覽及員工工作台的快捷入口開啟。包含 [Python Playground](page/docs/python-playground.md) 與 [Go Playground](page/docs/golang-playground.md)。兩者在瀏覽器執行，套件安裝／快取不會修改後端環境；Go WASM 為附屬程式，來源檔是 `page/tools/go-playground/playground_js_wasm.go`，與網站入口 `backend/cmd/erp/main.go` 分開建置。
 
-SQL Playground 位於第四分頁（`pl4`），使用固定的 `database/Playground.db`，提供編輯器、物件總管、結果表格及命令列。支援 SQLite 查詢、DML 與資料表／索引 DDL，禁止切換或刪除資料庫及外部檔案存取；所有員工共用練習資料。詳見 [SQL Playground](page/docs/sql-playground.md)。穿越冒險入口為第五分頁（`pl6`），與其他工作面板共用分頁切換控制器。
+SQL Playground 位於第四分頁（`pl4`），使用固定的 `database/Playground.db`，提供編輯器、物件總管、結果表格及命令列。提供資料列 CRUD 範本，支援 SQLite 資料表、索引、檢視表、觸發程序、虛擬資料表、PRAGMA 與 VACUUM；採原生交易，禁止刪除資料庫及任意外部檔案存取；所有員工共用練習資料。詳見 [SQL Playground](page/docs/sql-playground.md)。穿越冒險入口為第六分頁（`pl6`），與其他工作面板共用分頁切換控制器。
 
 `/game.html` 另有 `teris`、`pacman`、`fight` 三個遊戲分頁，由 `game.js` 依首次切入載入對應模組，切走時暫停遊戲。俄羅斯方塊提供接下來五個方塊預覽與儲存／交換；小精靈提供方向鍵／WASD 與觸控移動；星際戰機提供移動、射擊、五種武器與技能。操作鍵與檔案位置見 [前端版面與主題維護](page/docs/frontend-layout.md)。
 
@@ -255,7 +260,7 @@ YouTube 使用 `/api/youtube/resolve` 與 oEmbed 取得影片資訊，前端設�
 
 ### 員工穿越冒險與休閒 RPG
 
-在 `/workflow.html` 點擊「穿越冒險」第五分頁（`pl6`）。存檔選擇區沿用工作面板版型；進入存檔後採題庫維護與員工管理共用的側欄、主區、明細工作區，左側顯示角色與相關資訊，右上操作場景、右下顯示歷程。共用 `style.css` 的按鈕、表單、深淺色與響應式配置，建立角色使用原生對話框；MIS 流程畫布保留專用樣式。沿用員工登入，每個世界提供三個獨立存檔欄位，支援已發布特長、場景移動、對話、背包、裝備、生活活動與簡單回合制戰鬥。示範主線提供付費通行、取得介紹信及探索替代山徑三種解法。
+在 `/workflow.html` 點擊「冒險」第六分頁（`pl6`）。存檔選擇區沿用工作面板版型；進入存檔後採題庫維護與員工管理共用的側欄、主區、明細工作區，左側顯示角色與相關資訊，右上操作場景、右下顯示歷程。共用 `style.css` 的按鈕、表單、深淺色與響應式配置，建立角色使用原生對話框；MIS 流程畫布保留專用樣式。沿用員工登入，每個世界提供三個獨立存檔欄位，支援已發布特長、場景移動、對話、背包、裝備、生活活動與簡單回合制戰鬥。示範主線提供付費通行、取得介紹信及探索替代山徑三種解法。
 
 行動由伺服器依當前存檔與不可變劇本驗證，前端不能指定成本或任意流程出口。同一請求重送會回傳原結果，修訂衝突會要求載入最新狀態。世界／NPC 不共享其他玩家進度，遊戲結果不回寫員工主檔。
 
@@ -284,7 +289,7 @@ MIS「冒險世界」提供草稿、員工映射、型別化資源表單、節�
 
 ## 文件與題庫同步
 
-來源文件放在 `data/exam/`。支援 DOCX、舊版 DOC、Excel（含 XLSX、XLS）與 PDF；舊版 DOC 轉換結果快取在 `data/exam/.converted/`，保留原始文件。
+來源文件由既有 `data/exam/` 及 MIS 上傳目錄 `data/raw/sop/` 共同提供。管理員可上傳 DOC、DOCX、XLS、XLSX、PDF，單檔上限 4 MiB；上傳只保存原檔，仍須另按同步才解析及建立草稿。上傳來源的 DOC 快取在 `data/processed/sop/`，詳見 [SOP 上傳](backend/docs/sop-upload.md)。支援 DOCX、舊版 DOC、Excel（含 XLSX、XLS）與 PDF；舊版 DOC 轉換結果快取在 `data/exam/.converted/`，保留原始文件。
 
 | 文件類型 | 額外需求 |
 | --- | --- |
@@ -362,9 +367,26 @@ docker compose config --quiet
 
 ## 2026-12-16 功能補充
 
-- 官網諮詢表單接上 [CRM](backend/docs/crm.md)，包含後端驗證、基本限流、UUID4 與交易防重，僅接收及檢視，聯繫由人員另行處理。Company 已於 2026-12-16 套用 database/CustomerInquiryTables.sql；其他環境仍須先建表，再發布重新編譯的 Go、Python 及前端，一般啟動不自動建表。
+- 官網諮詢表單接上 [CRM](backend/docs/crm.md)，包含後端驗證、基本限流、UUID4 與交易防重，僅接收及檢視，聯繫由人員另行處理。依 2026-12-16 既有紀錄，Company 當時已套用 database/CustomerInquiryTables.sql，本次未重新查驗；其他環境仍須先建表，再發布重新編譯的 Go、Python 及前端，一般啟動不自動建表。
 - 冒險破關後可按「清除此存檔，釋放槽位」，確認後永久刪除該槽的角色、進度及全部行動歷史，還原空槽再建角；未破關存檔不可清除。清除使用交易及修訂檢查，新建存檔改用全新識別碼，避免舊請求影響新角色。
 - MIS 提供 [SOP 上傳](backend/docs/sop-upload.md)，預設 data/raw/sop、DOC／DOCX／XLS／XLSX／PDF、4 MiB；詳細設定集中 backend/src/erp/input.py，之後由管理員手動同步匯入。
 - SQLite Playground 使用獨立練習檔，不修改主要 SQL Server 連線；容器直接將既有 ./database 掛載至 /app/database，保留 Playground.db 與交易日誌；不新增資料夾、連結、volume 或外部連接埠。
 
 2026-12-16 後續已於 Company 補齊兩張 CRM 表，資料筆數均為 0，沒有建立測試客戶。保留現有前端、後端出四位驗證碼與前端繪圖契約；尚未啟動網站、執行正式同步或部署 OMV，瀏覽器端到端與真實 SQL Server 業務寫入仍待驗收。
+
+## IP／遮罩計算與 CRM
+
+工作面板第五分頁 `pl5` 由 `ipmask.js` 在瀏覽器計算 IPv4、CIDR／點分遮罩、網路位址、主機範圍、廣播及位元表示；可按子網路數或主機數切割、搜尋及複製表格，最多列出 1,024 個子網路。F2 開啟範例，不呼叫後端 API 或修改網路設定。
+
+官網諮詢由 `contact-form.js` 與 `captcha.js` 提交 CRM，電話、郵件、聯繫時段、區域、需求及同意欄位由後端驗證。request_id 與受理編號各自使用 UUID4，重送保留原請求。CRM 不提供指派、狀態更新或自動寄信。詳見 [CRM 介面](page/docs/crm.md) 與 [CRM 後端](backend/docs/crm.md)。
+
+## 文件索引與本次核對
+
+| 範圍 | 文件 |
+| --- | --- |
+| 前端架構 | [版面與主題](page/docs/frontend-layout.md)、[CRM](page/docs/crm.md) |
+| 工作面板 | [Go](page/docs/golang-playground.md)、[Python](page/docs/python-playground.md)、[SQLite](page/docs/sql-playground.md) |
+| 後端業務 | [Go／gRPC](backend/docs/go-backend.md)、[CRM](backend/docs/crm.md)、[題庫與附圖](backend/docs/question-bank.md)、[SOP 上傳](backend/docs/sop-upload.md) |
+| 部署與檔案 | [Jenkins／OMV](backend/docs/jenkins-omv.md)、[systemd 替代方案](backend/docs/omv-systemd.md)、[檔案盤點歷史與現況](backend/docs/project-cleanup.md) |
+
+2026-12-17 本次依工作區核對文件、路徑、頁面／API 契約及 Compose 正規化結果；未啟動服務、連線資料庫、修改練習資料、建置映像或操作 OMV。歷史驗證保留原日期，不代表本次重新驗收。

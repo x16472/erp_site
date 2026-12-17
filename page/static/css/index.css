@@ -1,41 +1,27 @@
 @import url("./style.css");
 @import url("https://cdn.jsdelivr.net/npm/halfmoon@2.0.2/css/halfmoon.min.css");
 
-/* 頁面專用樣式：由共用樣式表移入。 */
-/*各大類*/
+:root {
+    /* === Halfmoon v2 (基於 Bootstrap 5) === */
+    --bs-link-color: var(--public-theme-accent);
+    /* 預設連結顏色 */
+    --bs-link-hover-color: var(--public-theme-detail);
+    /* 滑鼠移過時的顏色 */
+    --bs-link-decoration: none;
+    /* 移除預設底線，改為更乾淨的視覺 */
 
-.section-intro {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 30px;
-    margin-bottom: 34px;
+    /* === Halfmoon v1 舊版變數 === */
+    --link-text-color: var(--link-text-color);
+    --link-text-color-hover: var(--bs-link-hover-color);
 }
 
-.section-intro h2 {
-    margin: 8px 0;
-    font-size: clamp(32px, 4vw, 50px);
-    line-height: 1.15;
-}
-
-.section-intro p {
-    max-width: 520px;
-    color: var(--muted);
-}
-
-
-/* 官網強制隱藏任何後台左側欄 */
-/* 1. 確保官網最外層緊貼視窗頂部，不留任何外邊距或隱藏頂欄高度 */
-/* 讓上方導覽列（紅框處）永遠固定貼齊視窗最頂端與左右兩側 */
-public-body {
-    position: sticky;
-    top: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    margin: 0 !important;
-    box-sizing: border-box;
-    z-index: 100;
+/* 深色模式專屬連結顏色微調（避免深藍在黑底上看不清楚） */
+[data-bs-theme="dark"],
+.dark-mode {
+    --bs-link-color: #60a5fa;
+    --bs-link-hover-color: #93c5fd;
+    --link-text-color: #60a5fa;
+    --link-text-color-hover: #93c5fd;
 }
 
 /* 2. 消除導覽列與下方主視覺圖之間的空隙，並讓背景滿版貼齊視窗兩側 */
@@ -47,15 +33,58 @@ public-body {
     max-width: 100% !important;
 }
 
-.public-body .portal-shell {
-    display: block !important;
-    min-height: auto !important;
+/* 外層只包住導覽列，須讓外層吸附頂端，避免內層 sticky 受父層高度限制。 */
+.public-body>.portal-shell {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: block;
+    min-height: auto;
+}
+
+.public-body .portal-content>section {
+    scroll-margin-top: 110px;
 }
 
 /* 2. 修正主視覺區塊（.public-bg）上方與內部過大的留白 */
 /* 3. 讓第一塊主視覺（.public-bg）直接緊貼上方列底部，不留白邊 */
 .public-body .public-content>.public-bg:first-child {
     margin-top: 0 !important;
+}
+
+/* 頁面專用樣式：由共用樣式表移入。 */
+/*各大類*/
+
+.section-intro {
+    display: flex;
+    /* 啟用 Flexbox 彈性排版 */
+    align-items: end;
+    /* 讓內部元素靠底部對齊 */
+    justify-content: space-between;
+    /* 讓內部元素左右分散對齊，貼齊兩端 */
+    gap: 30px;
+    /* 設定內部元素之間的間距為 30px */
+    margin-bottom: 34px;
+    /* 設定區塊下方的外距為 34px */
+    padding: 20px;
+    /* 設定四周內距為 20px，可依需求調整 */
+    box-sizing: border-box;
+    /* 讓內距往內算，避免把區塊撐大超出畫面 */
+    max-width: 100%;
+    /* 限制區塊最大寬度不超過父容器（防止超出螢幕） */
+    flex-wrap: wrap;
+    /* 螢幕太窄時允許內部元素自動換行，避免水平破版 */
+}
+
+.section-intro h2 {
+    margin: 8px 0;
+    font-size: clamp(32px, 4vw, 50px);
+    line-height: 1.15;
+}
+
+.section-intro p {
+    max-width: 520px;
+    color: var(--muted);
 }
 
 
@@ -81,11 +110,13 @@ public-body {
     }
 }
 
-.public-stats {
+.public-body .public-stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    max-width: 1100px;
-    margin: -38px auto 0;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    max-width: none;
+    margin: 0;
     position: relative;
     z-index: 4;
     border: 1px solid var(--line);
@@ -154,8 +185,7 @@ public-body {
 /*介紹小圖卡*/
 .philosophy-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
+    padding: 20px;
 }
 
 
@@ -198,14 +228,9 @@ public-body {
     font-weight: 900;
 }
 
-.philosophy-card:nth-child(2) span {
+.philosophy-card:nth-child(even) span {
     background: var(--warning-surface);
     color: var(--warning-text);
-}
-
-.philosophy-card:nth-child(3) span {
-    background: var(--success-surface);
-    color: var(--success-text);
 }
 
 .philosophy-card h3 {
@@ -217,25 +242,39 @@ public-body {
     color: var(--muted);
 }
 
-/*官網設施介紹*/
-.day-grid {
+/*官網部門設施介紹*/
+.sector-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    padding: 10px;
 }
 
-.day-item {
+.sector-card {
     position: relative;
     overflow-wrap: anywhere;
     min-height: 230px;
     padding: 25px 20px 22px;
-    border: 1px solid var(--brand-line);
-    border-radius: var(--radius-sm);
     background: var(--brand-overlay);
     backdrop-filter: blur(10px);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--radius-sm);
+    border-top: 4px solid var(--public-theme-detail);
+    box-shadow: var(--shadow);
 }
 
-.day-item time {
+.sector-card h3 {
+    margin: 8px 0;
+}
+
+.sector-card p {
+    font-size: 14px;
+}
+
+.sector-card:nth-child(even) {
+    border-top-color: var(--public-theme-light);
+    background-color: var(--public-theme-accent);
+}
+
+.sector-card time {
     display: inline-flex;
     padding: 5px 10px;
     border-radius: var(--radius-pill);
@@ -243,32 +282,6 @@ public-body {
     color: var(--warning-text);
     font-size: 12px;
     font-weight: 900;
-}
-
-.day-item h3 {
-    margin: 8px 0;
-}
-
-.day-item p {
-    color: var(--on-brand-muted);
-    font-size: 14px;
-}
-
-.sector-card {
-    min-height: 260px;
-    border: 1px solid var(--accent-soft);
-    border-top: 4px solid var(--public-theme-detail);
-    box-shadow: var(--shadow);
-}
-
-.sector-card:nth-child(even) {
-    border-top-color: var(--public-theme-mid);
-    background-color: var(--muted);
-}
-
-.sector-card time {
-    color: var(--public-theme-detail);
-    letter-spacing: .08em;
 }
 
 .sector-card h3 {
@@ -310,8 +323,6 @@ footer a {
 /* ===== 專業團隊、打卡與內部營運手冊 ===== */
 .staff-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
 }
 
 .staff-card {
@@ -357,27 +368,23 @@ footer a {
 }
 
 /* ===== 入口打卡與待審工作區 ===== */
-.team-toolbar {
+.public-body .team-toolbar {
     display: flex;
     align-items: end;
     justify-content: space-between;
-    gap: 18px;
-    margin: -10px 0 24px;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    margin: 0 0 24px;
     padding: 16px 18px;
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     background: var(--surface);
-    width: min(320px, 100%);
+    width: 100%;
 }
 
 .team-toolbar>span {
     color: var(--muted);
     font-size: 13px;
-}
-
-.public-body {
-    background: var(--paper);
-    color: var(--ink);
 }
 
 .public-main {
@@ -388,14 +395,13 @@ footer a {
     padding: 0;
 }
 
-.public-header {
-    position: sticky;
-    top: 0;
-    z-index: 30;
+.public-body .public-header {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 13px max(24px, 5vw);
+    gap: 16px 28px;
+    padding: 14px var(--public-layout-gutter);
     border-bottom: 1px solid var(--brand-line);
     background: color-mix(in srgb, var(--public-theme-dark) 95%, transparent);
     box-shadow: var(--shadow);
@@ -447,11 +453,6 @@ footer a {
     --public-layout-gutter: max(32px, calc((100% - 1440px) / 2));
 }
 
-.public-body .public-header {
-    gap: 16px 28px;
-    padding: 14px var(--public-layout-gutter);
-}
-
 .public-body .public-content>section {
     padding: 72px var(--public-layout-gutter);
     scroll-margin-top: 100px;
@@ -492,14 +493,6 @@ footer a {
     overflow-wrap: anywhere;
 }
 
-.public-body .public-stats {
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-    max-width: none;
-    margin: 0;
-}
-
 .public-body .public-stat {
     min-width: 0;
     padding: 24px 28px;
@@ -524,7 +517,7 @@ footer a {
 }
 
 .public-body .philosophy-grid,
-.public-body .day-grid,
+.public-body .sector-grid,
 .public-body .staff-grid {
     gap: 24px;
 }
@@ -533,7 +526,7 @@ footer a {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.public-body .day-grid,
+.public-body .sector-grid,
 .public-body .staff-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -550,13 +543,6 @@ footer a {
     aspect-ratio: 4 / 3;
     margin-inline: -24px;
     object-fit: cover;
-}
-
-.public-body .team-toolbar {
-    flex-wrap: wrap;
-    gap: 16px 24px;
-    width: 100%;
-    margin: 0 0 24px;
 }
 
 .public-body .team-toolbar .field {
@@ -604,7 +590,7 @@ footer a {
 
 .public-body #visit .section-intro .location-map {
     grid-column: 2;
-    grid-row: 1 / span 4;
+    grid-row: 1 / span 5;
     align-self: stretch;
     width: 100%;
     height: 100%;
@@ -623,10 +609,6 @@ footer a {
 .public-body #visit .contact-open {
     justify-self: start;
     margin-top: 0;
-}
-
-.public-body #visit .section-intro .location-map {
-    grid-row: 1 / span 5;
 }
 
 html:has(.public-body .contact-dialog[open]) {
@@ -946,13 +928,9 @@ html:has(.public-body .contact-dialog[open]) {
         margin: 0 25px;
     }
 
-    .day-grid,
+    .sector-grid,
     .staff-grid {
         grid-template-columns: repeat(2, 1fr);
-    }
-
-    .public-body #visit .section-intro .location-map {
-        grid-row: auto;
     }
 
     .public-body .public-content>.public-bg {
@@ -964,7 +942,7 @@ html:has(.public-body .contact-dialog[open]) {
         padding: 48px 0 8px;
     }
 
-    .public-body .day-grid,
+    .public-body .sector-grid,
     .public-body .staff-grid,
     .public-body .public-footer {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1009,12 +987,6 @@ html:has(.public-body .contact-dialog[open]) {
         width: 100%;
     }
 
-    /* 4. 套用指定的卡片高度與內距 */
-    .public-body .hero-card {
-        min-height: 280px;
-        padding: 20px;
-    }
-
     .public-stats {
         grid-template-columns: 1fr;
     }
@@ -1025,7 +997,7 @@ html:has(.public-body .contact-dialog[open]) {
     }
 
     .philosophy-grid,
-    .day-grid,
+    .sector-grid,
     .staff-grid {
         grid-template-columns: 1fr;
     }
@@ -1055,10 +1027,6 @@ html:has(.public-body .contact-dialog[open]) {
 
     .public-content {
         padding: 0;
-    }
-
-    .public-header {
-        position: sticky;
     }
 
     .public-logo b {
@@ -1101,7 +1069,7 @@ html:has(.public-body .contact-dialog[open]) {
 
     .public-body .public-stats,
     .public-body .philosophy-grid,
-    .public-body .day-grid,
+    .public-body .sector-grid,
     .public-body .staff-grid,
     .public-body .public-footer {
         grid-template-columns: minmax(0, 1fr);
