@@ -599,3 +599,24 @@ Phoenix 要求依目前專案全部檔案更新 Readme.md 及所有 docs Markdow
 - 各頁保留同名 JS 入口，27 個分支模組按樹狀結構移入 index/、crm/、exam/、mis/、workflow/、game/、api/；遊戲放 game/canvas、影音放 game/media，工作面板與 Worker 放 workflow/canvas。同步 import、動態載入、Worker URL 與 Go WASM 相對路徑。README、前端版面／Playground／部署等相關文件已同步。
 - 驗證：41 個 ES Modules 語法、79 個相對模組／Worker／執行資源路徑、146 個範本呼叫的對應 HTML 與完整繫結鍵值，以及 git diff --check 通過。真實瀏覽器以 localhost 假 API 驗證 149 個具名範本的純文字、SVG 命名空間、選項複用與空清單；另操作員工選取及編號唯讀、MIS 題庫與冒險流程圖／節點多行輸入、練習建立及結果明細、SOP 目錄／內容、冒險存檔／角色／內頁、三個遊戲啟動及方塊暫停、官網員工與公開目錄載入。
 - 一次性檢查與假資料服務只放忽略版控的 .codex-tmp，未加入永久測試或新執行期套件。未執行正式 DDL、連接正式資料庫、重新驗收第三方影音／Python／Go 執行環境或部署；保留原有未提交後端、資料庫、樣式及圖片變更。
+
+
+## 2026-12-18 作廢／封存流程、部門權限與分頁搬移
+
+- 日報、公告、客戶諮詢的員工刪除改為發表者或資訊部作廢，保留內容並鎖定更正、回覆與審核；舊員工刪除路由均拒絕。管理員須以原 .env 管理員驗證及管理員 CSRF，在作廢後確認永久刪除或永久封存；封存不可恢復、編輯、再作廢或刪除。未操作正式管理員帳密或正式資料。
+- 日報由伺服器依據點限制讀取、新增及回覆：資訊部全部；管理／財務／人事限 MANOR、SALON；營運／製造／研發限 CRAFT、MINE；未列部門無授權據點。資訊部仍可更正有效日報，作者及歷程不變。新日報的基本查詢明確寫入待審核狀態，與既有 normalized_queries.json 覆寫一致。
+- 公告標記作者，sales 全員只新增或依歸屬作廢；MIS 原待審位置新增 misAnnouncementPanel，另新增 misProductPanel 提供分類及商品完整 CRUD。sales 的分類／商品僅營運部、資訊部能新增及編輯，其他部門含新增模式皆唯讀。所有編號維持 readonly。
+- 待審佇列移至 staffReviewPanel；HTML 範本、控制器、CSS 同步搬移與更名為 StaffReviewQueue、staff/review-queue.js、css/staff/review-queue.css 及 staff-review-*，工作台快捷連結同步更新。作廢日報、公告、諮詢顯示兩個不可逆處置按鈕。MIS 管理由 mis/catalog-maintenance.js 的 MisCatalogMaintenance 組合共用 RecordEditor。
+- 新增 OperationStates、AnnouncementStates、InquiryStates 一對一狀態表，既有主表欄位順序不變；狀態只存編號、作廢／封存與時間，員工姓名由關聯取得。依 DATABASE.md／3NF，Id INT IDENTITY、其他欄位 NULL、文字／BIT 預設、末兩欄 Remark／CreateTime，交易關聯交易用 Id、關聯公告與員工主檔用 No。舊公告、舊諮詢及匿名訪客不推定作者；新公告與內部諮詢的作者在原建立交易中記錄。未發生的員工關聯明確插入 NULL，避免空白預設違反外鍵。
+- 官網主視覺改為成員、部門、有效公開公告總數及商品總數，每 15 秒及重獲焦點更新，失敗保留上次值。public-header 中與 public-nav 同層新增固定右下角 Top／快捷選單，由 index/quick-menu.js 的 PublicQuickMenu 管理；模糊移到偽元素，避免固定工具被父層侷限。桌面統計改四欄。
+- 驗證：195 項一次性記憶體替身／API 權限／CSRF／據點／不可逆狀態／作者建立交易／SQL 契約檢查、8 組 HTML 框架及 ReadOnly／表格欄數／受保護框架祖先／新表欄位規則、44 個 ESM／86 個相對路徑、146 個範本呼叫繫結、Python compileall、Go database／server 編譯及 git diff --check 通過。六份更新文件的本機連結有效；確認原有 index.css 修改保留，只增加工具及調整定位祖先、統計欄數。
+- 瀏覽器使用 localhost 假資料確認財務部據點與商品唯讀、作者／非作者公告作廢按鈕、CRM 作者唯讀明細及作廢按鈕、MIS 作廢及封存公告鎖定、管理員商品編輯／刪除按鈕、staff 作廢事項與兩個最終處置按鈕、官網四項統計、快捷選單關閉及 Top 回頂，另以 390px 框架確認手機工具展開位置。未在瀏覽器永久處置正式資料。
+- 暫存檢查與假資料服務只在忽略版控的 .codex-tmp；未新增永久測試或執行期套件。未連正式 SQL Server、執行 DDL、回填作者或部署；既有 Company 須先審閱並明確執行 CreateTables.sql 末端三張狀態表區段，並重新編譯 Go 更新查詢。保留本輪開始時既有 index.css 與四張圖片修改，同步 README、營運／CRM／Go 及前端文件。
+
+## 2026-12-18 api.py 路由與登入分派整理
+
+- 依 Phoenix 指示，將原第 451 行開始的 POST 路由改為 match-case，公開與登入登出維持各自入口；員工及管理員驗證集中後，分別傳入同檔案的 _post_employee、_post_admin。保留原有 CSRF、輸入大小、權限、狀態碼、回應及例外轉譯順序。
+- 相同法遵／實務作答及舊員工刪除路徑以 OR pattern 合併。DELETE 路由明確列出三種處置並直接回傳；管理員登入依帳密比對結果分支，員工登入依 CLOCK_IN／ACCESS_ONLY 分支，未知模式明確拒絕。路由的工作階段以參數傳入，各分支就地賦值，不依賴先前路由的 result。
+- 目前檔案的全域符號掃描未發現未宣告名稱，不臆測未重現的 NameError。未因 match-case 宣稱效能提升，重點為減少重複驗證及明確分支範圍。原第 451 行以前 GET 與其他既有修改保留。
+- 驗證通過：455 組基於本輪修改前副本的路由、權限拒絕、呼叫順序、回應、工作階段與例外轉譯比對；27 項實際輸入驗證下的登入帳密、進入模式、無效員工與限流檢查；195 項既有生命週期與權限檢查；全模組全域符號掃描、Python py_compile 及 git diff --check。一次性檢查只置於忽略版控的 .codex-tmp/api-routing，不新增永久測試或套件。
+- 同步 Readme.md 及 backend/docs/go-backend.md；未連正式資料庫、執行 SQL、啟動正式服務或部署。

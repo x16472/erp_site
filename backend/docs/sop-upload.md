@@ -1,6 +1,6 @@
 # SOP 來源文件上傳
 
-更新日期：2026-12-18。
+更新日期：2026-12-19。
 
 MIS「來源文件」提供上傳，先保存至專案 `data/raw/sop`，再由管理員按「同步文件與題目草稿」。上傳不立即解析，也不直接發布題目；即使後續轉檔或 SQL Server 同步失敗，已上傳的來源檔仍保留。
 
@@ -51,3 +51,9 @@ SOP 與新增的商品圖都在容器 `/app/data` 下，但分別使用 raw/sop�
 MIS 上傳設定、選檔、保存與同步事件由 `page/static/js/mis.js` 管理，配對 `page/mis.html`；冒險編輯器分支另放在 `page/static/js/mis/`，沒有接管 SOP 上傳。員工唯讀查閱則由 `page/static/js/exam.js` 初始化 `page/static/js/exam/manuals.js` 的 ManualReader，配對 `page/exam.html` 中的目錄與章節範本。
 
 兩邊畫面共用 `page/static/js/api/template-view.js` 繫結文字與節點，API 請求仍使用 api.js。發布需包含新的 exam/ 與 api/ 子目錄及配對 HTML；範本載入成功不代表來源上傳或同步成功，也不會改變既有管理員驗證。
+
+## 目前管理路由與功能邊界
+
+SOP 上傳、設定及同步路徑仍由 api.py 的管理端分派處理；POST /api/admin/* 先驗證員工，再驗證同員工的管理員工作階段與管理員 CSRF。mis/catalog-maintenance.js 只接管公告／商品，staff/review-queue.js 接管日報及已作廢資料，兩者均未搬移 SOP 來源上傳或文件同步入口。
+
+2026-12-19 重新核對的上限仍為 4 MiB，允許 DOC、DOCX、XLS、XLSX、PDF；本輪未上傳、轉檔、同步或變更來源資料。

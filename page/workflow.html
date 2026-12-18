@@ -223,7 +223,8 @@ for number in range(1, 4):
                             <button class="btn second" type="button" id="sql-clear">清除輸出</button>
                             <span id="sql-state" role="status">尚未連線</span>
                         </div>
-                        <p id="sql-help">SQLite 語法，資料儲存於共用的 Playground.db。提供資料列 CRUD 範本、資料表、索引、檢視表、觸發程序、虛擬資料表、PRAGMA 與 VACUUM；禁止刪除資料庫或存取其他資料庫檔案。
+                        <p id="sql-help">SQLite 語法，資料儲存於共用的 Playground.db。提供資料列 CRUD 範本、資料表、索引、檢視表、觸發程序、虛擬資料表、PRAGMA 與
+                            VACUUM；禁止刪除資料庫或存取其他資料庫檔案。
                         </p>
                         <details>
                             <summary>物件總管</summary>
@@ -242,7 +243,8 @@ for number in range(1, 4):
                                 placeholder="輸入 SQL 指令，或 .tables, .schema, .exit" disabled>
                             <button type="submit" id="sql-send" disabled>送出</button>
                         </form>
-                        <p>命令列支援 .tables、.schema、.help、.exit、clear；多行 SQL 以分號結尾送出，Esc 取消尚未送出的內容。採 SQLite 原生交易，未使用 BEGIN 時逐句自動提交；需要整批回復時請將 BEGIN 與 COMMIT／ROLLBACK 一起送出。不跨請求保留交易。</p>
+                        <p>命令列支援 .tables、.schema、.help、.exit、clear；多行 SQL 以分號結尾送出，Esc 取消尚未送出的內容。採 SQLite 原生交易，未使用 BEGIN
+                            時逐句自動提交；需要整批回復時請將 BEGIN 與 COMMIT／ROLLBACK 一起送出。不跨請求保留交易。</p>
                         <p>SQL 在伺服器執行，每批次限 5 秒、100 個敘述，每個結果最多顯示 500 列。SQLite 與 SQL Server 語法不同，例如使用 LIMIT 取代 TOP。</p>
                     </div>
                 </section>
@@ -453,10 +455,9 @@ for number in range(1, 4):
                                         計算器已就緒。已載入簡報表 4-5 的 Class C
                                         範例：203.204.103.97 / 24。</div>
                                 </div>
+                                <p>IP 網段、遮罩計算器 | 內容依據 TCP/IP 教材的分級網路定址與網路遮罩說明</p>
                             </div>
                         </div>
-
-                        <div>IP 網段、遮罩計算器 | 內容依據 TCP/IP 教材的分級網路定址與網路遮罩說明</div>
                     </div>
                     <!-- F2 開窗 -->
                     <div id="f2Modal" class="modal" hidden>
@@ -749,7 +750,7 @@ for number in range(1, 4):
     </template>
     <template id="adventure-render-journal-content-2">
         <div class="adv-quest-item">
-        🔑 <b><!--slot:c--></b>
+            🔑 <b><!--slot:c--></b>
         </div>
     </template>
     <template id="adventure-render-journal-content-3">
@@ -757,8 +758,8 @@ for number in range(1, 4):
     </template>
     <template id="adventure-render-journal-content-4">
         <div class="adv-quest-item">
-        <b><!--slot:r-name--></b>（<!--slot:r-title-->）<br>
-        好感度：<span class="tag"><!--slot:r-affinity--></span>
+            <b><!--slot:r-name--></b>（<!--slot:r-title-->）<br>
+            好感度：<span class="tag"><!--slot:r-affinity--></span>
         </div>
     </template>
     <template id="adventure-render-journal-content-5">
@@ -769,15 +770,15 @@ for number in range(1, 4):
     </template>
     <template id="adventure-render-journal-content-7">
         <div class="adv-quest-item">
-        <b><!--slot:q-name--></b> <!--slot:q-stage--><br>
-        <span class="adventure-muted hint"><!--slot:q-description--></span>
-        <!--slot:method_used-div-->
+            <b><!--slot:q-name--></b> <!--slot:q-stage--><br>
+            <span class="adventure-muted hint"><!--slot:q-description--></span>
+            <!--slot:method_used-div-->
         </div>
     </template>
     <template id="adventure-render-logs">
         <div class="" data-bind-class="class">
-        <span class="adventure-muted hint">[第 <!--slot:l-turn--> 回合]</span>
-        <!--slot:l-text-->
+            <span class="adventure-muted hint">[第 <!--slot:l-turn--> 回合]</span>
+            <!--slot:l-text-->
         </div>
     </template>
     <template id="adventure-render-actions">
@@ -795,40 +796,45 @@ for number in range(1, 4):
         <p class="adventure-muted hint">暫無可用行動。</p>
     </template>
     <template id="adventure-render-combat">
-        <button type="button" class="" data-bind-class="class" data-action-payload="" data-bind-data-action-payload="data-action-payload">
-        <!--slot:a-label-->
+        <button type="button" class="" data-bind-class="class" data-action-payload=""
+            data-bind-data-action-payload="data-action-payload">
+            <!--slot:a-label-->
         </button>
     </template>
     <template id="adventure-render-dialogue">
-        <button type="button" class="adventure-choice-btn btn second" data-choice-payload="" data-bind-data-choice-payload="data-choice-payload">
-        <!--slot:c-label-->
+        <button type="button" class="adventure-choice-btn btn second" data-choice-payload=""
+            data-bind-data-choice-payload="data-choice-payload">
+            <!--slot:c-label-->
         </button>
     </template>
     <template id="adventure-render-game-screen">
         <div class="adventure-map-item card-head">
-        <span>📍 <!--slot:e-name--></span>
-        <button type="button" class="btn second" data-travel-id="" data-bind-data-travel-id="data-travel-id">啟程前往</button>
+            <span>📍 <!--slot:e-name--></span>
+            <button type="button" class="btn second" data-travel-id=""
+                data-bind-data-travel-id="data-travel-id">啟程前往</button>
         </div>
     </template>
     <template id="adventure-render-game-screen-2">
         <p class="adventure-muted hint">背包空空如也</p>
     </template>
     <template id="adventure-render-game-screen-3">
-        <button type="button" class="adventure-inv-btn btn second" data-item-action="use" data-item-id="" data-bind-data-item-id="data-item-id">使用</button>
+        <button type="button" class="adventure-inv-btn btn second" data-item-action="use" data-item-id=""
+            data-bind-data-item-id="data-item-id">使用</button>
     </template>
     <template id="adventure-render-game-screen-4">
-        <button type="button" class="adventure-inv-btn btn second" data-item-action="equip" data-item-id="" data-bind-data-item-id="data-item-id"><!--slot:i-equipped--></button>
+        <button type="button" class="adventure-inv-btn btn second" data-item-action="equip" data-item-id=""
+            data-bind-data-item-id="data-item-id"><!--slot:i-equipped--></button>
     </template>
     <template id="adventure-render-game-screen-5">
         <div class="adventure-inv-item">
-        <div>
-        <span class="adventure-inv-name"><!--slot:i-name--> x<!--slot:i-count--></span>
-        <p class="adventure-muted hint"><!--slot:i-description--></p>
-        </div>
-        <div class="adventure-inv-actions actions">
-        <!--slot:item_id-button-->
-        <!--slot:equipped-button-->
-        </div>
+            <div>
+                <span class="adventure-inv-name"><!--slot:i-name--> x<!--slot:i-count--></span>
+                <p class="adventure-muted hint"><!--slot:i-description--></p>
+            </div>
+            <div class="adventure-inv-actions actions">
+                <!--slot:item_id-button-->
+                <!--slot:equipped-button-->
+            </div>
         </div>
     </template>
     <template id="adventure-render-game-screen-6">
@@ -842,8 +848,8 @@ for number in range(1, 4):
     </template>
     <template id="adventure-render-game-screen-9">
         <div class="adventure-npc-pill tag">
-        <img src="" data-bind-src="src" alt="" data-bind-alt="alt">
-        <span><!--slot:npc-name-->（<!--slot:npc-title-->）</span>
+            <img src="" data-bind-src="src" alt="" data-bind-alt="alt">
+            <span><!--slot:npc-name-->（<!--slot:npc-title-->）</span>
         </div>
     </template>
     <template id="adventure-open-create-modal">
@@ -851,44 +857,49 @@ for number in range(1, 4):
     </template>
     <template id="adventure-open-create-modal-2">
         <button type="button" class="" data-bind-class="class" data-trait-id="" data-bind-data-trait-id="data-trait-id">
-        <b><!--slot:t-name--></b><span><!--slot:t-desc--></span>
+            <b><!--slot:t-name--></b><span><!--slot:t-desc--></span>
         </button>
     </template>
     <template id="adventure-open-create-modal-3">
         <img class="adventure-preview-avatar staff-photo-preview" src="" data-bind-src="src" alt="照片">
         <div>
-        <b><!--slot:currentemployee-display_name--></b>（<!--slot:currentemployee-employee_id-->）<br>
-        <span class="adventure-muted hint"><!--slot:currentemployee-department--> · <!--slot:currentemployee-position--></span>
+            <b><!--slot:currentemployee-display_name--></b>（<!--slot:currentemployee-employee_id-->）<br>
+            <span class="adventure-muted hint"><!--slot:currentemployee-department--> ·
+                <!--slot:currentemployee-position--></span>
         </div>
     </template>
     <template id="adventure-render-slots">
         <div>
-        <span class="adventure-slot-badge">存檔槽位 <!--slot:slot--></span>
-        <h3 class="adventure-slot-title">空存檔</h3>
-        <p class="adventure-muted hint">尚未建立任何冒險紀錄</p>
+            <span class="adventure-slot-badge">存檔槽位 <!--slot:slot--></span>
+            <h3 class="adventure-slot-title">空存檔</h3>
+            <p class="adventure-muted hint">尚未建立任何冒險紀錄</p>
         </div>
-        <button type="button" class="btn second" data-action="new-save" data-slot="" data-bind-data-slot="data-slot">+ 建立新角色</button>
+        <button type="button" class="btn second" data-action="new-save" data-slot="" data-bind-data-slot="data-slot">+
+            建立新角色</button>
     </template>
     <template id="adventure-render-slots-2">
-        <button type="button" class="btn red" data-action="clear-save" data-save-no="" data-bind-data-save-no="data-save-no" data-revision="" data-bind-data-revision="data-revision">清除此存檔，釋放槽位</button>
+        <button type="button" class="btn red" data-action="clear-save" data-save-no=""
+            data-bind-data-save-no="data-save-no" data-revision=""
+            data-bind-data-revision="data-revision">清除此存檔，釋放槽位</button>
     </template>
     <template id="adventure-render-slots-3">
         <div>
-        <span class="adventure-slot-badge">存檔槽位 <!--slot:slot--></span>
-        <h3 class="adventure-slot-title"><!--slot:character-display_name--></h3>
-        <div class="adventure-slot-meta">
-        身分：<!--slot:character-department--> · <!--slot:character-position--><br>
-        存檔：<!--slot:existing-save_display_no--><br>
-        版本：<!--slot:existing-version_display_no--> · 修訂號 <!--slot:existing-revision-->
+            <span class="adventure-slot-badge">存檔槽位 <!--slot:slot--></span>
+            <h3 class="adventure-slot-title"><!--slot:character-display_name--></h3>
+            <div class="adventure-slot-meta">
+                身分：<!--slot:character-department--> · <!--slot:character-position--><br>
+                存檔：<!--slot:existing-save_display_no--><br>
+                版本：<!--slot:existing-version_display_no--> · 修訂號 <!--slot:existing-revision-->
+            </div>
+            <div class="adventure-slot-stats">
+                <span><!--slot:existing-turn--></span>
+                <span>時段：<!--slot:timedesc--></span>
+                <span>生命：<!--slot:existing-hp-->/<!--slot:existing-max_hp--></span>
+                <span>金幣：<!--slot:existing-gold--></span>
+            </div>
         </div>
-        <div class="adventure-slot-stats">
-        <span><!--slot:existing-turn--></span>
-        <span>時段：<!--slot:timedesc--></span>
-        <span>生命：<!--slot:existing-hp-->/<!--slot:existing-max_hp--></span>
-        <span>金幣：<!--slot:existing-gold--></span>
-        </div>
-        </div>
-        <button type="button" class="btn second" data-action="continue-save" data-save-no="" data-bind-data-save-no="data-save-no"><!--slot:existing-completed--></button>
+        <button type="button" class="btn second" data-action="continue-save" data-save-no=""
+            data-bind-data-save-no="data-save-no"><!--slot:existing-completed--></button>
         <!--slot:revision-button-->
     </template>
 </body>

@@ -1,6 +1,6 @@
 # 題庫關聯、維護與附圖
 
-核對日期：2026-12-18。
+核對日期：2026-12-19。
 
 ## 主鍵與內部關聯
 
@@ -24,7 +24,7 @@
 
 目前 database 保留九份 SQL：CreateTables.sql、RepairTrainingQuestionRelations.sql 同步新規則；SeedData.sql、SeedEmployees.sql、SeedOperationCategories.sql、SeedAdventure.sql、AdventureTables.sql、HardenAdventureColumns.sql、CustomerInquiryTables.sql 沒有題庫寫入或題號外鍵。舊 RenumberTrainingQuestions.sql 原僅以 THROW 拒絕重編，已於 2026-12-13 移除檔案，不再提供該入口；永久編號保護仍由建表與修復腳本中的索引、外鍵及觸發程序維護。若日後新增題庫種子資料，須使用上述交易取號流程，不能固定填入舊題號。
 
-若既有資料庫已發生孤兒關聯，須另外核對實際資料與備份，不能從 Id 猜測並覆寫 QuestionNo；本輪實際修復情形如下。
+若既有資料庫已發生孤兒關聯，須另外核對實際資料與備份，不能從 Id 猜測並覆寫 QuestionNo；下方保留 2026-11-14 的實際修復紀錄。
 
 ## MIS 分類檢視
 
@@ -70,7 +70,7 @@
 
 ## 2026-12-18 與新維護介面的區別
 
-題號關聯、永久編號保護、題目附圖與 MIS 權限依目前來源維持。新增的 RecordEditor 只服務營運／CRM／公告／商品，不取代 MIS 題庫維護；一般員工可新增商品不代表有新增或發布正式考題的權限。
+題號關聯、永久編號保護、題目附圖與 MIS 權限依目前來源維持。新增的 RecordEditor 只服務營運／CRM／公告／商品，不取代 MIS 題庫維護；商品／分類的員工寫入現限營運部與資訊部，這項權限不代表可以新增或發布正式考題。
 
 題圖仍存 data/exam/images，商品圖使用 data/product-images；兩者 API、檔名規則與公開讀取條件不同。Jenkins 掛載比對會阻擋資料來源改變，但不驗證題號外鍵或重新套用歷史修復。上方歷史 SQL Server 驗證未在本次重跑，亦未更改 SQL 或作答資料。
 
@@ -79,3 +79,9 @@
 學科／術科／成績與錯題畫面由 `page/static/js/exam.js` 配合 `page/exam.html` 的 template 呈現；SOP 閱讀器已歸入 `page/static/js/exam/manuals.js`。MIS 題庫維護仍在 `page/static/js/mis.js`，使用 `page/mis.html` 的範本。上述模組共用 `page/static/js/api/template-view.js`，題文、選項與章節文字以節點繫結，附圖則繫結受保護 API 網址。
 
 調整畫面時須同步範本 ID、slot 名稱與 data-bind 屬性，不能只複製 JavaScript；此次模組位置整理不改 QuestionNo 的 API 意義、資料庫永久編號規則或原始作答快照。發布後仍需另外確認作答、檢討、附圖與 SOP 查閱，靜態引用核對無法取代這些驗收。
+
+## 目前管理入口的區分
+
+營運日報審核與作廢資料處置已移至 staff 待審佇列；題庫草稿、發布、科目／章節及申論審核仍在 MIS，未由 StaffReviewQueue 接管。新增的 MIS 公告／商品模組共用 RecordEditor，但題庫仍使用原有控制器及 exam／mis 的 HTML 範本。
+
+2026-12-19 只核對目前檔案與入口，未重新執行歷史關聯修復、改題號、重跑 SQL Server 或瀏覽器驗收。

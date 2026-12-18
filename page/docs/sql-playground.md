@@ -1,6 +1,6 @@
 # SQLite Playground
 
-更新日期：2026-12-18。
+更新日期：2026-12-19。
 
 入口為 workflow.html 第四分頁 pl4，參考 Python／Go Playground 的上方編輯器與下方命令列，加入物件總管、結果表格及執行訊息。使用伺服器端 SQLite，固定操作 database/Playground.db；Company 的 SQL Server 連線不提供給這個工具。
 
@@ -75,3 +75,9 @@ Jenkins 使用既有部署目錄的 `database/`，建置前檢查目錄可寫與
 目前入口鏈為 `script.js` → `workflow.js` → `workflow/canvas/sql.js`，控制器從 `../../api.js` 取得 jsonRequest 與 requireEmployee。SQL 編輯器、狀態及輸出容器定義在 workflow.html；結果表格與物件總管仍由 createElement、textContent 等 DOM API 組合，沒有使用 Go／Python Worker，也沒有改由 TemplateView 執行 SQL。
 
 「載入 CRUD 範例」中的 Products 是 Playground.db 裡的練習資料表，與 Company 新增的 Products 商品主檔無關。範例只有在按下執行後才會寫入 SQLite；僅搬移模組或更新文件不會建立該表。發布時需保留 workflow/canvas/ 子目錄與配對 HTML，SQLite 的持久化位置不隨前端模組變動。
+
+## 2026-12-19 API 與資料邊界核對
+
+POST /api/playground/sql 現由 api.py 的 _post_employee 分派，仍在呼叫前驗證員工與員工 CSRF，並以 read_json(300000) 限制本文。sql_playground.py 的 64,000 字元、500 列及 1 MiB 結果限制與固定 Playground.db 路徑維持。
+
+新作廢流程的 OperationStates、AnnouncementStates、InquiryStates 屬 Company SQL Server；不能在這個 SQLite 工具中建立或驗收正式狀態表。SQLite 範例的 Products 也與正式商品主檔分開。本輪未開啟 Playground.db、執行 SQL 或操作正式資料。

@@ -1,6 +1,6 @@
 # 專案檔案盤點與精簡紀錄
 
-本次文件核對：2026-12-18。以下數量與清理結果屬於 2026-12-13 的歷史紀錄；現況差異見文末，本次未刪除檔案。
+本次文件核對：2026-12-19。以下數量與清理結果屬於 2026-12-13 的歷史紀錄；現況差異見文末，本次未刪除檔案。
 
 盤點日期：2026-12-13。範圍為目前工作區、Git 追蹤檔案、Go／Python 匯入、HTML／CSS／JavaScript 引用、啟動與容器建置設定，以及本機工具目錄。沒有連線正式資料庫、更新容器或停止既有網站。Phoenix 指定員工 CSV 不得更動，本次保留所有 CSV 與包含它們的備份。
 
@@ -131,3 +131,19 @@ Go 編譯與 Python 匯入使用上述產生檔，因此啟動時不需要讀取
 | media/ | game/media/ |
 
 另有共用 api/template-view.js 與 crm/record-editor.js。HTML template 是部分控制器的執行相依；不能因為範本在瀏覽器初始畫面未顯示，便視為未使用。歷史空白 sql-worker.js 的移除紀錄保留原路徑；目前 SQL 控制器不使用該 Worker。
+
+## 2026-12-19 工作區現況
+
+本輪只更新 Readme.md 與 backend/docs、page/docs 的 Markdown，不執行清理。上方刪除數量、雜湊、建置與測試結果維持原日期。
+
+| 新增／調整 | 目前用途 |
+| --- | --- |
+| backend/src/erp/lifecycle.py | 部門據點、狀態鎖定、作廢及管理員永久處置 |
+| js/staff/review-queue.js、css/staff/review-queue.css | 員工管理的待審佇列 |
+| js/mis/catalog-maintenance.js | MIS 公告與商品維護 |
+| js/index/quick-menu.js、png/character-sprite.png | 官網固定快捷選單與桌面立繪 |
+| png/public-footer.png | index.css 目前使用的頁尾背景；JPG 仍保留 |
+| css/mis/adventure-editor.css | mis.css 已引用；原 css/adventure-editor.css 已移除 |
+| css/workflow/adventure.css | 檔案存在，但目前 HTML、CSS、JS 無載入引用；冒險版面仍有 workflow.css 規則 |
+
+表內前端路徑相對於 page/static/。檔案目前未被引用不構成刪除授權；character.png、public-footer.jpg、資料庫、文件與既有備份均維持原狀。狀態表定義只是來源內容，不代表正式 Company 已套用。

@@ -1,10 +1,10 @@
 # CRM 諮詢接收
 
-更新日期：2026-12-18。CRM 提供諮詢建檔、查閱與資訊部更正／刪除，聯繫由人員使用客戶電話或郵件另行處理。
+更新日期：2026-12-19。CRM 提供諮詢建檔、查閱與資訊部更正與發表者／資訊部作廢，聯繫由人員使用客戶電話或郵件另行處理。
 
 ## 範圍與權限
 
-全部已登入員工可新增與查看所有諮詢；修改及刪除限資訊部，使用員工主檔即時驗證與員工 CSRF。未登入訪客只能提交公開表單。畫面保留問題分類、關鍵字搜尋、分頁、原始需求及聯絡方式，不提供指派、狀態更新、回覆、下次追蹤或處理歷程。
+全部已登入員工可新增與查看所有諮詢；更正限資訊部；作廢限發表者及資訊部，管理員確認後才能永久刪除或封存，使用員工主檔即時驗證與員工 CSRF。未登入訪客只能提交公開表單。畫面保留問題分類、關鍵字搜尋、分頁、原始需求及聯絡方式，不提供指派、聯繫進度更新、回覆、下次追蹤或處理歷程。
 
 原部門表改作線下聯繫分工提示：訂單問題為營運部／資訊部、帳務問題為財務部／資訊部、服務協助及其他問題為全體、無法分類為資訊部。此資訊不限制已登入員工讀取聯絡資料。
 
@@ -29,7 +29,7 @@ flowchart LR
 - SheetNo 為後端獨立產生的 UUID4，不再由 request_id、姓名、時間或固定 namespace 推導。
 - RequestId 與 SheetNo 各有 SQL UNIQUE 限制；UUID4 提供隨機性，唯一限制防止實際重複。遇唯一衝突，回復該次交易後重新查詢原 request_id／重取 UUID4，最多三次。
 - 相同送出的重試保留 request_id 及原內容，透過 UPDLOCK／HOLDLOCK、唯一索引與內容雜湊處理；同識別碼不同內容回傳 409。內容雜湊用於一致性比對，不是識別碼。
-- 一個交易只寫入接收主檔；不再寫入 CustomerInquiryActivities。提交結果不明時不宣稱失敗回復，使用原 request_id 重試確認。
+- 接收主檔與 InquiryStates 的作者關聯在同一交易寫入；不再寫入 CustomerInquiryActivities。提交結果不明時不宣稱失敗回復，使用原 request_id 重試確認。
 
 ## 驗證碼契約
 
@@ -47,15 +47,15 @@ flowchart LR
 | GET /api/crm/inquiries?page=1&search=&topic= | 全員可讀的接收清單，每頁 30 筆 |
 | GET /api/crm/inquiry?sheet_no=... | 原始需求與聯絡資料 |
 
-原 POST /api/crm/update 不恢復。新增 POST /api/crm/inquiry，sheet_no 空白代表員工新增，非空白代表資訊部更正；POST /api/crm/inquiry/delete 由資訊部依 sheet_no 刪除。兩個寫入 API 均檢查員工登入、CSRF 與部門權限。內部新增使用共用欄位及資料同意驗證，不需公開驗證碼；前端為新表單保留 UUID4 request_id，失敗重試沿用該值以防重。更正不改單號、建立時間或原 RequestHash。
+原 POST /api/crm/update 不恢復。新增 POST /api/crm/inquiry，sheet_no 空白代表員工新增，非空白代表資訊部更正；POST /api/records/void 以 resource=inquiries、record_no=單號申請作廢，限發表者或資訊部並檢查員工 CSRF。永久處置移至 staff 待審佇列，另需管理員登入及管理員 CSRF。內部新增使用共用欄位及資料同意驗證，不需公開驗證碼；前端為新表單保留 UUID4 request_id，失敗重試沿用該值以防重。更正不改單號、建立時間或原 RequestHash。
 
 業務位於 backend/src/erp/crm.py，驗證碼位於 contact.py，輸入驗證位於 input.py；Go 查詢集中 database/queries.json 的 crm.request.lock、crm.insert、crm.list、crm.detail。前端由 crm.js 驗證員工並更新歡迎文字，共用 crm/record-editor.js 實作清單、分頁、明細與 CRUD；列表與操作各有獨立狀態訊息。
 
 ## 資料庫與相容性
 
-沿用既有 Company，不修改 .env。CustomerInquiryTables.sql 提供 CRM 接收主檔；CreateTables.sql 同時包含 CRM、既有業務及新公告／商品結構；啟動不自動建表或搬移資料。
+沿用既有 Company，不修改 .env。CustomerInquiryTables.sql 提供 CRM 接收主檔；CreateTables.sql 同時包含 CRM、既有業務、公告／商品與作廢／封存狀態表結構；啟動不自動建表或搬移資料。
 
-Company 先前已建立的追蹤欄位及 CustomerInquiryActivities 留在原處，程式不再讀寫；本次不 DROP 舊追蹤表；但目前明確的 CRM 刪除 API 會刪除所選接收主檔，不應再描述成全部歷史皆不可刪除。接收 INSERT 僅指定聯絡及防重欄位，可相容既有有預設值的欄位。現存舊格式 SheetNo／RequestId 不重編；新送出改用 UUID4，新 request_id 須為 UUID4。
+Company 先前已建立的追蹤欄位及 CustomerInquiryActivities 留在原處，程式不再讀寫；本次不 DROP 舊追蹤表；但管理員只在作廢後以最終處置 API 永久刪除所選接收主檔，不應再描述成全部歷史皆不可刪除。接收 INSERT 僅指定聯絡及防重欄位，可相容既有有預設值的欄位。現存舊格式 SheetNo／RequestId 不重編；新送出改用 UUID4，新 request_id 須為 UUID4。
 
 更新查詢後須重新編譯 Go，並同步部署 Python 與前端。舊頁面產生的 REQ_ 識別碼不符合新契約，部署後須重新整理表單。
 
@@ -80,14 +80,23 @@ CRM 三個 GET API 都先驗證員工，無 MIS 管理員或部門限定；列�
 | API | 本文與權限 |
 | --- | --- |
 | POST /api/crm/inquiry | sheet_no 空白為新增，已登入員工均可操作；非空白為更正，僅資訊部 |
-| POST /api/crm/inquiry/delete | sheet_no 指定單號，僅資訊部；介面會先顯示不可復原確認 |
+| POST /api/records/void | resource=inquiries、record_no=單號；發表者或資訊部 |
+| POST /api/admin/records/finalize | 管理員確認已作廢資料，以 action=delete/archive、confirmed=true 永久處置 |
 
-內部操作回傳 data；新增沿用 UUID4／RequestHash 的 submit 防重邏輯，更正只寫允許的聯絡與需求欄位，不重編單號或更新原防重雜湊。所有寫入需員工 CSRF；內部建檔仍需資料使用同意，但不需官網驗證碼。資料不再符合條件、權限不足或交易失敗時不應自動改成另一張新單。
+內部操作回傳 data；新增沿用 UUID4／RequestHash 的 submit 防重邏輯，更正只寫允許的聯絡與需求欄位，不重編單號或更新原防重雜湊。員工端新增、更正與作廢使用員工 CSRF，管理員最終處置使用管理員 CSRF；內部建檔仍需資料使用同意，但不需官網驗證碼。資料不再符合條件、權限不足或交易失敗時不應自動改成另一張新單。
 
 前端改用 CrmController 與共用 RecordEditor、HTML template；公開表單仍由 ContactForm／ImageCaptcha 處理。新介面與營運共用機制見 [營運維護](sales-catalog.md)，舊紀錄中的只讀介面描述不代表目前全部功能。
 
-2026-12-18 本次只核對程式及文件，未新增、更正或刪除正式客戶資料，也未重跑前述歷史替身或瀏覽器驗證。
+2026-12-18 的既有實作以替身檢查權限、作廢及封存鎖定，並用假 API 檢查瀏覽器明細與按鈕；未新增、更正或刪除正式客戶資料。
 
 ## 前端模組配對
 
-公開表單的完整位置是 `page/static/js/index/contact-form.js` 與 `page/static/js/index/captcha.js`；內部入口是 `page/static/js/crm.js`，共用編輯器為 `page/static/js/crm/record-editor.js`。後者由 CRM 與營運頁共同匯入，操作各頁 HTML 的靜態列範本；模組整理沒有增加新的 CRM API 或改變公開驗證碼／內部 CSRF 契約。發布時應同步配對 HTML 與整個 js 子目錄，避免只有公開表單或內部維護其中一側載入失敗。
+公開表單的完整位置是 `page/static/js/index/contact-form.js` 與 `page/static/js/index/captcha.js`；內部入口是 `page/static/js/crm.js`，共用編輯器為 `page/static/js/crm/record-editor.js`。後者由 CRM 與營運頁共同匯入，操作各頁 HTML 的靜態列範本；公開驗證碼與員工 CSRF 契約保留；作廢及管理員最終處置另見營運維護文件。發布時應同步配對 HTML 與整個 js 子目錄，避免只有公開表單或內部維護其中一側載入失敗。
+
+## InquiryStates 與現行部署相依
+
+目前 submit 在接收主檔新增後，於同一交易執行 lifecycle.inquiries.link，將 CustomerInquiries.Id 與 InquiryStates.CustomerInquiryId 關聯。內部建檔保存登入員工的 CreatedByNo，公開提交保存 NULL；舊資料不推定作者。CustomerInquiryTables.sql 只提供接收主檔，單獨套用它不足以支援目前流程；既有庫另需審閱 CreateTables.sql 中的 InquiryStates 及其外鍵區段。
+
+crm.list、crm.detail 排除已封存資料，仍回傳已作廢資料及 created_by、created_by_name、is_void、is_archived、voided_by、voided_at。更正先經 lifecycle.require_active 鎖定同一狀態，作廢與封存後禁止更正。舊 POST /api/crm/inquiry/delete 在員工與 CSRF 驗證後回傳 403，不再執行刪除。
+
+狀態及最終處置實作集中 backend/src/erp/lifecycle.py；管理員處置需與員工綁定的工作階段及管理員 CSRF。2026-12-19 本輪只核對原始碼、SQL 定義及文件，未連線確認 Company 實際表結構或執行作廢／封存。

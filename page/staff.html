@@ -36,6 +36,7 @@
                     <button class="active" data-panel="staffPanel">員工資料</button>
                     <button data-panel="departmentPanel">部門維護</button>
                     <button data-panel="attendancePanel">打卡紀錄</button>
+                    <button data-panel="staffReviewPanel">待審佇列</button>
                 </nav>
                 <span class="api-state" id="apiState">檢查登入狀態</span>
                 <button class="theme-toggle" type="button" data-theme-toggle aria-label="切換為深色模式"
@@ -264,33 +265,93 @@
                         </div>
                     </section>
                 </section>
+
+                <section class="admin-panel" id="staffReviewPanel">
+                    <div class="staff-review-head">
+                        <div><span class="eyebrow">REVIEW&amp;TASKS</span>
+                            <h2>待審佇列</h2>
+                            <p>審核日報與已作廢資料；永久刪除、封存皆不可逆。</p>
+                        </div>
+                        <div>
+                            <p id="staffReviewStatus" role="status"></p>
+                            <button class="btn second" type="button" id="refreshStaffReview">重新讀取待審事項</button>
+                        </div>
+                    </div>
+                    <div class="staff-review-workspace workspace-layout">
+                        <aside class="staff-review-people">
+                            <div class="staff-review-pane-title">
+                                <span>員工列表</span>
+                                <small>依員工編號排列</small>
+                            </div>
+                            <div class="staff-review-person-list" id="staffReviewPeople">
+                                <div class="empty">載入中…</div>
+                            </div>
+                        </aside>
+                        <section class="staff-review-events">
+                            <div class="staff-review-event-head">
+                                <div>
+                                    <span class="eyebrow">EMPLOYEE REQUESTS</span>
+                                    <h3 id="staffReviewTitle">全部待審事項</h3>
+                                </div>
+                                <span class="tag" id="staffReviewCount">0 筆</span>
+                            </div>
+
+                            <div class="staff-review-filters" id="staffReviewFilters">
+                                <div class="empty">載入中…</div>
+                            </div>
+                            <div class="result-list" id="staffReviewItems">
+                                <div class="empty">載入中…</div>
+                            </div>
+                        </section>
+                    </div>
+                </section>
             </section>
         </main>
     </div>
 
     <!-- 動態資料僅填入下列靜態範本；框架不由 JavaScript 拼接。 -->
     <template id="staff-load-attendance">
-        <tr><td colspan="6"><!--slot:error-message--></td></tr>
+        <tr>
+            <td colspan="6"><!--slot:error-message--></td>
+        </tr>
     </template>
     <template id="staff-load-attendance-2">
-        <tr><td colspan="6">目前沒有符合條件的打卡紀錄。</td></tr>
+        <tr>
+            <td colspan="6">目前沒有符合條件的打卡紀錄。</td>
+        </tr>
     </template>
     <template id="staff-load-attendance-3">
-        <tr><td><!--slot:zh-tw--></td><td><!--slot:item-employee_id--></td><td><!--slot:item-display_name--></td><td><!--slot:item-department--></td><td><!--slot:item-position--></td><td><span class="tag"><!--slot:action-clock_in--></span></td></tr>
+        <tr>
+            <td><!--slot:zh-tw--></td>
+            <td><!--slot:item-employee_id--></td>
+            <td><!--slot:item-display_name--></td>
+            <td><!--slot:item-department--></td>
+            <td><!--slot:item-position--></td>
+            <td><span class="tag"><!--slot:action-clock_in--></span></td>
+        </tr>
     </template>
     <template id="staff-load-attendance-4">
-        <tr><td colspan="6">正在讀取…</td></tr>
+        <tr>
+            <td colspan="6">正在讀取…</td>
+        </tr>
     </template>
     <template id="staff-render-departments">
         <div class="empty">目前沒有部門資料。</div>
     </template>
     <template id="staff-render-departments-2">
-        <button class="btn second" data-department-disable="" data-bind-data-department-disable="data-department-disable">停用</button>
+        <button class="btn second" data-department-disable=""
+            data-bind-data-department-disable="data-department-disable">停用</button>
     </template>
     <template id="staff-render-departments-3">
-        <article class="" data-bind-class="class"><div><b><!--slot:item-name--></b>
-        <small> <!--slot:item-staff_count--> 位在職員工<!--slot:item-is_active--></small></div>
-        <div class="btn-group"><button class="btn second" data-department-edit="" data-bind-data-department-edit="data-department-edit">編輯</button><!--slot:id-button--></div></article>
+        <article class="" data-bind-class="class">
+            <div><b><!--slot:item-name--></b>
+                <small> <!--slot:item-staff_count--> 位在職員工<!--slot:item-is_active--></small>
+            </div>
+            <div class="btn-group">
+                <button class="btn second" data-department-edit=""
+                    data-bind-data-department-edit="data-department-edit">編輯</button><!--slot:id-button-->
+            </div>
+        </article>
     </template>
     <template id="staff-render-departments-4">
         <option value="">請選擇部門</option>
@@ -305,27 +366,122 @@
         <option value="" data-bind-value="value"><!--slot:item-employee_id-->｜<!--slot:item-display_name--></option>
     </template>
     <template id="staff-render-staff-3">
-        <tr><td colspan="7" class="empty">目前沒有符合條件的員工資料。</td></tr>
+        <tr>
+            <td colspan="7" class="empty">目前沒有符合條件的員工資料。</td>
+        </tr>
     </template>
     <template id="staff-render-staff-4">
         <tr class="" data-bind-class="class" data-select="" data-bind-data-select="data-select" tabindex="0">
-        <td><!--slot:item-employee_id--></td>
-        <td><span class="staff-name-cell"><img src="" data-bind-src="src" alt=""><b><!--slot:item-display_name--></b></span></td>
-        <td><!--slot:item-department--></td><td><!--slot:item-position--></td><td><!--slot:item-gender--></td><td><!--slot:item-age--></td>
-        <td><span class="" data-bind-class="class-2"><!--slot:item-is_active--></span></td></tr>
+            <td><!--slot:item-employee_id--></td>
+            <td>
+                <span class="staff-name-cell">
+                    <img src="" data-bind-src="src" alt=""><b><!--slot:item-display_name--></b>
+                </span>
+            </td>
+            <td><!--slot:item-department--></td>
+            <td><!--slot:item-position--></td>
+            <td><!--slot:item-gender--></td>
+            <td><!--slot:item-age--></td>
+            <td>
+                <span class="" data-bind-class="class-2"><!--slot:item-is_active--></span>
+            </td>
+        </tr>
     </template>
     <template id="staff-render-organization">
         <div class="empty">尚未建立部門</div>
     </template>
     <template id="staff-render-organization-2">
-        <button class="" data-bind-class="class" type="button" data-department="" data-bind-data-department="data-department">
-        <span><!--slot:department-name--></span><em><!--slot:count--> 人</em></button>
+        <button class="" data-bind-class="class" type="button" data-department=""
+            data-bind-data-department="data-department">
+            <span><!--slot:department-name--></span>
+            <em><!--slot:count--> 人</em>
+        </button>
     </template>
     <template id="staff-render-organization-3">
         <button class="" data-bind-class="class" type="button" data-department="">
-        <span>銀盾共同體</span><em><!--slot:companystaff-length-->人</em></button>
+            <span>銀盾共同體</span>
+            <em><!--slot:companystaff-length-->人</em>
+        </button>
         <div class="organization-branches"><!--slot:empty-div--></div>
     </template>
+
+    <template id="staff-review">
+        <div class="empty">目前沒有符合條件的待審事項。</div>
+    </template>
+
+    <template id="staff-review-2">
+        <p><!--slot:activity-message--></p>
+    </template>
+
+    <template id="staff-review-3">
+        <div class="activity-item">
+            <b><!--slot:actor_role-admin--></b><!--slot:message-p--><small><!--slot:activity-created_at--></small>
+        </div>
+    </template>
+
+    <template id="staff-review-5">
+        <button class="" data-bind-class="class" data-category="">全部事件</button>
+    </template>
+
+    <template id="staff-review-6">
+        <button class="" data-bind-class="class" data-category=""
+            data-bind-data-category="data-category"><!--slot:category--></button>
+    </template>
+
+    <template id="staff-review-7">
+        <button class="" data-bind-class="class" data-employee="">
+            <span class="staff-review-avatar">ALL</span>
+            <div>
+                <b>全部員工</b>
+                <small>顯示所有待審事件</small>
+            </div>
+            <em><!--slot:submissions-length--></em>
+        </button>
+    </template>
+
+    <template id="staff-review-8">
+        <button class="" data-bind-class="class" data-employee="" data-bind-data-employee="data-employee"><img src=""
+                data-bind-src="src" alt="">
+            <div>
+                <b><!--slot:item-employee_id-->｜<!--slot:item-display_name--></b>
+                <small><!--slot:item-department-->&nbsp;·&nbsp;<!--slot:item-position--></small>
+            </div>
+            <em><!--slot:employee_id-0--></em>
+        </button>
+    </template>
+
+    <template id="staff-review-event">
+        <article class="staff-review-event-card submission-card">
+            <header><b data-review-title></b><span class="tag" data-review-state></span></header>
+            <p data-review-number></p>
+            <p class="public-article-text" data-review-body></p>
+            <footer>
+                <span data-review-author></span>
+                <span data-review-time></span>
+            </footer>
+            <details>
+                <summary>歷程</summary>
+                <div class="activity-list" data-review-history></div>
+            </details>
+            <form class="staff-review-form" data-review-form>
+                <label class="field">
+                    <span>審核意見</span>
+                    <textarea name="message" rows="2" maxlength="2000"></textarea>
+                </label>
+                <div class="actions">
+                    <button class="btn" type="submit" value="審核通過">核准</button>
+                    <button class="btn second" type="submit" value="要求補件">要求補件</button>
+                    <button class="btn red" type="submit" value="已退回">退回</button>
+                </div>
+            </form>
+            <div class="actions" data-finalize-controls hidden>
+                <button class="btn red" type="button" data-finalize="delete">永久刪除（不可逆）</button>
+                <button class="btn second" type="button" data-finalize="archive">永久封存（不可逆）</button>
+            </div>
+            <p data-review-result role="status"></p>
+        </article>
+    </template>
+
 </body>
 
 </html>

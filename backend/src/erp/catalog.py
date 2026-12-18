@@ -22,9 +22,10 @@ def resource(value: str) -> str:
     return value
 
 
-def records(kind: str, public: bool = False) -> list[dict[str, Any]]:
+def records(kind: str, public: bool = False, admin: bool = False) -> list[dict[str, Any]]:
     """公開查詢只提供已發布且分類啟用的資料。"""
-    return data._fetch(f"catalog.{resource(kind)}.{'public' if public else 'list'}")
+    mode = "public" if public else "admin" if admin and kind == "announcements" else "list"
+    return data._fetch(f"catalog.{resource(kind)}.{mode}")
 
 
 def validate(kind: str, payload: dict[str, Any]) -> dict[str, Any]:
@@ -51,7 +52,7 @@ def validate(kind: str, payload: dict[str, Any]) -> dict[str, Any]:
     return item
 
 
-def save(kind: str, payload: dict[str, Any]) -> dict[str, Any]:
+def save(kind: str, payload: dict[str, Any], employee_id: str = "") -> dict[str, Any]:
     """以交易儲存主檔，圖片先用隨機檔名避免覆蓋既有商品圖片。"""
     item = validate(kind, payload)
     creating = not item["no"]
@@ -67,6 +68,9 @@ def save(kind: str, payload: dict[str, Any]) -> dict[str, Any]:
                 raise ValueError(str(exc).replace("員工照片", "商品圖片")) from exc
         with data.connect(read_only=False, autocommit=False) as db:
             cursor = db.cursor()
+            if kind == "announcements" and not creating:
+                from . import lifecycle
+                lifecycle.require_active(cursor, kind, item["no"])
             old = None if creating else cursor.execute(f"catalog.{kind}.lock", item["no"]).fetchone()
             if not creating and not old:
                 raise ValueError("資料已不存在，請重新整理")
@@ -87,6 +91,8 @@ def save(kind: str, payload: dict[str, Any]) -> dict[str, Any]:
             values.extend([item["is_active"], item["remark"]])
             if creating:
                 cursor.execute(f"catalog.{kind}.insert", item["no"], *values)
+                if kind == "announcements":
+                    cursor.execute("lifecycle.announcements.insert", item["no"], employee_id or None)
             else:
                 cursor.execute(f"catalog.{kind}.update", *values, item["no"])
             db.commit()
@@ -104,6 +110,8 @@ def save(kind: str, payload: dict[str, Any]) -> dict[str, Any]:
 def delete(kind: str, no: str) -> dict[str, str]:
     """分類仍有商品時禁止刪除，避免連帶刪除商品。"""
     resource(kind)
+    if kind == "announcements":
+        raise ValueError("公告須先作廢，再由管理員確認永久刪除或封存")
     no = user_input._text(no, "編號", 50)
     try:
         with data.connect(read_only=False, autocommit=False) as db:

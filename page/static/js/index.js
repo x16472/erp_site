@@ -7,9 +7,11 @@ import {
     from './api.js';
 import { ContactForm } from "./index/contact-form.js";
 import { loadPublicCatalog } from "./index/public-catalog.js";
+import { PublicQuickMenu } from './index/quick-menu.js';
 class IndexController {
     constructor() {
         this.initialized = false;
+        this.overviewLoaded = false;
         this.closeMenu = this.closeMenu.bind(this);
         this.renderStaff = this.renderStaff.bind(this);
         this.loadStaff = this.loadStaff.bind(this);
@@ -41,18 +43,7 @@ class IndexController {
                 controller.menuButton.focus();
             }
         });
-        apiData('/api/public').then(data => {
-            const settings = data.settings;
-            document.body.dataset.theme = settings.theme;
-            controller.heroTitle.textContent = settings.hero_title;
-            controller.heroSubtitle.textContent = settings.hero_subtitle;
-            controller.announcement.textContent = settings.announcement;
-            view.replace(controller.publicStats, view.list(data.stats.map(item =>
-                view.create('index-init-3', { "item-value": formatNumber(item.value), "item-label": item.label })), ''));
-        }).catch(error => {
-            controller.announcement.textContent = error.message;
-            view.replace(controller.publicStats, view.create('index-init-2'))
-        });
+        controller.refreshOverview();
         ContactForm.init();
         loadPublicCatalog();
         apiData('/api/staff/departments').then(items => {
@@ -64,6 +55,54 @@ class IndexController {
             view.replace(controller.staffGrid, view.create('index-init', { "error-message": error.message }))
         });
         controller.departmentFilter.onchange = controller.loadStaff;
+        new PublicQuickMenu(document.getElementById('publicQuickTools')).init();
+        controller.startOverviewRefresh();
+    }
+
+    startOverviewRefresh() {
+        const refresh = () => {
+            if (!document.hidden) this.refreshOverview();
+        };
+        const start = () => {
+            clearInterval(this.overviewTimer);
+            this.overviewTimer = setInterval(refresh, 15000);
+        };
+        start();
+        window.addEventListener('focus', refresh);
+        document.addEventListener('visibilitychange', refresh);
+        window.addEventListener('pagehide', () => clearInterval(this.overviewTimer));
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) { start(); refresh(); }
+        });
+    }
+
+    async refreshOverview() {
+        if (this.overviewPending) return;
+        this.overviewPending = true;
+        try {
+            const data = await apiData('/api/public', { cache: 'no-store' });
+            this.renderOverview(data);
+            this.overviewLoaded = true;
+            this.publicStats.removeAttribute('data-stale');
+            this.publicStats.title = '顯示目前公開的公告與商品，每 15 秒更新。';
+        } catch (error) {
+            if (!this.overviewLoaded) {
+                this.announcement.textContent = error.message;
+                view.replace(this.publicStats, view.create('index-init-2'));
+            }
+            this.publicStats.dataset.stale = 'true';
+            this.publicStats.title = '統計更新失敗，保留上次資料並自動重試。';
+        } finally { this.overviewPending = false; }
+    }
+
+    renderOverview(data) {
+        document.body.dataset.theme = data.settings.theme;
+        this.heroTitle.textContent = data.settings.hero_title;
+        this.heroSubtitle.textContent = data.settings.hero_subtitle;
+        this.announcement.textContent = data.settings.announcement;
+        view.replace(this.publicStats, view.list(data.stats.map(item => view.create('index-init-3', {
+            'item-value': formatNumber(item.value), 'item-label': item.label,
+        }))));
     }
 
     closeMenu() {

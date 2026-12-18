@@ -2,6 +2,7 @@ import { TemplateView } from "./api/template-view.js";
 const view = new TemplateView();
 
 import { bindTabs } from './panel.js';
+import { StaffReviewQueue } from './staff/review-queue.js';
 import { apiData, bindAdminAccess, bindImageFallbacks } from './api.js';
 
 class StaffController {
@@ -62,6 +63,7 @@ class StaffController {
         controller.departmentList = document.querySelector('#departmentList');
         controller.departmentStatus = document.querySelector('#departmentStatus');
         controller.resetDepartment = document.querySelector('#resetDepartment');
+        controller.reviewQueue = new StaffReviewQueue();
         controller.csrf = '';
         controller.staffItems = [];
         controller.departmentItems = [];
@@ -309,7 +311,7 @@ class StaffController {
         controller.loginShell.hidden = true; controller.staffConsole.hidden = false;
         controller.csrf = session.csrf; controller.adminName.textContent = session.username;
         controller.apiState.textContent = '管理員已登入'; controller.apiState.classList.add('ok');
-        await Promise.all([controller.loadDepartments(), controller.loadStaff(), controller.loadAttendance()])
+        await Promise.all([controller.loadDepartments(), controller.loadStaff(), controller.loadAttendance(), controller.reviewQueue.load(session)])
     }
 
     async loadAttendance() {

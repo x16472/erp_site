@@ -252,7 +252,7 @@ export const IpMask = {
             this.get(id).required = true;
         });
         this.get('formError').className = 'error-note';
-        form.lastElementChild.className = 'card-actions';
+        // form.lastElementChild.className = 'card-actions';
         form.querySelector('[type="submit"]').className = 'btn';
         ['f2Button', 'resetButton', 'copyButton', 'clearLogsButton'].forEach(id => {
             this.get(id).className = 'btn second';
@@ -285,7 +285,7 @@ export const IpMask = {
         this.get('splitSearch').parentElement.className = 'card-head';
         this.get('splitError').className = 'error-note';
         this.get('splitEmpty').className = 'empty';
-        reference.lastElementChild.textContent = '選取列為目前使用的遮罩。一般網段扣除網路與廣播位址；/31 可用於點對點連線，/32 代表單一主機。';
+        // reference.lastElementChild.textContent = '選取列為目前使用的遮罩。一般網段扣除網路與廣播位址；/31 可用於點對點連線，/32 代表單一主機。';
         const log = createElement('pre', '', '[SYSTEM] 計算器已就緒。已載入預設範例：203.204.103.97 / 24。');
         log.id = 'logBox';
         log.setAttribute('role', 'log');
@@ -295,7 +295,7 @@ export const IpMask = {
         this.get('logBox').replaceWith(logScroll);
         logScroll.append(log);
         this.get('clearLogsButton').type = 'button';
-        canvas.lastElementChild.textContent = 'IP 網段、遮罩計算器';
+        // canvas.lastElementChild.textContent = 'IP 網段、遮罩計算器';
 
         const oldModal = this.get('f2Modal');
         const dialog = createElement('dialog', 'portal-card');
@@ -663,7 +663,7 @@ export const IpMask = {
         const lines = [
             ['序號', '網路位址', '遮罩', '第一個可用主機', '最後一個可用主機', '廣播位址', '可用主機數'],
             ...rows.map(row => [row.index + 1, IPv4.toString(row.network), `/${split.plan.newPrefix}`,
-                IPv4.toString(row.first), IPv4.toString(row.last), IPv4.toString(row.broadcast), row.usable]),
+            IPv4.toString(row.first), IPv4.toString(row.last), IPv4.toString(row.broadcast), row.usable]),
         ];
         const text = lines.map(cells => cells.join('\t')).join('\n');
         try {

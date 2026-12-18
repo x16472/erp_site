@@ -76,12 +76,13 @@
                                             <th scope="col">公司</th>
                                             <th scope="col">問題類別</th>
                                             <th scope="col">建立時間</th>
+                                            <th scope="col">狀態</th>
                                             <th scope="col">操作</th>
                                         </tr>
                                     </thead>
                                     <tbody data-records aria-busy="true">
                                         <tr>
-                                            <td colspan="6" class="empty">正在載入資料…</td>
+                                            <td colspan="7" class="empty">正在載入資料…</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -96,6 +97,7 @@
                             <div class="staff-detail-title">
                                 <h3>明細與編輯</h3><span data-mode>等待驗證</span>
                             </div>
+                            <p data-record-author></p>
                             <label class="field"><span>單號／編號（儲存後由系統產生）</span><input data-key readonly
                                     aria-readonly="true"></label>
                             <fieldset class="form-grid record-fields" disabled>
@@ -183,7 +185,8 @@
                             <p data-status role="status" aria-live="polite"></p>
                             <div class="actions">
                                 <button class="btn" type="submit" data-save disabled>新增資料</button>
-                                <button class="btn red" type="button" data-delete hidden>刪除資料</button>
+                                <button class="btn red" type="button" data-delete hidden>永久刪除</button>
+                                <button class="btn red" type="button" data-void hidden>作廢資料</button>
                             </div>
                         </form>
                     </div>
@@ -194,12 +197,13 @@
                             <td data-column="company"></td>
                             <td data-column="topic"></td>
                             <td data-column="created_at"></td>
+                            <td data-column="record_status"></td>
                             <td><button class="btn second" type="button" data-open>開啟明細</button></td>
                         </tr>
                     </template>
                     <template data-empty-row>
                         <tr>
-                            <td colspan="6" class="empty">目前沒有符合條件的資料。</td>
+                            <td colspan="7" class="empty">目前沒有符合條件的資料。</td>
                         </tr>
                     </template>
                 </section>

@@ -60,7 +60,7 @@
     "read_only": true
   },
   "domain.public_overview.3": {
-    "sql": "SELECT COUNT_BIG(*) AS [count] FROM dbo.Company_TrainingDocument WHERE is_active=1",
+    "sql": "SELECT COUNT_BIG(*) AS [count] FROM dbo.Announcements t LEFT JOIN dbo.AnnouncementStates w ON w.AnnouncementNo=t.AnnouncementNo WHERE t.IsActive=1 AND COALESCE(w.IsVoid,0)=0 AND COALESCE(w.IsArchived,0)=0",
     "dynamic": 0,
     "read_only": true
   },
@@ -300,7 +300,7 @@
     "read_only": true
   },
   "domain.add_operation.1": {
-    "sql": "INSERT dbo.Company_OperationSubmission\n                (submission_id,operation_date,campus_code,category_code,quantity,note,submitted_by)\n                OUTPUT inserted.submitted_at\n                VALUES (?,?,?,?,?,?,?)",
+    "sql": "INSERT dbo.Company_OperationSubmission\n                (submission_id,operation_date,campus_code,category_code,quantity,note,submitted_by,status)\n                OUTPUT inserted.submitted_at\n                VALUES (?,?,?,?,?,?,?,N'待審核')",
     "dynamic": 0,
     "read_only": false
   },
@@ -310,7 +310,7 @@
     "read_only": false
   },
   "domain._operation_submissions.1": {
-    "sql": "SELECT o.submission_id AS id,o.operation_date AS [date],o.campus_code AS campus,\n               o.category_code AS category,o.quantity AS [count],o.note,o.status,o.submitted_at,\n               o.submitted_by,s.display_name AS submitted_by_name,s.department AS submitted_by_department\n        FROM dbo.Company_OperationSubmission o\n        LEFT JOIN dbo.Company_Staff s ON s.employee_id=o.submitted_by\n        WHERE (?=N'' OR o.submitted_by=?)\n        ORDER BY o.submitted_at DESC",
+    "sql": "SELECT o.SheetNo AS id,o.SheetDate AS [date],o.CampusCode AS campus,o.CategoryNo AS category,o.Quantity AS [count],o.SubmissionNote AS note,\nCASE WHEN w.IsVoid=1 THEN N'作廢' ELSE o.ReviewStatus END AS status,o.SubmittedAt AS submitted_at,o.EmployeeNo AS submitted_by,s.EmployeeName AS submitted_by_name,s.DepartmentNo AS submitted_by_department,\nCOALESCE(w.IsVoid,0) AS is_void,COALESCE(w.IsArchived,0) AS is_archived,w.VoidedByNo AS voided_by,w.VoidedAt AS voided_at\nFROM dbo.OperationSubmissions o LEFT JOIN dbo.OperationStates w ON w.OperationSubmissionId=o.Id LEFT JOIN dbo.Employees s ON s.EmployeeNo=o.EmployeeNo\nWHERE (?=N'' OR o.EmployeeNo=?) AND COALESCE(w.IsArchived,0)=0 ORDER BY o.SubmittedAt DESC",
     "dynamic": 0,
     "read_only": true
   },
@@ -810,12 +810,12 @@
     "read_only": false
   },
   "crm.list": {
-    "sql": "SELECT SheetNo,ContactName,CompanyName,Topic,CreateTime,COUNT(*) OVER() AS TotalCount FROM dbo.CustomerInquiries WHERE (?=N'' OR Topic=?) AND (?=N'' OR CHARINDEX(?,ContactName)>0 OR CHARINDEX(?,CompanyName)>0 OR CHARINDEX(?,SheetNo)>0) ORDER BY CreateTime DESC,Id DESC OFFSET ? ROWS FETCH NEXT 30 ROWS ONLY",
+    "sql": "SELECT c.SheetNo,c.ContactName,c.CompanyName,c.Topic,c.CreateTime,w.CreatedByNo AS created_by,e.EmployeeName AS created_by_name,COALESCE(w.IsVoid,0) AS is_void,COALESCE(w.IsArchived,0) AS is_archived,w.VoidedByNo AS voided_by,w.VoidedAt AS voided_at,COUNT(*) OVER() AS TotalCount FROM dbo.CustomerInquiries c LEFT JOIN dbo.InquiryStates w ON w.CustomerInquiryId=c.Id LEFT JOIN dbo.Employees e ON e.EmployeeNo=w.CreatedByNo WHERE COALESCE(w.IsArchived,0)=0 AND (?=N'' OR c.Topic=?) AND (?=N'' OR CHARINDEX(?,c.ContactName)>0 OR CHARINDEX(?,c.CompanyName)>0 OR CHARINDEX(?,c.SheetNo)>0) ORDER BY c.CreateTime DESC,c.Id DESC OFFSET ? ROWS FETCH NEXT 30 ROWS ONLY",
     "dynamic": 0,
     "read_only": true
   },
   "crm.detail": {
-    "sql": "SELECT SheetNo,ContactName,CompanyName,Topic,CreateTime,Phone,Email,Salutation,SocialPlatform,SocialAccount,ContactPeriod,Region,InquiryText FROM dbo.CustomerInquiries WHERE SheetNo=?",
+    "sql": "SELECT c.SheetNo,c.ContactName,c.CompanyName,c.Topic,c.CreateTime,c.Phone,c.Email,c.Salutation,c.SocialPlatform,c.SocialAccount,c.ContactPeriod,c.Region,c.InquiryText,w.CreatedByNo AS created_by,e.EmployeeName AS created_by_name,COALESCE(w.IsVoid,0) AS is_void,COALESCE(w.IsArchived,0) AS is_archived,w.VoidedByNo AS voided_by,w.VoidedAt AS voided_at FROM dbo.CustomerInquiries c LEFT JOIN dbo.InquiryStates w ON w.CustomerInquiryId=c.Id LEFT JOIN dbo.Employees e ON e.EmployeeNo=w.CreatedByNo WHERE c.SheetNo=? AND COALESCE(w.IsArchived,0)=0",
     "dynamic": 0,
     "read_only": true
   },
@@ -865,12 +865,12 @@
     "read_only": false
   },
   "catalog.announcements.list": {
-    "sql": "SELECT t.AnnouncementNo AS [no],t.AnnouncementTitle AS [title],t.AnnouncementText AS [body],t.IsActive AS is_active,t.Remark AS remark,t.CreateTime AS created_at FROM dbo.Announcements t ORDER BY t.Id DESC",
+    "sql": "SELECT t.AnnouncementNo AS [no],t.AnnouncementTitle AS [title],t.AnnouncementText AS [body],t.IsActive AS is_active,t.Remark AS remark,t.CreateTime AS created_at,w.CreatedByNo AS created_by,e.EmployeeName AS created_by_name,COALESCE(w.IsVoid,0) AS is_void,COALESCE(w.IsArchived,0) AS is_archived,w.VoidedByNo AS voided_by,w.VoidedAt AS voided_at FROM dbo.Announcements t LEFT JOIN dbo.AnnouncementStates w ON w.AnnouncementNo=t.AnnouncementNo LEFT JOIN dbo.Employees e ON e.EmployeeNo=w.CreatedByNo WHERE COALESCE(w.IsArchived,0)=0 ORDER BY t.Id DESC",
     "dynamic": 0,
     "read_only": true
   },
   "catalog.announcements.public": {
-    "sql": "SELECT t.AnnouncementNo AS [no],t.AnnouncementTitle AS [title],t.AnnouncementText AS [body],t.IsActive AS is_active,t.CreateTime AS created_at FROM dbo.Announcements t WHERE t.IsActive=1 ORDER BY t.Id DESC",
+    "sql": "SELECT t.AnnouncementNo AS [no],t.AnnouncementTitle AS [title],t.AnnouncementText AS [body],t.IsActive AS is_active,t.CreateTime AS created_at FROM dbo.Announcements t LEFT JOIN dbo.AnnouncementStates w ON w.AnnouncementNo=t.AnnouncementNo WHERE t.IsActive=1 AND COALESCE(w.IsVoid,0)=0 AND COALESCE(w.IsArchived,0)=0 ORDER BY t.Id DESC",
     "dynamic": 0,
     "read_only": true
   },
@@ -963,5 +963,115 @@
     "sql": "SELECT TOP(1) p.ProductNo FROM dbo.Products p JOIN dbo.ProductCategories c ON c.CategoryNo=p.CategoryNo WHERE p.ImageFile=? AND p.IsActive=1 AND c.IsActive=1",
     "dynamic": 0,
     "read_only": true
+  },
+  "lifecycle.operations.lock": {
+    "sql": "SELECT o.Id,o.EmployeeNo,COALESCE(w.IsVoid,0),COALESCE(w.IsArchived,0),w.Id,o.CampusCode FROM dbo.OperationSubmissions o WITH (UPDLOCK,HOLDLOCK) LEFT JOIN dbo.OperationStates w WITH (UPDLOCK,HOLDLOCK) ON w.OperationSubmissionId=o.Id WHERE o.SheetNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.operations.insert": {
+    "sql": "INSERT dbo.OperationStates (OperationSubmissionId,VoidedByNo,ArchivedByNo) VALUES (?,NULL,NULL)",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.operations.void": {
+    "sql": "UPDATE w SET IsVoid=1,VoidedByNo=?,VoidedAt=SYSUTCDATETIME() FROM dbo.OperationStates w JOIN dbo.OperationSubmissions o ON w.OperationSubmissionId=o.Id WHERE o.SheetNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.operations.archive": {
+    "sql": "UPDATE w SET IsArchived=1,ArchivedByNo=?,ArchivedAt=SYSUTCDATETIME() FROM dbo.OperationStates w JOIN dbo.OperationSubmissions o ON w.OperationSubmissionId=o.Id WHERE o.SheetNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.operations.delete-state": {
+    "sql": "DELETE w FROM dbo.OperationStates w JOIN dbo.OperationSubmissions o ON w.OperationSubmissionId=o.Id WHERE o.SheetNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.announcements.lock": {
+    "sql": "SELECT o.Id,w.CreatedByNo,COALESCE(w.IsVoid,0),COALESCE(w.IsArchived,0),w.Id FROM dbo.Announcements o WITH (UPDLOCK,HOLDLOCK) LEFT JOIN dbo.AnnouncementStates w WITH (UPDLOCK,HOLDLOCK) ON w.AnnouncementNo=o.AnnouncementNo WHERE o.AnnouncementNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.announcements.insert": {
+    "sql": "INSERT dbo.AnnouncementStates (AnnouncementNo,CreatedByNo,VoidedByNo,ArchivedByNo) VALUES (?,?,NULL,NULL)",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.announcements.void": {
+    "sql": "UPDATE w SET IsVoid=1,VoidedByNo=?,VoidedAt=SYSUTCDATETIME() FROM dbo.AnnouncementStates w JOIN dbo.Announcements o ON w.AnnouncementNo=o.AnnouncementNo WHERE o.AnnouncementNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.announcements.archive": {
+    "sql": "UPDATE w SET IsArchived=1,ArchivedByNo=?,ArchivedAt=SYSUTCDATETIME() FROM dbo.AnnouncementStates w JOIN dbo.Announcements o ON w.AnnouncementNo=o.AnnouncementNo WHERE o.AnnouncementNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.announcements.delete-state": {
+    "sql": "DELETE w FROM dbo.AnnouncementStates w JOIN dbo.Announcements o ON w.AnnouncementNo=o.AnnouncementNo WHERE o.AnnouncementNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.inquiries.lock": {
+    "sql": "SELECT o.Id,w.CreatedByNo,COALESCE(w.IsVoid,0),COALESCE(w.IsArchived,0),w.Id FROM dbo.CustomerInquiries o WITH (UPDLOCK,HOLDLOCK) LEFT JOIN dbo.InquiryStates w WITH (UPDLOCK,HOLDLOCK) ON w.CustomerInquiryId=o.Id WHERE o.SheetNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.inquiries.insert": {
+    "sql": "INSERT dbo.InquiryStates (CustomerInquiryId,CreatedByNo,VoidedByNo,ArchivedByNo) VALUES (?,?,NULL,NULL)",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.inquiries.void": {
+    "sql": "UPDATE w SET IsVoid=1,VoidedByNo=?,VoidedAt=SYSUTCDATETIME() FROM dbo.InquiryStates w JOIN dbo.CustomerInquiries o ON w.CustomerInquiryId=o.Id WHERE o.SheetNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.inquiries.archive": {
+    "sql": "UPDATE w SET IsArchived=1,ArchivedByNo=?,ArchivedAt=SYSUTCDATETIME() FROM dbo.InquiryStates w JOIN dbo.CustomerInquiries o ON w.CustomerInquiryId=o.Id WHERE o.SheetNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "lifecycle.inquiries.delete-state": {
+    "sql": "DELETE w FROM dbo.InquiryStates w JOIN dbo.CustomerInquiries o ON w.CustomerInquiryId=o.Id WHERE o.SheetNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "operations.scope.list": {
+    "sql": "SELECT o.SheetNo AS id,o.SheetDate AS [date],o.CampusCode AS campus,o.CategoryNo AS category,o.Quantity AS [count],o.SubmissionNote AS note,\nCASE WHEN w.IsVoid=1 THEN N'作廢' ELSE o.ReviewStatus END AS status,o.SubmittedAt AS submitted_at,o.EmployeeNo AS submitted_by,s.EmployeeName AS submitted_by_name,\nCOALESCE(w.IsVoid,0) AS is_void,COALESCE(w.IsArchived,0) AS is_archived,w.VoidedByNo AS voided_by,w.VoidedAt AS voided_at\nFROM dbo.OperationSubmissions o LEFT JOIN dbo.OperationStates w ON w.OperationSubmissionId=o.Id LEFT JOIN dbo.Employees s ON s.EmployeeNo=o.EmployeeNo\nWHERE COALESCE(w.IsArchived,0)=0 AND (?=N'*' OR o.CampusCode IN (?,?)) ORDER BY o.SubmittedAt DESC",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "lifecycle.announcements.queue": {
+    "sql": "SELECT N'announcements' AS resource,o.AnnouncementNo AS record_no,o.AnnouncementTitle AS title,o.AnnouncementText AS body,w.CreatedByNo AS submitted_by,e.EmployeeName AS submitted_by_name,w.VoidedAt AS voided_at,v.EmployeeName AS voided_by_name FROM dbo.Announcements o JOIN dbo.AnnouncementStates w ON w.AnnouncementNo=o.AnnouncementNo LEFT JOIN dbo.Employees e ON e.EmployeeNo=w.CreatedByNo LEFT JOIN dbo.Employees v ON v.EmployeeNo=w.VoidedByNo WHERE w.IsVoid=1 AND COALESCE(w.IsArchived,0)=0 ORDER BY w.VoidedAt DESC",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "lifecycle.inquiries.queue": {
+    "sql": "SELECT N'inquiries' AS resource,o.SheetNo AS record_no,o.ContactName AS title,o.InquiryText AS body,w.CreatedByNo AS submitted_by,e.EmployeeName AS submitted_by_name,w.VoidedAt AS voided_at,v.EmployeeName AS voided_by_name FROM dbo.CustomerInquiries o JOIN dbo.InquiryStates w ON w.CustomerInquiryId=o.Id LEFT JOIN dbo.Employees e ON e.EmployeeNo=w.CreatedByNo LEFT JOIN dbo.Employees v ON v.EmployeeNo=w.VoidedByNo WHERE w.IsVoid=1 AND COALESCE(w.IsArchived,0)=0 ORDER BY w.VoidedAt DESC",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "catalog.announcements.admin": {
+    "sql": "SELECT t.AnnouncementNo AS [no],t.AnnouncementTitle AS [title],t.AnnouncementText AS [body],t.IsActive AS is_active,t.Remark AS remark,t.CreateTime AS created_at,w.CreatedByNo AS created_by,e.EmployeeName AS created_by_name,COALESCE(w.IsVoid,0) AS is_void,COALESCE(w.IsArchived,0) AS is_archived,w.VoidedByNo AS voided_by,w.VoidedAt AS voided_at FROM dbo.Announcements t LEFT JOIN dbo.AnnouncementStates w ON w.AnnouncementNo=t.AnnouncementNo LEFT JOIN dbo.Employees e ON e.EmployeeNo=w.CreatedByNo ORDER BY t.Id DESC",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "domain.public_overview.4": {
+    "sql": "SELECT COUNT_BIG(*) AS [count] FROM dbo.Products p JOIN dbo.ProductCategories c ON c.CategoryNo=p.CategoryNo WHERE p.IsActive=1 AND c.IsActive=1",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "lifecycle.inquiries.link": {
+    "sql": "INSERT dbo.InquiryStates (CustomerInquiryId,CreatedByNo,VoidedByNo,ArchivedByNo) SELECT Id,?,NULL,NULL FROM dbo.CustomerInquiries WHERE SheetNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "operations.voided": {
+    "sql": "INSERT dbo.Company_OperationActivity (submission_id,action_type,message,actor_employee_id,actor_role) VALUES (?,N'VOIDED',N'發表者或資訊部申請作廢',?,N'employee')",
+    "dynamic": 0,
+    "read_only": false
   }
 }

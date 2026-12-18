@@ -1,6 +1,6 @@
 # Jenkins 與 OMV Alpine 容器部署
 
-核對日期：2026-12-18。
+核對日期：2026-12-19。
 
 ## 架構
 
@@ -149,6 +149,14 @@ curl --fail --show-error http://127.0.0.1:8080/api/health
 
 ## 目前前端目錄對發布的影響
 
-Dockerfile 的 runtime 階段使用 `COPY page/ ./page/`，會一起包含各頁 HTML template、`static/js/api/`、`crm/`、`index/`、`exam/`、`mis/`、`workflow/`、`game/` 及 `static/png/`。現有流程不需要新增前端套件安裝或打包階段；本輪依目前檔案說明此行為，未調整 Pipeline。
+Dockerfile 的 runtime 階段使用 `COPY page/ ./page/`，會一起包含各頁 HTML template、`static/js/api/`、`crm/`、`index/`、`exam/`、`mis/`、`staff/`、`workflow/`、`game/` 及 `static/png/`。現有流程不需要新增前端套件安裝或打包階段；本輪依目前檔案說明此行為，未調整 Pipeline。
 
 GitHub 推送時需包含原始碼已引用的新子目錄與配對 HTML；本機尚未納入提交的檔案不會被 Jenkins checkout 取得。發布後需檢查瀏覽器載入 template-view.js、各頁分支、Go／Python module Worker 與 Go WASM 是否成功。`/api/health` 與目前 Go vet／映像建置流程不會自動驗證這些瀏覽器流程；完整路徑見 [前端版面](../../page/docs/frontend-layout.md)。
+
+## 作廢／封存版本的發布相依（2026-12-19）
+
+目前工作區新增 lifecycle.py、staff/review-queue.js、mis/catalog-maintenance.js、index/quick-menu.js 與對應樣式／圖片。Dockerfile 已整批複製 backend/src/ 與 page/，無須為新模組新增複製指令，但 Jenkins 只能取得已提交推送的檔案。
+
+更新前另由維運核對 Company 的 OperationStates、AnnouncementStates、InquiryStates 及相關主檔。Pipeline 不套用 DDL，正常啟動也不補建狀態表；健康 API 通過不代表公開諮詢新增、公告查詢、部門日報授權或永久處置已驗收。Go 內嵌查詢與 Python／前端須同版本更新，回復舊映像亦不回復業務狀態與資料。
+
+本輪只更新文件，保留 Jenkinsfile、Compose 與 Dockerfile；先前的 Compose 正規化、Shell／Python 語法與掛載案例是歷史紀錄，本輪未重跑，也未連線 OMV 或 Jenkins。

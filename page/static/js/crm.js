@@ -23,19 +23,21 @@ class CrmController {
         state.classList.add('ok');
         document.getElementById('apiEmployeeid').textContent = `驗證成功：${this.session.employee.employee_id}`;
         document.getElementById('crmScope').textContent = this.canEdit
-            ? '資訊部：可新增、查閱、修改及刪除全部諮詢。'
-            : '可新增及查閱全部諮詢；只有資訊部可修改或刪除。';
+            ? '資訊部可新增、查閱、更正及作廢諮詢；永久刪除或封存須由管理員確認。'
+            : '可新增及查閱全部諮詢，並作廢本人建立的資料；資訊部可更正與作廢。';
     }
 
     createEditor() {
         this.editor = new RecordEditor(document.getElementById('crmEditor'), {
             canEdit: this.canEdit,
+            canDelete: false,
+            canVoid: item => Boolean(item && (this.canEdit || item.created_by === this.session.employee.employee_id)),
             serverPaging: true,
-            renderers: { created_at: item => this.localTime(item.created_at) },
+            renderers: { created_at: item => this.localTime(item.created_at), record_status: item => item.is_void ? '作廢' : '已受理' },
             load: values => apiData(`/api/crm/inquiries?${new URLSearchParams(values)}`),
             detail: no => apiData(`/api/crm/inquiry?sheet_no=${encodeURIComponent(no)}`).then(item => ({ ...item, consent: true })),
             save: payload => employeeRequest(this.session, '/api/crm/inquiry', payload),
-            remove: sheet_no => employeeRequest(this.session, '/api/crm/inquiry/delete', { sheet_no }),
+            void: record_no => employeeRequest(this.session, '/api/records/void', { resource: 'inquiries', record_no }),
             onSelect: item => this.renderContact(item),
         });
     }

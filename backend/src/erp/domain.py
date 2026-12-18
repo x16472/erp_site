@@ -261,7 +261,8 @@ def public_overview() -> dict[str, Any]:
         "stats": [
             {"label": "專業成員", "value": int(_fetch('domain.public_overview.1')[0]["count"])},
             {"label": "營運部門", "value": int(_fetch('domain.public_overview.2')[0]["count"])},
-            {"label": "營運SOP", "value": int(_fetch('domain.public_overview.3')[0]["count"])},
+            {"label": "總公告數量", "value": int(_fetch('domain.public_overview.3')[0]["count"])},
+            {"label": "總商品數量", "value": int(_fetch('domain.public_overview.4')[0]["count"])},
         ],
     }
 
@@ -624,23 +625,19 @@ def employee_operation_submissions(employee_id: str) -> list[dict[str, Any]]:
     return _operation_submissions(employee_id)
 
 
-def edit_operation(payload: dict[str, Any], employee_id: str, delete: bool = False) -> dict[str, str]:
+def edit_operation(payload: dict[str, Any], employee_id: str) -> dict[str, str]:
     """資訊部更正日報後重新送審，保留原提交者與既有活動紀錄。"""
     from . import input as user_input
 
     sheet_no = user_input._text(payload.get("id"), "日報單號", 50)
-    item = None if delete else user_input.validate_operation(payload)
+    item = user_input.validate_operation(payload)
     try:
         with connect(read_only=False, autocommit=False) as db:
             cursor = db.cursor()
-            if not cursor.execute('domain.review_operation.1', sheet_no).fetchone():
-                raise ValueError("找不到指定營運日報")
-            if delete:
-                cursor.execute('operations.activities.delete', sheet_no)
-                cursor.execute('operations.delete', sheet_no)
-            else:
-                cursor.execute('operations.update', item["date"], item["campus"], item["category"], item["count"], item["note"], sheet_no)
-                cursor.execute('operations.edited', sheet_no, employee_id)
+            from . import lifecycle
+            lifecycle.require_active(cursor, "operations", sheet_no)
+            cursor.execute('operations.update', item["date"], item["campus"], item["category"], item["count"], item["note"], sheet_no)
+            cursor.execute('operations.edited', sheet_no, employee_id)
             db.commit()
         return {"id": sheet_no}
     except database.Error as exc:
@@ -653,6 +650,8 @@ def review_operation(item: dict[str, str], reviewer_id: str) -> dict[str, Any]:
     try:
         with connect(read_only=False, autocommit=False) as db:
             cursor = db.cursor()
+            from . import lifecycle
+            lifecycle.require_active(cursor, "operations", item["id"])
             row = cursor.execute('domain.review_operation.1', item["id"]).fetchone()
             if not row:
                 raise ValueError("找不到指定營運日報")
@@ -667,11 +666,15 @@ def review_operation(item: dict[str, str], reviewer_id: str) -> dict[str, Any]:
         raise DatabaseUnavailable("營運日報審閱失敗。") from exc
 
 
-def reply_operation(item: dict[str, str], employee_id: str) -> dict[str, Any]:
+def reply_operation(item: dict[str, str], employee_id: str, employee: dict[str, Any] | None = None) -> dict[str, Any]:
     """驗證日報歸屬與補件狀態後記錄員工回覆。"""
     try:
         with connect(read_only=False, autocommit=False) as db:
             cursor = db.cursor()
+            from . import lifecycle
+            locked = lifecycle.require_active(cursor, "operations", item["id"])
+            if employee is not None:
+                lifecycle.require_campus(employee, locked[5])
             row = cursor.execute('domain.reply_operation.1', item["id"], employee_id).fetchone()
             if not row:
                 raise ValueError("找不到可回覆的營運日報")

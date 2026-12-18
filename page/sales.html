@@ -34,7 +34,7 @@
                 <span class="top-kicker">Daily&nbsp;Report</span>
                 <nav class="admin-tabs" id="salesTabs">
                     <button class="active" data-panel="dailyReportPanel">營運日報</button>
-                    <button data-panel="blogPanel">公告維護</button>
+                    <button data-panel="announcementPanel">公告維護</button>
                     <button data-panel="productPanel">商品維護</button>
                 </nav>
                 <span class="api-state" id="apiState">檢查登入狀態</span>
@@ -67,7 +67,7 @@
                                             <option value="要求補件">要求補件</option>
                                             <option value="員工已回覆">員工已回覆</option>
                                             <option value="審核通過">審核通過</option>
-                                            <option value="已退回">已退回</option>
+                                            <option value="已退回">已退回</option><option value="作廢">作廢</option>
                                         </select>
                                     </label>
                                     <label class="field">
@@ -108,6 +108,7 @@
                             </section>
                             <form class="record-detail-pane">
                                 <div class="staff-detail-title"><h3>明細與編輯</h3><span data-mode>等待驗證</span></div>
+                                <p data-record-author></p>
                                 <label class="field"><span>單號／編號（儲存後由系統產生）</span><input data-key readonly aria-readonly="true"></label>
                                 <fieldset class="form-grid record-fields" disabled>
                                     <label class="field">
@@ -151,7 +152,8 @@
                                 <p data-status role="status" aria-live="polite"></p>
                                 <div class="actions">
                                     <button class="btn" type="submit" data-save disabled>新增資料</button>
-                                    <button class="btn red" type="button" data-delete hidden>刪除資料</button>
+                                    <button class="btn red" type="button" data-delete hidden>永久刪除</button>
+                                    <button class="btn red" type="button" data-void hidden>作廢資料</button>
                                 </div>
                             </form>
                         </div>
@@ -171,12 +173,12 @@
                         </template>
                     </section>
                 </section>
-                <section class="admin-panel" id="blogPanel">
+                <section class="admin-panel" id="announcementPanel">
                     <section class="record-editor" id="announcementEditor" data-record-key="no">
                         <div class="card-head">
                             <div>
                                 <h2>公告維護</h2>
-                                <p>可新增資料；資訊部可修改與刪除。勾選發布／啟用後才會顯示於官網。</p>
+                                <p>所有員工可新增公告；發表後只能由發表者或資訊部作廢，公告編輯及永久刪除由管理員處理。</p>
                             </div>
                             <div class="actions">
                                 <button class="btn" type="button" data-new disabled>新增</button>
@@ -198,11 +200,11 @@
                                     <table class="data-table staff-directory-table">
                                         <thead><tr>
                                             <th scope="col">公告標題</th>
-                                            <th scope="col">狀態</th>
+                                            <th scope="col">狀態</th><th scope="col">發表者</th>
                                             <th scope="col">操作</th>
                                         </tr></thead>
                                         <tbody data-records aria-busy="true">
-                                            <tr><td colspan="3" class="empty">正在載入資料…</td></tr>
+                                            <tr><td colspan="4" class="empty">正在載入資料…</td></tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -214,6 +216,7 @@
                             </section>
                             <form class="record-detail-pane">
                                 <div class="staff-detail-title"><h3>明細與編輯</h3><span data-mode>等待驗證</span></div>
+                                <p data-record-author></p>
                                 <label class="field"><span>單號／編號（儲存後由系統產生）</span><input data-key readonly aria-readonly="true"></label>
                                 <fieldset class="form-grid record-fields" disabled>
                                     <label class="field">
@@ -237,19 +240,20 @@
                                 <p data-status role="status" aria-live="polite"></p>
                                 <div class="actions">
                                     <button class="btn" type="submit" data-save disabled>新增資料</button>
-                                    <button class="btn red" type="button" data-delete hidden>刪除資料</button>
+                                    <button class="btn red" type="button" data-delete hidden>永久刪除</button>
+                                    <button class="btn red" type="button" data-void hidden>作廢資料</button>
                                 </div>
                             </form>
                         </div>
                         <template data-record-row>
                             <tr>
                                 <td data-column="title"></td>
-                                <td data-column="is_active"></td>
+                                <td data-column="is_active"></td><td data-column="created_by_name"></td>
                                 <td><button class="btn second" type="button" data-open>開啟明細</button></td>
                             </tr>
                         </template>
                         <template data-empty-row>
-                            <tr><td colspan="3" class="empty">目前沒有符合條件的資料。</td></tr>
+                            <tr><td colspan="4" class="empty">目前沒有符合條件的資料。</td></tr>
                         </template>
                     </section>
                     <a class="btn second" href="index.html#service-1" target="_blank" rel="noopener">官網檢視公告</a>
@@ -259,7 +263,7 @@
                         <div class="card-head">
                             <div>
                                 <h2>商品分類維護</h2>
-                                <p>可新增資料；資訊部可修改與刪除。勾選發布／啟用後才會顯示於官網。</p>
+                                <p>營運部與資訊部可新增及編輯，其他部門唯讀；永久刪除請由管理員至 MIS 商品管理處理。</p>
                             </div>
                             <div class="actions">
                                 <button class="btn" type="button" data-new disabled>新增</button>
@@ -316,7 +320,8 @@
                                 <p data-status role="status" aria-live="polite"></p>
                                 <div class="actions">
                                     <button class="btn" type="submit" data-save disabled>新增資料</button>
-                                    <button class="btn red" type="button" data-delete hidden>刪除資料</button>
+                                    <button class="btn red" type="button" data-delete hidden>永久刪除</button>
+                                    <button class="btn red" type="button" data-void hidden>作廢資料</button>
                                 </div>
                             </form>
                         </div>
@@ -335,7 +340,7 @@
                         <div class="card-head">
                             <div>
                                 <h2>商品維護</h2>
-                                <p>可新增資料；資訊部可修改與刪除。勾選發布／啟用後才會顯示於官網。</p>
+                                <p>營運部與資訊部可新增及編輯，其他部門唯讀；永久刪除請由管理員至 MIS 商品管理處理。</p>
                             </div>
                             <div class="actions">
                                 <button class="btn" type="button" data-new disabled>新增</button>
@@ -419,7 +424,8 @@
                                 <p data-status role="status" aria-live="polite"></p>
                                 <div class="actions">
                                     <button class="btn" type="submit" data-save disabled>新增資料</button>
-                                    <button class="btn red" type="button" data-delete hidden>刪除資料</button>
+                                    <button class="btn red" type="button" data-delete hidden>永久刪除</button>
+                                    <button class="btn red" type="button" data-void hidden>作廢資料</button>
                                 </div>
                             </form>
                         </div>

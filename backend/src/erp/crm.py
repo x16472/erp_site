@@ -27,10 +27,13 @@ def _dto(row: dict[str, Any]) -> dict[str, Any]:
     for source, target in (("CreateTime", "created_at"),):
         if source in row:
             result[target] = data._json_value(row[source])
+    for field in ("created_by", "created_by_name", "is_void", "is_archived", "voided_by", "voided_at"):
+        if field in row:
+            result[field] = data._json_value(row[field])
     return result
 
 
-def submit(item: dict[str, Any]) -> dict[str, str]:
+def submit(item: dict[str, Any], employee_id: str = "") -> dict[str, str]:
     """UUID4 單號搭配唯一限制、請求鎖與內容雜湊，重送回傳原受理結果。"""
     fingerprint = hashlib.sha256(json.dumps(item, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     for attempt in range(3):
@@ -47,6 +50,7 @@ def submit(item: dict[str, Any]) -> dict[str, str]:
                 cursor.execute("crm.insert", sheet_no, item["request_id"], fingerprint,
                                *(item[field] for field in ("contact_name", "company", "salutation", "phone", "email",
                                   "social_platform", "social_account", "contact_period", "region", "topic", "message", "consent_version")))
+                cursor.execute("lifecycle.inquiries.link", employee_id or None, sheet_no)
                 db.commit()
             return {"sheet_no": sheet_no, "status": "已受理"}
         except data.database.IntegrityError as exc:
@@ -84,17 +88,17 @@ def detail(sheet_no: str) -> dict[str, Any]:
     return result
 
 
-def save(payload: dict[str, Any]) -> dict[str, str]:
+def save(payload: dict[str, Any], employee_id: str = "") -> dict[str, str]:
     """員工建檔與資訊部更正沿用公開表單的欄位驗證。"""
     sheet_no = user_input._text(payload.get("sheet_no"), "諮詢單號", 50, False)
     item = user_input.validate_contact({**payload, "request_id": payload.get("request_id") or str(uuid.uuid4())})
     if not sheet_no:
-        return submit(item)
+        return submit(item, employee_id)
     try:
         with data.connect(read_only=False, autocommit=False) as db:
             cursor = db.cursor()
-            if not cursor.execute("crm.edit.lock", sheet_no).fetchone():
-                raise ValueError("找不到諮詢單")
+            from . import lifecycle
+            lifecycle.require_active(cursor, "inquiries", sheet_no)
             cursor.execute("crm.update", *(item[field] for field in (
                 "contact_name", "company", "salutation", "phone", "email", "social_platform",
                 "social_account", "contact_period", "region", "topic", "message")), sheet_no)
@@ -102,18 +106,3 @@ def save(payload: dict[str, Any]) -> dict[str, str]:
         return {"sheet_no": sheet_no}
     except data.database.Error as exc:
         raise data.DatabaseUnavailable("諮詢資料儲存失敗") from exc
-
-
-def delete(sheet_no: str) -> dict[str, str]:
-    """刪除前確認單號仍存在，不變動公開表單的驗證流程。"""
-    sheet_no = user_input._text(sheet_no, "諮詢單號", 50)
-    try:
-        with data.connect(read_only=False, autocommit=False) as db:
-            cursor = db.cursor()
-            if not cursor.execute("crm.edit.lock", sheet_no).fetchone():
-                raise ValueError("找不到諮詢單")
-            cursor.execute("crm.delete", sheet_no)
-            db.commit()
-        return {"sheet_no": sheet_no}
-    except data.database.Error as exc:
-        raise data.DatabaseUnavailable("諮詢資料刪除失敗") from exc

@@ -16,7 +16,10 @@ export const PromptTool = {
             fi.click();
         };
         dz.ondragover = e => e.preventDefault();
-        dz.ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
+        dz.ondrop = e => {
+            e.preventDefault();
+            load(e.dataTransfer.files[0]);
+        };
         fi.onchange = e => {
             load(e.target.files[0]);
             fi.value = '';

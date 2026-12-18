@@ -1,10 +1,12 @@
 # Go 後端與 Python gRPC
 
-核對日期：2026-12-18。
+核對日期：2026-12-19。
 
 `backend/cmd/erp/main.go` 是唯一服務入口，`page/tools/go-playground/playground_js_wasm.go` 僅供瀏覽器 WASM 工具。舊 backend/app.py 的 HTTP 服務由 Go 取代；API 業務轉移至 backend/src/erp/api.py、domain.py，其他文件／影音／輸入模組一併搬到 backend/src/erp。backend/data.py 的 SQL 驅動與 DDL 已由 database/data.go 與 database 腳本取代。
 
 Go 提供頁面白名單、靜態檔案邊界檢查、HTTP 限流、請求大小與期限；API 的方法、路徑、標頭與本文透過 protobuf 傳給 Python。重複 Set-Cookie 逐筆保留，目前 Secure 旗標只依 Go 收到的請求是否具有 TLS（`r.TLS != nil`）設定；反向代理以 HTTP 轉送時不會自動加入 Secure。GET、POST、DELETE 沿用既有契約，工作階段與 CSRF 驗證仍由 Python 業務層執行。
+
+`api.Handler.do_POST` 使用 Python 3.11 `match-case` 區分公開、登入登出、員工寫入與管理員寫入。員工及管理員路由分別集中驗證後傳入 `_post_employee`、`_post_admin`，兩者同置於 api.py，例外統一由 POST 入口轉為原有 HTTP 回應。相同的法遵／實務作答及舊員工刪除路徑使用 OR pattern 合併。DELETE 路由、管理員帳密結果及員工登入模式也使用 `match-case`；輸入及權限的單一條件仍以提前回傳限制。各分支使用當地建立的變數或明確傳入的工作階段，不依賴其他路由的賦值。
 
 HTTP 預設只監聽 `127.0.0.1`。直接提供 HTTPS 時設定 `--host`、`--port`、`--tls-cert` 與 `--tls-key`；憑證與私鑰也可透過 `ERP_TLS_CERT`、`ERP_TLS_KEY` 指定，最低支援 TLS 1.2。由 Cloudflare Tunnel 等反向代理提供 HTTPS 時，使用 `--tls-proxy` 或 `ERP_TLS_PROXY=1` 明確允許非回送位址的 HTTP 監聽，並以容器網路或防火牆隔離後端埠；程式不依據用戶端傳入的轉送標頭判定信任。HTTP 監聽衝突與 TLS 憑證錯誤會在資料庫工作前回報。
 
@@ -37,7 +39,7 @@ Go 停止時先停止背景 SOP 同步與長時間同步請求，取消其資料
 
 模擬考建立時透過 Go 資料庫層取得 SQL Server UTC 快照，明確寫入開始與到期時間；讀取題組及儲存答案也以 SQL Server UTC 判斷期限。API 回傳帶時區的 expires_at 與 server_time，前端以單調時鐘倒數並每 60 秒重新校時，不以瀏覽器本機日期直接判斷到期。已交卷的題組仍依原規則提供檢討，未交卷不揭露答案。
 
-GET /api/operations/categories 提供員工可填報的資料庫類別，與既有員工驗證一致。日報與個人紀錄分開載入，提交成功後即使紀錄刷新失敗，也保留成功訊息；使用者可重新整理，避免重複送出。
+GET /api/operations/categories 提供員工可填報的資料庫類別，與既有員工驗證一致。日報選項與授權據點清單分開載入，提交成功後即使紀錄刷新失敗，也保留成功訊息；使用者可重新整理，避免重複送出。
 
 ## SOP 查閱與題庫編號
 
@@ -50,7 +52,7 @@ GET /api/operations/categories 提供員工可填報的資料庫類別，與既�
 
 ## 官網諮詢與 CRM
 
-CRM 支援公開接收、員工建檔／查閱及資訊部更正／刪除，後續由電話／郵件聯繫。後端驗證公開表單與四位驗證碼 token，以交易鎖、RequestId 唯一限制及內容雜湊防重；請求與受理編號使用獨立 UUID4。不提供指派、處理狀態、回覆或聯繫歷程。內部更正不改 SheetNo、建立時間及原 RequestHash，刪除會移除接收主檔；不是恢復舊的 /api/crm/update 追蹤流程。詳見 [CRM 接收文件](crm.md)。
+CRM 支援公開接收、員工建檔／查閱及資訊部更正及發表者／資訊部作廢，後續由電話／郵件聯繫。後端驗證公開表單與四位驗證碼 token，以交易鎖、RequestId 唯一限制及內容雜湊防重；請求與受理編號使用獨立 UUID4。不提供指派、處理狀態、回覆或聯繫歷程。內部更正不改 SheetNo、建立時間及原 RequestHash，管理員在作廢後確認永久刪除才移除接收主檔；不是恢復舊的 /api/crm/update 追蹤流程。詳見 [CRM 接收文件](crm.md)。
 
 ## SOP 上傳與 SQLite 例外
 
@@ -64,9 +66,9 @@ CRM 支援公開接收、員工建檔／查閱及資訊部更正／刪除，後�
 
 ## 營運、公告與商品的員工權限
 
-新增的內部維護 API 為 `/api/operations/records`、`/api/operations/record`、`/api/operations/record/delete`、`/api/catalog`、`/api/catalog/save`、`/api/catalog/delete`、`/api/crm/inquiry`、`/api/crm/inquiry/delete`。所有內部寫入驗證員工及員工 CSRF；更正／刪除再驗證當下員工主檔部門為「資訊部」，不用 MIS 管理員 session 替代。
+目前員工維護使用 `/api/operations/records`、`/api/operations/record`、`/api/catalog`、`/api/catalog/save`、`/api/crm/inquiry` 與 `/api/records/void`。員工寫入驗證員工及員工 CSRF；日報／諮詢更正限資訊部，作廢限發表者與資訊部。公告既有內容由 MIS 管理員編輯；商品／分類員工寫入限營運部、資訊部，管理員另有完整 CRUD。舊員工刪除路由均回傳 403。
 
-一般員工只讀自己的日報，但可讀全部 CRM 與公告／分類／商品維護清單。日報更正保留提交者及活動，回到待審核；刪除日報會一併刪除該單活動。CRM 更正／刪除與營運審閱是不同流程。
+日報依目前部門的據點授權查詢，但可讀全部 CRM 與公告／分類／商品維護清單。日報更正保留提交者及活動，回到待審核；日報與諮詢／公告作廢後，交由 staff 待審佇列的管理員永久刪除或封存。管理員日報刪除一併刪除活動，封存後不可恢復或再修改。
 
 公開 `/api/catalog/public` 僅提供已發布公告、啟用分類及已發布商品，`/api/catalog/image?name=...` 對未登入讀者檢查圖片是否正被公開商品引用。商品圖實際由 catalog.py 寫入 `data/product-images/`；Compose 額外的 `/app/page/static/product-images` volume 不會自動接收這些檔案。
 
@@ -77,3 +79,13 @@ CRM 支援公開接收、員工建檔／查閱及資訊部更正／刪除，後�
 目前前端依頁面分為 `page/static/js/index/`、`exam/`、`mis/`、`crm/`、`workflow/` 與 `game/`；共用範本工具在 `api/template-view.js`，HTTP／CSRF 工具仍在 api.js。部分介面從 HTML template 複製，另有直接使用 DOM API 的動態表格與型別表單；後端仍只提供資料與靜態資源，不負責在 API 回應中產生這些 HTML。
 
 只調整靜態頁面與 JavaScript 時，本機／systemd 可同步配對的 page/ 檔案後重新載入瀏覽器，不需因此重新編譯 Go；容器的 page/ 由 Dockerfile 複製進映像，須建置並更新網站容器。若同時改動 Go 或內嵌查詢，仍依前述方式重新編譯。前端重構沒有新增 Python HTTP 入口，也沒有改變私有 gRPC 邊界。
+
+## 作廢服務與管理端分派
+
+`backend/src/erp/lifecycle.py` 集中據點授權、狀態鎖定、作廢、永久刪除／封存及待審清單。日報清單以部門據點篩選，並非只取作者自己的紀錄；作廢另驗證作者或資訊部。更正、回覆、審核在原交易檢查有效狀態，封存不可復原。
+
+管理端 GET /api/admin/review-queue 提供 staff 待審資料；GET /api/admin/maintenance 供 MIS 維護，公告包含封存資料。POST /api/admin/records/finalize 接受 confirmed=true 與 delete/archive；POST /api/admin/maintenance/save、delete 提供公告／分類／商品維護。這些寫入走 _post_admin，使用與員工綁定的管理員工作階段及管理員 CSRF，不能用員工 CSRF 代替。
+
+CreateTables.sql 目前另定義 OperationStates、AnnouncementStates、InquiryStates；查詢仍由 Go 內嵌 queries.json，Python 不執行建表。2026-12-19 文件核對沒有編譯 Go、啟動 Python、建立狀態表或驗證正式資料庫交易。
+
+`GET /api/operations/mine` 是個人紀錄入口：先套用目前部門據點與封存篩選，再只回傳登入員工本人的日報；與 `/api/operations/records` 的據點內全部日報清單不同。

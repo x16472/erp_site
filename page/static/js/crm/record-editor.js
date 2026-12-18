@@ -34,6 +34,7 @@ export class RecordEditor {
         this.refreshButton = find('[data-refresh]');
         this.saveButton = find('[data-save]');
         this.deleteButton = find('[data-delete]');
+        this.voidButton = find('[data-void]');
         this.previousButton = find('[data-prev]');
         this.nextButton = find('[data-next]');
         this.pager = find('[data-pager]');
@@ -70,17 +71,33 @@ export class RecordEditor {
         this.nextButton.addEventListener('click', () => this.changePage(1));
         this.form.addEventListener('submit', event => this.submit(event));
         this.deleteButton.addEventListener('click', () => this.deleteRecord());
+        this.voidButton?.addEventListener('click', () => this.voidRecord());
         this.imageControl?.addEventListener('change', () => this.previewImage());
         window.addEventListener('pagehide', () => this.releasePreview());
     }
 
+    allowed(name, fallback = false) {
+        const permission = this.config[name] ?? fallback;
+        return typeof permission === 'function' ? Boolean(permission(this.current)) : Boolean(permission);
+    }
+
+    canSave() {
+        if (this.current?.is_void || this.current?.is_archived) return false;
+        return this.current ? this.allowed('canEdit') : this.allowed('canCreate', true);
+    }
+
     updatePermissions() {
-        const readOnly = Boolean(this.current && !this.config.canEdit);
+        const readOnly = !this.canSave();
         this.fieldset.disabled = this.busy || readOnly;
         this.saveButton.hidden = readOnly;
         this.saveButton.disabled = this.busy;
-        this.deleteButton.hidden = !this.current || !this.config.canEdit;
+        this.deleteButton.hidden = !this.current || this.current.is_archived || !this.config.remove || !this.allowed('canDelete', this.config.canEdit);
         this.deleteButton.disabled = this.busy;
+        if (this.voidButton) {
+            this.voidButton.hidden = !this.current || this.current.is_void || this.current.is_archived || !this.allowed('canVoid');
+            this.voidButton.disabled = this.busy;
+        }
+        this.newButton.hidden = !this.allowed('canCreate', true);
         this.newButton.disabled = this.refreshButton.disabled = this.busy;
         this.filters.querySelectorAll('input, select, button').forEach(control => {
             control.disabled = this.busy;
@@ -89,7 +106,9 @@ export class RecordEditor {
         this.nextButton.disabled = this.busy || !this.hasNextPage;
         this.rows.querySelectorAll('button').forEach(button => { button.disabled = this.busy; });
         this.saveButton.textContent = this.current ? '儲存修改' : '新增資料';
-        this.mode.textContent = this.current ? (readOnly ? '唯讀明細' : '編輯資料') : '新增資料';
+        this.mode.textContent = this.current?.is_archived ? '已永久封存' : this.current?.is_void ? '已作廢，等待管理員處置' : this.current ? (readOnly ? '唯讀明細' : '編輯資料') : readOnly ? '唯讀' : '新增資料';
+        const author = this.root.querySelector('[data-record-author]');
+        if (author) author.textContent = this.current ? `發表者：${this.current.created_by_name || this.current.submitted_by_name || this.current.created_by || this.current.submitted_by || '未記錄'}` : '';
     }
 
     createRequestId() {
@@ -294,7 +313,7 @@ export class RecordEditor {
 
     async submit(event) {
         event.preventDefault();
-        if (this.busy || (this.current && !this.config.canEdit)) return;
+        if (this.busy || !this.canSave()) return;
         this.busy = true;
         this.updatePermissions();
         this.status.textContent = '儲存中…';
@@ -309,7 +328,7 @@ export class RecordEditor {
     }
 
     async deleteRecord() {
-        if (this.busy || !this.current || !this.config.canEdit) return;
+        if (this.busy || !this.current || this.current.is_archived || !this.config.remove || !this.allowed('canDelete', this.config.canEdit)) return;
         if (!confirm(`確定刪除 ${this.current[this.key]}？刪除後無法復原。`)) return;
         this.busy = true;
         this.updatePermissions();
@@ -323,6 +342,24 @@ export class RecordEditor {
             this.updatePermissions();
         }
         if (deleted) await this.afterWrite(undefined, '資料已刪除');
+    }
+
+    async voidRecord() {
+        if (this.busy || !this.current || this.current.is_void || this.current.is_archived || !this.allowed('canVoid')) return;
+        const key = this.current[this.key];
+        if (!confirm(`確定作廢 ${key}？內容將鎖定並送交管理員決定永久刪除或封存。`)) return;
+        this.busy = true;
+        this.updatePermissions();
+        let saved = false;
+        try {
+            await this.config.void(key);
+            saved = true;
+        } catch (error) { this.status.textContent = `作廢失敗：${error.message}`; }
+        finally {
+            this.busy = false;
+            this.updatePermissions();
+        }
+        if (saved) await this.afterWrite(key, '資料已作廢，等待管理員處置');
     }
 
     async afterWrite(selectedKey, message) {

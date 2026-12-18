@@ -789,3 +789,69 @@ BEGIN
     CREATE INDEX IX_Products_CategoryNo ON dbo.Products (CategoryNo);
 END;
 GO
+
+-- 作廢與封存狀態分表保存，不改動既有表的欄位順序或推定舊資料作者。
+IF OBJECT_ID(N'dbo.OperationStates', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.OperationStates (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        OperationSubmissionId INT NULL DEFAULT (0) CONSTRAINT UQ_OperationStates_OperationSubmissionId UNIQUE,
+        IsVoid BIT NULL DEFAULT (0),
+        VoidedByNo NVARCHAR(50) NULL DEFAULT (SPACE(0)),
+        VoidedAt DATETIME2 NULL,
+        IsArchived BIT NULL DEFAULT (0),
+        ArchivedByNo NVARCHAR(50) NULL DEFAULT (SPACE(0)),
+        ArchivedAt DATETIME2 NULL,
+        Remark NVARCHAR(250) NULL DEFAULT (SPACE(0)),
+        CreateTime DATETIME2 NULL DEFAULT (GETDATE()),
+        CONSTRAINT CK_OperationStates_Archive CHECK (IsArchived=0 OR IsVoid=1)
+    );
+    ALTER TABLE dbo.OperationStates ADD CONSTRAINT FK_OperationStates_OperationSubmissionId FOREIGN KEY (OperationSubmissionId) REFERENCES dbo.OperationSubmissions (Id);
+    ALTER TABLE dbo.OperationStates ADD CONSTRAINT FK_OperationStates_VoidedByNo FOREIGN KEY (VoidedByNo) REFERENCES dbo.Employees (EmployeeNo);
+    ALTER TABLE dbo.OperationStates ADD CONSTRAINT FK_OperationStates_ArchivedByNo FOREIGN KEY (ArchivedByNo) REFERENCES dbo.Employees (EmployeeNo);
+END;
+GO
+IF OBJECT_ID(N'dbo.AnnouncementStates', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.AnnouncementStates (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        AnnouncementNo NVARCHAR(50) NULL DEFAULT (SPACE(0)) CONSTRAINT UQ_AnnouncementStates_AnnouncementNo UNIQUE,
+        CreatedByNo NVARCHAR(50) NULL DEFAULT (SPACE(0)),
+        IsVoid BIT NULL DEFAULT (0),
+        VoidedByNo NVARCHAR(50) NULL DEFAULT (SPACE(0)),
+        VoidedAt DATETIME2 NULL,
+        IsArchived BIT NULL DEFAULT (0),
+        ArchivedByNo NVARCHAR(50) NULL DEFAULT (SPACE(0)),
+        ArchivedAt DATETIME2 NULL,
+        Remark NVARCHAR(250) NULL DEFAULT (SPACE(0)),
+        CreateTime DATETIME2 NULL DEFAULT (GETDATE()),
+        CONSTRAINT CK_AnnouncementStates_Archive CHECK (IsArchived=0 OR IsVoid=1)
+    );
+    ALTER TABLE dbo.AnnouncementStates ADD CONSTRAINT FK_AnnouncementStates_AnnouncementNo FOREIGN KEY (AnnouncementNo) REFERENCES dbo.Announcements (AnnouncementNo);
+    ALTER TABLE dbo.AnnouncementStates ADD CONSTRAINT FK_AnnouncementStates_CreatedByNo FOREIGN KEY (CreatedByNo) REFERENCES dbo.Employees (EmployeeNo);
+    ALTER TABLE dbo.AnnouncementStates ADD CONSTRAINT FK_AnnouncementStates_VoidedByNo FOREIGN KEY (VoidedByNo) REFERENCES dbo.Employees (EmployeeNo);
+    ALTER TABLE dbo.AnnouncementStates ADD CONSTRAINT FK_AnnouncementStates_ArchivedByNo FOREIGN KEY (ArchivedByNo) REFERENCES dbo.Employees (EmployeeNo);
+END;
+GO
+IF OBJECT_ID(N'dbo.InquiryStates', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.InquiryStates (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        CustomerInquiryId INT NULL DEFAULT (0) CONSTRAINT UQ_InquiryStates_CustomerInquiryId UNIQUE,
+        CreatedByNo NVARCHAR(50) NULL DEFAULT (SPACE(0)),
+        IsVoid BIT NULL DEFAULT (0),
+        VoidedByNo NVARCHAR(50) NULL DEFAULT (SPACE(0)),
+        VoidedAt DATETIME2 NULL,
+        IsArchived BIT NULL DEFAULT (0),
+        ArchivedByNo NVARCHAR(50) NULL DEFAULT (SPACE(0)),
+        ArchivedAt DATETIME2 NULL,
+        Remark NVARCHAR(250) NULL DEFAULT (SPACE(0)),
+        CreateTime DATETIME2 NULL DEFAULT (GETDATE()),
+        CONSTRAINT CK_InquiryStates_Archive CHECK (IsArchived=0 OR IsVoid=1)
+    );
+    ALTER TABLE dbo.InquiryStates ADD CONSTRAINT FK_InquiryStates_CustomerInquiryId FOREIGN KEY (CustomerInquiryId) REFERENCES dbo.CustomerInquiries (Id);
+    ALTER TABLE dbo.InquiryStates ADD CONSTRAINT FK_InquiryStates_CreatedByNo FOREIGN KEY (CreatedByNo) REFERENCES dbo.Employees (EmployeeNo);
+    ALTER TABLE dbo.InquiryStates ADD CONSTRAINT FK_InquiryStates_VoidedByNo FOREIGN KEY (VoidedByNo) REFERENCES dbo.Employees (EmployeeNo);
+    ALTER TABLE dbo.InquiryStates ADD CONSTRAINT FK_InquiryStates_ArchivedByNo FOREIGN KEY (ArchivedByNo) REFERENCES dbo.Employees (EmployeeNo);
+END;
+GO

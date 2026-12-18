@@ -1,6 +1,6 @@
 # Golang Playground 維護說明
 
-核對日期：2026-12-18。
+核對日期：2026-12-19。
 
 工作面板第二分頁 `pl2` 為 Golang Playground，沿用 Python 分頁的上方編輯器、下方命令列與共用 CSS。根元素為 `golang_canvas`，控制項使用 `golang-` 前綴。
 
@@ -57,3 +57,7 @@ HTML 由 script.js 統一啟動 workflow.js；Worker 以 import.meta.url 解析�
 `script.js` → `workflow.js` → `workflow/canvas/golang.js` → 同目錄 `golang-worker.js`。控制器以 `new URL('./golang-worker.js', import.meta.url)` 建立 module Worker；Worker 再以 `new URL('../../../golang-runtime/', import.meta.url)` 找到 static/golang-runtime。移動 Worker 時不能沿用舊位置的兩層上溯路徑。
 
 目前 `GOLANG_BUILD` 為 `yaegi-0.16.1-go1.22.12-2`，用於 WASM／wasm_exec.js 查詢參數及 Cache Storage 名稱。這次目錄整理不代表已重建 WASM 或需要另裝 Go 套件；頁面框架仍在 workflow.html，工具的輸出主要以文字呈現，沒有透過 TemplateView 執行使用者的 Go 程式。
+
+## 2026-12-19 核對
+
+Go 仍位於 workflow.html 的 pl2，使用 workflow/canvas/golang.js 與同目錄 Worker；GOLANG_BUILD 仍為 yaegi-0.16.1-go1.22.12-2，WASM 從 ../../../golang-runtime/ 載入。新增官網快捷模組、staff 待審佇列及 MIS 商品管理沒有接管此工具，也沒有增加後端 Go 編譯 API。本輪未重建 WASM、下載執行資源或重新執行範例。

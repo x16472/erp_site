@@ -3,8 +3,9 @@ const view = new TemplateView();
 
 import { bindTabs } from './panel.js';
 import { AdventureEditor } from "./mis/adventure-editor.js";
+import { MisCatalogMaintenance } from './mis/catalog-maintenance.js';
 
-import { apiData, bindAdminAccess, bindImageFallbacks, formatNumber } from './api.js';
+import { apiData, bindAdminAccess, formatNumber } from './api.js';
 
 class MisController {
     constructor() {
@@ -16,7 +17,6 @@ class MisController {
         this.updatePreview = this.updatePreview.bind(this);
         this.renderCatalog = this.renderCatalog.bind(this);
         this.loadTable = this.loadTable.bind(this);
-        this.renderQueue = this.renderQueue.bind(this);
         this.renderTrainingTaxonomy = this.renderTrainingTaxonomy.bind(this);
         this.renderQuestionChapters = this.renderQuestionChapters.bind(this);
         this.renderQuestionFilterChapters = this.renderQuestionFilterChapters.bind(this);
@@ -39,12 +39,9 @@ class MisController {
         const controller = this;
         if (this.initialized) return;
         this.initialized = true;
+        controller.maintenance = new MisCatalogMaintenance();
         controller.csrf = '';
         controller.tables = [];
-        controller.staffItems = [];
-        controller.submissions = [];
-        controller.selectedEmployee = '';
-        controller.selectedCategory = '';
         controller.selectedTable = '';
         controller.currentPage = 1;
         controller.totalRows = 0;
@@ -73,11 +70,6 @@ class MisController {
         controller.pageInfo = document.querySelector('#pageInfo');
         controller.prevPage = document.querySelector('#prevPage');
         controller.nextPage = document.querySelector('#nextPage');
-        controller.submissionList = document.querySelector('#submissionList');
-        controller.staffList = document.querySelector('#staffList');
-        controller.queueFilters = document.querySelector('#queueFilters');
-        controller.queueTitle = document.querySelector('#queueTitle');
-        controller.queueCount = document.querySelector('#queueCount');
         controller.syncTraining = document.querySelector('#syncTraining');
         controller.syncStatus = document.querySelector('#syncStatus');
         controller.number = formatNumber;
@@ -166,35 +158,6 @@ class MisController {
         };
         controller.prevPage.onclick = () => controller.currentPage > 1 && controller.loadTable(controller.selectedTable, controller.currentPage - 1);
         controller.nextPage.onclick = () => controller.currentPage * controller.pageSize < controller.totalRows && controller.loadTable(controller.selectedTable, controller.currentPage + 1);
-        controller.staffList.onclick = event => {
-            const button = event.target.closest('[data-employee]');
-            if (!button) return;
-            controller.selectedEmployee = button.dataset.employee;
-            controller.selectedCategory = '';
-            controller.renderQueue()
-        };
-        controller.queueFilters.onclick = event => {
-            const button = event.target.closest('[data-category]');
-            if (!button) return;
-            controller.selectedCategory = button.dataset.category;
-            controller.renderQueue()
-        };
-        controller.submissionList.onsubmit = async event => {
-            const form = event.target.closest('[data-review-id]');
-            if (!form) return;
-            event.preventDefault();
-            const submitter = event.submitter;
-            try {
-                await controller.request('/api/admin/submission/review', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': controller.csrf },
-                    body: JSON.stringify({ id: form.dataset.reviewId, status: submitter.value, message: form.elements.message.value })
-                });
-                controller.submissions = await controller.request('/api/admin/submissions');
-                controller.renderQueue()
-            } catch (error) {
-                alert(error.message)
-            }
-        };
         controller.questionSubject.onchange = controller.renderQuestionChapters;
         controller.questionSubjectFilter.onchange = () => {
             controller.renderQuestionFilterChapters();
@@ -490,17 +453,16 @@ class MisController {
         controller.csrf = session.csrf;
         controller.apiState.textContent = '管理員已登入';
         controller.apiState.classList.add('ok');
-        controller.loadAdmin()
+        controller.loadAdmin();
+        controller.maintenance.load(session).catch(error => { controller.toast.textContent = error.message; controller.toast.classList.add('show'); });
         controller.loadUploadSettings().catch(error => { document.querySelector('#sopUploadStatus').textContent = error.message; });
     }
 
     async loadAdmin() {
         const controller = this;
         try {
-            const [settings, catalogData, submissionData, staff, documents, questionItems, answerItems, taxonomy] =
+            const [settings, catalogData, documents, questionItems, answerItems, taxonomy] =
                 await Promise.all([controller.request('/api/admin/settings'), controller.request('/api/admin/catalog'),
-                controller.request('/api/admin/submissions'),
-                controller.request('/api/admin/staff'),
                 controller.request('/api/admin/manuals/documents'),
                 controller.request('/api/admin/compliance/questions'),
                 controller.request('/api/admin/compliance/answers'),
@@ -509,13 +471,12 @@ class MisController {
             controller.settingsForm.hero_title.value = settings.hero_title;
             controller.settingsForm.hero_subtitle.value = settings.hero_subtitle;
             controller.settingsForm.announcement.value = settings.announcement || '';
-            controller.updatePreview(); controller.tables = catalogData; controller.staffItems = staff;
-            controller.submissions = submissionData; controller.operationsManuals = documents;
+            controller.updatePreview(); controller.tables = catalogData;
+            controller.operationsManuals = documents;
             controller.complianceQuestions = questionItems;
             controller.essayAnswers = answerItems;
             controller.trainingTaxonomy = taxonomy;
             controller.renderCatalog();
-            controller.renderQueue();
             controller.renderTrainingDocuments();
             controller.renderTrainingTaxonomy();
             controller.renderQuestions();
@@ -581,54 +542,7 @@ class MisController {
         }
     }
 
-    renderQueue() {
-        const controller = this;
-        const counts = new Map(); controller.submissions.forEach(item => {
-            if (item.submitted_by) counts.set(item.submitted_by,
-                (counts.get(item.submitted_by) || 0) + 1)
-        });
-        view.replace(controller.staffList, view.group(view.create('mis-render-queue-7', {
-            "class": "review-person " + (controller.selectedEmployee === '' ? 'active' : ''),
-            "submissions-length": controller.number(controller.submissions.length),
-        }), view.list(controller.staffItems.map(item => view.create('mis-render-queue-8', {
-            "class": "review-person " + (controller.selectedEmployee === item.employee_id ? 'active' : ''),
-            "data-employee": (item.employee_id),
-            "src": (item.photo_file ? `static/staff/${encodeURIComponent(item.photo_file)}` : 'static/png/appicon.png'),
-            "item-employee_id": item.employee_id,
-            "item-display_name": item.display_name,
-            "item-department": item.department,
-            "item-position": item.position,
-            "employee_id-0": controller.number(counts.get(item.employee_id) || 0),
-        })), '')));
-        bindImageFallbacks(controller.staffList);
-        const categories = [...new Set(controller.submissions.map(item => item.category))];
-        view.replace(controller.queueFilters, view.group(view.create('mis-render-queue-5', { "class": (controller.selectedCategory === '' ? 'active' : '') }), view.list(categories.map(category => view.create('mis-render-queue-6', {
-            "class": (controller.selectedCategory === category ? 'active' : ''),
-            "data-category": (category),
-            "category": category,
-        })), '')));
-        const employee = controller.staffItems.find(item => item.employee_id === controller.selectedEmployee);
-        const items = controller.submissions.filter(item => (!controller.selectedEmployee || item.submitted_by === controller.selectedEmployee) && (!controller.selectedCategory || item.category === controller.selectedCategory));
-        controller.queueTitle.textContent = `${employee ? `${employee.display_name}的` : ''}${controller.selectedCategory || '全部'}申請事件`;
-        controller.queueCount.textContent = `${controller.number(items.length)} 筆`;
-        view.replace(controller.submissionList, items.length ? view.list(items.map(item => view.create('mis-render-queue-4', {
-            "data-review-id": (item.id),
-            "item-category": item.category,
-            "item-campus": item.campus,
-            "item-status": item.status,
-            "item-date": item.date,
-            "item-count": controller.number(item.count),
-            "item-note": item.note || '無備註',
-            "item-submitted_by": item.submitted_by || '未記錄',
-            "item-submitted_by_name": item.submitted_by_name || '未記錄建立者',
-            "item-submitted_at": item.submitted_at,
-            "div-join": view.list(item.activities.map(activity => view.create('mis-render-queue-3', {
-                "actor_role-admin": activity.actor_role === 'admin' ? '管理員' : '員工',
-                "message-p": activity.message ? view.create('mis-render-queue-2', { "activity-message": activity.message }) : '',
-                "activity-created_at": activity.created_at,
-            })), ''),
-        })), '') : view.create('mis-render-queue'))
-    }
+
 
     renderTrainingTaxonomy() {
         const controller = this;

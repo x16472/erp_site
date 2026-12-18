@@ -11,7 +11,7 @@
     <script type="module" src="./static/js/script.js"></script>
 </head>
 
-<body data-page="index" class="public-body" data-theme="shield">
+<body data-page="index" class="public-body" data-theme="shield" id="publicTop">
     <div class="portal-shell">
         <header class="public-header">
             <a class="public-logo" href="/">
@@ -41,6 +41,22 @@
                 <button class="theme-toggle" type="button" data-theme-toggle aria-label="切換為深色模式"
                     aria-pressed="false">切換深色</button>
             </nav>
+            <div class="public-quick-tools" id="publicQuickTools">
+                <nav class="public-quick-menu" id="publicQuickMenu" aria-label="快捷導覽" hidden>
+                    <a href="#about">企業宗旨</a>
+                    <a href="#industries">產業據點</a>
+                    <a href="#service">服務內容</a>
+                    <a href="#service-1">社群公告</a>
+                    <a href="#service-2">商品介紹</a>
+                    <a href="#service-3">諮詢表單</a>
+                    <a href="#visit">聯絡我們</a>
+                    <a href="#team">專業團隊</a>
+                    <a href="home.html">員工入口</a>
+                </nav>
+                <button class="btn second" type="button" id="publicQuickToggle" aria-controls="publicQuickMenu"
+                    aria-expanded="false">快捷選單</button>
+                <button class="btn topbtn" type="button" data-public-top aria-label="回到頁首">Top</button>
+            </div>
         </header>
     </div>
     <main class="public-main">
@@ -53,6 +69,7 @@
                     <div class="actions">
                         <a class="btn red" href="#visit">商務合作</a>
                         <a class="btn second" href="#industries">探索旗下產業</a>
+                        <a class="btn second" href="#service-2">瀏覽商品介紹</a>
                     </div>
                 </div>
                 <div class="hero-stage">
@@ -60,7 +77,8 @@
                     <div class="public-stats" id="campus">
                         <div class="public-stat">專業成員</div>
                         <div class="public-stat">營運部門</div>
-                        <div class="public-stat">營運流程</div>
+                        <div class="public-stat">總公告數量</div>
+                        <div class="public-stat">總商品數量</div>
                     </div>
                 </div>
             </section>
@@ -110,7 +128,7 @@
                         <a href="https://home.gamer.com.tw/artwork.php?sn=3100618" target="_blank">
                             <h3>可可藝術沙龍</h3>
                         </a>
-                        <p>對外營運的藝術、餐飲與高端甜品事業，提供精緻商品及完整顧客體驗。</p>
+                        <p>對外營運的藝術、餐飲與高檔甜品事業，提供精緻商品及完整顧客體驗。</p>
                         <time>02&nbsp;·&nbsp;CocoaArtSalon</time>
                     </article>
                     <article class="sector-card">
@@ -280,10 +298,13 @@
                                     <button class="btn second" type="reset" id="contactRefresh">更新驗證題目</button>
                                 </li>
                                 <li>
-                                    <label><input type="checkbox" name="consent"
-                                            required>我同意提供上述聯絡資料，供營運團隊處理本次諮詢與聯繫使用。</label>
+                                    <label>
+                                        <input type="checkbox" name="consent" required>我同意提供上述聯絡資料，供營運團隊處理本次諮詢與聯繫使用。
+                                    </label>
                                     <p>資料僅供授權人員處理諮詢；如需更正或刪除，請透過下方聯絡方式告知受理編號。</p>
-                                    <label hidden>網站<input name="website" tabindex="-1" autocomplete="off"></label>
+                                    <label hidden>網站
+                                        <input name="website" tabindex="-1" autocomplete="off">
+                                    </label>
                                     <button class="btn" type="submit" id="submit_btn" disabled>送出諮詢</button>
                                     <p id="contactStatus" role="status"></p>
                                 </li>
@@ -350,11 +371,12 @@
     </template>
     <template id="index-render-staff-2">
         <article class="staff-card"><img src="" data-bind-src="src" alt="" data-bind-alt="alt">
-        <div>
-        <span><!--slot:item-department--></span>
-        <h3><!--slot:item-display_name--></h3>
-        <b><!--slot:item-position--></b><p><!--slot:item-traits--></p>
-        </div>
+            <div>
+                <span><!--slot:item-department--></span>
+                <h3><!--slot:item-display_name--></h3>
+                <b><!--slot:item-position--></b>
+                <p><!--slot:item-traits--></p>
+            </div>
         </article>
     </template>
     <template id="index-init-2">
@@ -362,7 +384,8 @@
     </template>
     <template id="index-init-3">
         <div class="public-stat"><b><!--slot:item-value--></b>
-        <span><!--slot:item-label--></span></div>
+            <span><!--slot:item-label--></span>
+        </div>
     </template>
 </body>
 <footer class="public-footer">

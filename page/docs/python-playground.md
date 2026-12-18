@@ -1,6 +1,6 @@
 # Python Playground 維護說明
 
-核對日期：2026-12-18。
+核對日期：2026-12-19。
 
 工作面板第三分頁使用 Pyodide 0.25.1，內含 CPython 3.11.3。程式在獨立 Web Worker 執行，無須安裝伺服器套件或修改主要後端。首次切到此分頁時才載入執行環境。
 
@@ -48,3 +48,7 @@ HTML 由 script.js 統一啟動 workflow.js；Worker 以 import.meta.url 解析�
 `script.js` → `workflow.js` → `workflow/canvas/python.js` → 同目錄 `python-worker.js`。控制器以 `new URL('./python-worker.js', import.meta.url)` 建立 module Worker，Worker 仍動態匯入 `https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.mjs`；搬移模組沒有改變 Pyodide、Cookie 名稱或套件快取版本。
 
 Python 編輯器與終端機結構仍在 workflow.html，主要以文字節點更新輸出，不依賴其他頁面的 TemplateView 範本來執行 Python。檢查載入失敗時，先區分本站 Worker 缺檔與 CDN／wheel 網路失敗；本輪只核對來源與引用，未實際下載或執行 Pyodide。
+
+## 2026-12-19 核對
+
+Python 仍位於 workflow.html 的 pl3，由 workflow/canvas/python.js 建立同目錄 module Worker，使用固定 Pyodide 0.25.1。staff／MIS 新管理模組與作廢流程不會改變瀏覽器 Python 套件、Cookie 或快取；終端機不是後端 Python 工作程序。本輪只核對檔案與引用，未下載 Pyodide、執行 pip 或重新驗收瀏覽器。

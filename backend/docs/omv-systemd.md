@@ -1,6 +1,6 @@
 # OMV 上以 systemd 執行網站
 
-核對日期：2026-12-18。
+核對日期：2026-12-19。
 
 此文件保留為主機直接執行的替代方案。2026-11-03 起主要部署改為 Alpine Linux 容器與 Cloudflare Tunnel，請見 [Jenkins 與 OMV 容器部署](jenkins-omv.md)；兩種方案不可同時占用 8080。
 
@@ -115,10 +115,16 @@ SOP 上傳只保存原檔，管理員另行同步，見 [SOP 上傳](sop-upload.
 
 ## 2026-12-18 營運與素材更新
 
-新增公告、分類、商品的結構仍位於 CreateTables.sql，既有庫須經維運核對後明確套用；一般啟動不會補建。資訊部可更正／刪除日報及 CRM，使用員工身分與員工 CSRF，不以 systemd 執行帳號或 MIS 登入代替部門驗證。
+新增公告、分類、商品的結構仍位於 CreateTables.sql，既有庫須經維運核對後明確套用；一般啟動不會補建。資訊部可更正日報及 CRM，作者或資訊部可作廢，使用員工身分與員工 CSRF；永久刪除／封存另由管理員工作階段與管理員 CSRF 驗證，不以 systemd 執行帳號代替應用權限。
 
 商品圖片固定存 `data/product-images`，直接部署時服務帳號需有其寫入權限，並與 SOP、題圖及 SQLite 分別備份。靜態素材搬到 `page/static/png/`，更新需包含新版 HTML／CSS／JavaScript 與 PNG／JPG，不只替換樣式表。詳見 [營運維護](sales-catalog.md)。
 
 本方案不使用 Compose 掛載檢查；主要 Jenkins 流程仍操作 OMV 上既有 Docker daemon。本次沒有變更 systemd 範本、安裝服務或連線主機。
 
 靜態前端目前另以 `api/template-view.js` 配合各頁 HTML 範本；純 HTML／CSS／JavaScript 更新可同步配對檔案後重新載入瀏覽器，無須為此單獨重編 Go 或重啟 Python。更新時需保留模組子目錄，不可只部署根層 *.js；Go Worker 在 workflow/canvas/，以 ../../../golang-runtime/ 解析既有 WASM 目錄。若同次更新也包含後端或內嵌查詢，仍須照前述步驟重建及重啟。
+
+## 目前作廢流程的更新相依
+
+現行 Python 另需 backend/src/erp/lifecycle.py；Go 需重新編譯以內嵌新的狀態查詢。既有 Company 由維運明確審閱 CreateTables.sql 的 OperationStates、AnnouncementStates、InquiryStates 區段，一般啟動及 --check 不會建立或驗證這些結構。
+
+靜態更新另包含 js/staff/review-queue.js、js/mis/catalog-maintenance.js、js/index/quick-menu.js，及 css/staff/review-queue.css、css/mis/adventure-editor.css。舊 css 根目錄冒險樣式已移除，應沿用目前 HTML／CSS 的實際引用，而非只複製舊檔名。本輪未安裝 systemd、重啟網站或執行上述資料庫維護。
