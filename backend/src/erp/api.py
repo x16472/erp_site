@@ -18,7 +18,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
 
-from . import domain as data, media, crm, contact
+from . import domain as data, media, crm, contact, catalog
 from . import doc as operations_manuals
 from . import input as user_input
 from . import sql_playground as playground
@@ -165,9 +165,50 @@ class Handler:
             return False
         return True
 
+    def require_information_department(self, session: dict) -> bool:
+        """受保護請求已重查員工主檔，不能以管理員 Cookie 取代部門權限。"""
+        if session["employee"].get("department") != "資訊部":
+            self.send_json({"error": "僅資訊部員工可修改或刪除資料", "code": "DEPARTMENT_FORBIDDEN"}, 403)
+            return False
+        return True
+
     def do_GET(self) -> None:
         """依既有 GET 路由驗證權限並輸出資料。"""
         parsed = urlparse(self.path)
+        if parsed.path in {"/api/catalog", "/api/catalog/public", "/api/catalog/image", "/api/operations/records"}:
+            try:
+                query = parse_qs(parsed.query)
+                if parsed.path == "/api/catalog/public":
+                    return self.send_json({"data": {kind: catalog.records(kind, public=True) for kind in ("announcements", "categories", "products")}})
+                if parsed.path == "/api/catalog/image":
+                    authenticated = self.employee_session()
+                    employee = self.require_employee() if authenticated else None
+                    if authenticated and not employee:
+                        return
+                    target = catalog.image_file(query.get("name", [""])[0], bool(employee))
+                    if not target:
+                        return self.send_not_found()
+                    body = target.read_bytes()
+                    self.send_response(200)
+                    self.send_header("Content-Type", {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}[target.suffix])
+                    self.send_header("Content-Length", str(len(body)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.security_headers()
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                session = self.require_employee()
+                if not session:
+                    return
+                if parsed.path == "/api/operations/records":
+                    result = data.operation_submissions() if session["employee"].get("department") == "資訊部" else data.employee_operation_submissions(session["employee_id"])
+                else:
+                    result = catalog.records(query.get("resource", [""])[0])
+                return self.send_json({"data": result})
+            except ValueError as exc:
+                return self.send_json({"error": str(exc), "code": "INVALID_REQUEST"}, 400)
+            except (data.DatabaseUnavailable, OSError) as exc:
+                return self.send_json({"error": "資料讀取失敗，請確認資料表與檔案已備妥", "code": "SERVICE_UNAVAILABLE"}, 503)
         if parsed.path == "/api/contact/challenge":
             try:
                 return self.send_json({"data": contact.challenge(self.client_address[0])})
@@ -405,6 +446,23 @@ class Handler:
         """依既有 POST 路由驗證登入、CSRF 與輸入後執行業務。"""
         parsed = urlparse(self.path)
         try:
+            if parsed.path in {"/api/catalog/save", "/api/catalog/delete", "/api/crm/inquiry", "/api/crm/inquiry/delete", "/api/operations/record", "/api/operations/record/delete"}:
+                session = self.require_employee()
+                if not session or not self.require_csrf(session):
+                    return
+                payload = self.read_json(MAX_STAFF_REQUEST_SIZE if parsed.path == "/api/catalog/save" else 100000)
+                deleting = parsed.path.endswith("/delete")
+                editing = deleting or parsed.path == "/api/operations/record" or bool(payload.get("no") or payload.get("sheet_no"))
+                if editing and not self.require_information_department(session):
+                    return
+                if parsed.path.startswith("/api/catalog/"):
+                    kind = catalog.resource(str(payload.get("resource", "")))
+                    result = catalog.delete(kind, payload.get("no")) if deleting else catalog.save(kind, payload)
+                elif parsed.path.startswith("/api/crm/"):
+                    result = crm.delete(payload.get("sheet_no")) if deleting else crm.save(payload)
+                else:
+                    result = data.edit_operation(payload, session["employee_id"], deleting)
+                return self.send_json({"data": result})
             if parsed.path == "/api/contact/submit":
                 contact.limit_submission(self.client_address[0])
                 if self.headers.get("Sec-Fetch-Site") == "cross-site":
@@ -656,6 +714,8 @@ class Handler:
             if msg.startswith("CONFLICT:"):
                 return self.send_json({"error": msg.replace("CONFLICT:", ""), "code": "CONFLICT"}, 409)
             return self.send_json({"error": msg, "code": "INVALID_REQUEST"}, 400)
+        except OSError:
+            return self.send_json({"error": "商品圖片無法儲存，請檢查圖片目錄的寫入權限", "code": "IMAGE_STORAGE_UNAVAILABLE"}, 503)
         except (data.DatabaseUnavailable, operations_manuals.DocumentImportError) as exc:
             return self.send_json({"error": str(exc), "code": "SERVICE_UNAVAILABLE"}, 503)
         except (ExternalServiceUnavailable, media.MetadataUnavailable) as exc:

@@ -3,9 +3,8 @@ const DEFAULT_API_ERROR = '資料服務暫時無法使用';
 export const employeeLoginUrl = `employee-login.html?next=${encodeURIComponent(location.pathname)}`;
 
 export function escapeHtml(value) {
-    const node = document.createElement('div');
-    node.textContent = value ?? '';
-    return node.innerHTML;
+    const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
 }
 
 export function formatNumber(value) {
@@ -65,7 +64,7 @@ export async function serverTimeOffset() {
     };
 }
 
-export function bindImageFallbacks(root, fallback = 'static/appicon.png') {
+export function bindImageFallbacks(root, fallback = 'static/png/appicon.png') {
     root.querySelectorAll('img').forEach(image => {
         image.addEventListener('error', () => {
             image.src = fallback;

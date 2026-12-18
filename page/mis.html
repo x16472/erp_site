@@ -163,7 +163,7 @@
                         </div>
                     </section>
                     <section class="admin-panel" id="freeQuetionPanel">
-                        <section class="portal-card full essay-review-panel">
+                        <section class="portal-card essay-review-panel">
                             <div class="card-head">
                                 <div>
                                     <span class="eyebrow">ESSAY REVIEW</span>
@@ -642,6 +642,261 @@
 
     <div class="toast" id="toast" role="status"></div>
 
+
+    <!-- 動態資料僅填入下列靜態範本；框架不由 JavaScript 拼接。 -->
+    <template id="adventure-editor-render-resource-workspace">
+        <option value="" data-bind-value="value" data-bind-selected="selected">
+        <!--slot:s-display_name--> (<!--slot:s-employee_id-->) - <!--slot:s-department--> <!--slot:s-position-->
+        </option>
+    </template>
+    <template id="adventure-editor-render-resource-workspace-2">
+        <div class="field">
+        <b>NPC 槽位：<!--slot:slot_name-nid--></b>
+        <div class="field">
+        <label>映射員工</label>
+        <select class="adv-staff-map-select" data-npc-id="" data-bind-data-npc-id="data-npc-id">
+        <option value="">(未映射，使用虛構角色)</option>
+        <!--slot:option-join-->
+        </select>
+        </div>
+        <div class="field">
+        <label>虛構替代角色姓名 (本人入戲時替換)</label>
+        <input type="text" class="adv-fallback-name" data-npc-id="" data-bind-data-npc-id="data-npc-id-2" value="" data-bind-value="value">
+        </div>
+        </div>
+    </template>
+    <template id="adventure-editor-render-resource-workspace-3">
+        <p class="eyebrow">將在職員工安排為劇中 NPC。發布時會保存角色快照；若同事本人進入遊戲，將自動替換為虛構替代角色。</p>
+        <!--slot:div-join-->
+    </template>
+    <template id="adventure-editor-render-node-list-view">
+        <option value="" data-bind-value="value" data-bind-selected="selected"><!--slot:k--></option>
+    </template>
+    <template id="adventure-editor-render-node-list-view-2">
+        <select class="adv-inline-next" data-node-id="" data-bind-data-node-id="data-node-id">
+        <option value="">(無)</option>
+        <!--slot:option-join-->
+        </select>
+    </template>
+    <template id="adventure-editor-render-node-list-view-3">
+        <tr data-node-id="" data-bind-data-node-id="data-node-id">
+        <td><b><!--slot:nid--></b></td>
+        <td><span class="tag"><!--slot:node-type--></span></td>
+        <td><!--slot:node-enemy_id--></td>
+        <td>
+        <!--slot:join-select-->
+        </td>
+        <td>
+        <button type="button" class="btn second" data-select-node="" data-bind-data-select-node="data-select-node">編輯屬性</button>
+        </td>
+        </tr>
+    </template>
+    <template id="adventure-editor-render-node-list-view-4">
+        <option value="" data-bind-value="value"><!--slot:k--></option>
+    </template>
+    <template id="adventure-editor-draw-connections">
+        <svg data-template-svg xmlns="http://www.w3.org/2000/svg">
+        <defs>
+        <marker id="advArrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L6,3 z" fill="#94a3b8" />
+        </marker>
+        <marker id="advArrowActive" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L6,3 z" fill="#2563eb" />
+        </marker>
+        </defs>
+        </svg>
+    </template>
+    <template id="adventure-editor-render-canvas-graph">
+        <button type="button" aria-label="連線入口" class="adv-node-port in" data-port="in"></button>
+    </template>
+    <template id="adventure-editor-render-canvas-graph-2">
+        <button type="button" aria-label="連線出口" class="adv-node-port out" data-port="out"></button>
+    </template>
+    <template id="adventure-editor-render-canvas-graph-3">
+        <div class="adv-node-head">
+        <span><!--slot:node-type--></span>
+        <span style="font-size: 0.7rem; opacity: 0.8;">#<!--slot:nid--></span>
+        </div>
+        <div class="adv-node-body"><!--slot:previewtext--></div>
+        <!--slot:in-button-->
+        <!--slot:out-button-->
+    </template>
+    <template id="adventure-editor-render-subnav-flows">
+        <button type="button" class="" data-bind-class="class" data-flow-id="" data-bind-data-flow-id="data-flow-id">
+        🔀 <!--slot:name-fid-->
+        </button>
+    </template>
+    <template id="adventure-editor-render-subnav-flows-2">
+        <button type="button" class="catalog-item" id="advCreateFlowBtn">
+        + 新增流程圖
+        </button>
+    </template>
+    <template id="adventure-editor-load-worlds">
+        <option value="" data-bind-value="value" data-bind-selected="selected">
+        <!--slot:w-world_name--> (<!--slot:w-world_no-->)
+        </option>
+    </template>
+    <template id="mis-render-essay-answers">
+        <div class="empty">目前沒有申論答案。</div>
+    </template>
+    <template id="mis-render-essay-answers-2">
+        <p class="hint">審核回饋：<!--slot:item-feedback--></p>
+    </template>
+    <template id="mis-render-essay-answers-3">
+        <article class="submission-card essay-answer-card">
+        <header><b><!--slot:item-category-->｜<!--slot:item-question--></b><span class="tag"><!--slot:item-status--></span></header>
+        <p><b><!--slot:item-employee_id-->｜<!--slot:item-employee_name--></b></p>
+        <div class="essay-answer-text"><!--slot:item-answer_text--></div>
+        <!--slot:feedback-p-->
+        <form data-essay-review="" data-bind-data-essay-review="data-essay-review"><label class="field"><span>審核回饋</span><textarea name="feedback" maxlength="1000" placeholder="要求修正時必填" data-bind-value="value"></textarea></label>
+        <div class="actions"><button class="btn" name="status" value="審核通過">審核通過</button><button class="btn second" name="status" value="需修正">需修正</button></div>
+        </form>
+        </article>
+    </template>
+    <template id="mis-render-questions">
+        <tr><td colspan="6" class="empty">目前沒有符合條件的題目。</td></tr>
+    </template>
+    <template id="mis-render-questions-2">
+        <tr data-question-row="" data-bind-data-question-row="data-question-row" class="" data-bind-class="class" aria-selected="" data-bind-aria-selected="aria-selected">
+        <td><input type="checkbox" data-question-select="" data-bind-data-question-select="data-question-select" aria-label="" data-bind-aria-label="aria-label" data-bind-checked="checked"></td>
+        <td class="question-text-cell"><button class="text-action" data-question-edit="" data-bind-data-question-edit="data-question-edit" type="button"><!--slot:item-question--></button>
+        <small><!--slot:domain-practical--><!--slot:item-admin_locked--><!--slot:parse_warnings-length--></small></td>
+        <td><!--slot:item-subject--></td>
+        <td><!--slot:item-category--></td>
+        <td><!--slot:item-question_type--></td>
+        <td><span class="" data-bind-class="class-2"><!--slot:item-status--></span></td>
+        </tr>
+    </template>
+    <template id="mis-render-training-documents">
+        <option value="">不指定文件</option>
+    </template>
+    <template id="mis-render-training-documents-2">
+        <option value="" data-bind-value="value"><!--slot:item-title--></option>
+    </template>
+    <template id="mis-render-training-documents-3">
+        <div class="empty">目前沒有SOP文件。</div>
+    </template>
+    <template id="mis-render-training-documents-4">
+        <small class="error-note"><!--slot:item-parse_message--></small>
+    </template>
+    <template id="mis-render-training-documents-5">
+        <article class="" data-bind-class="class">
+        <div>
+        <b><!--slot:item-title--></b>
+        <small><!--slot:item-category--> · <!--slot:item-section_count--> 段 · <!--slot:item-file_name--> · <!--slot:source_kind-manual--><!--slot:item-parse_status--><!--slot:item-is_active--></small>
+        <!--slot:parse_message-small-->
+        </div>
+        <button class="btn second compact-action" data-document-state="" data-bind-data-document-state="data-document-state" data-active="" data-bind-data-active="data-active">
+        <!--slot:item-is_active-2-->
+        </button>
+        </article>
+    </template>
+    <template id="mis-render-bulk-chapters">
+        <option value="">不變更章節</option>
+    </template>
+    <template id="mis-render-bulk-chapters-2">
+        <option value="" data-bind-value="value"><!--slot:item-code-->｜<!--slot:item-name--></option>
+    </template>
+    <template id="mis-render-question-filter-chapters">
+        <option value=""><!--slot:subjectid--></option>
+    </template>
+    <template id="mis-render-question-filter-chapters-2">
+        <option value="" data-bind-value="value"><!--slot:item-code-->｜<!--slot:item-name--></option>
+    </template>
+    <template id="mis-render-question-chapters">
+        <option value="" data-bind-value="value"><!--slot:item-code-->｜<!--slot:item-name--></option>
+    </template>
+    <template id="mis-render-training-taxonomy">
+        <div class="empty">尚未建立科目。</div>
+    </template>
+    <template id="mis-render-training-taxonomy-2">
+        <button class="text-action" data-chapter-edit="" data-bind-data-chapter-edit="data-chapter-edit" type="button"><!--slot:item-code--> <!--slot:item-name--></button>
+    </template>
+    <template id="mis-render-training-taxonomy-3">
+        <article class="staff-admin-card"><div><b><!--slot:domain-academic-->｜<!--slot:subject-name--></b>
+        <small><!--slot:subject-mock_pass_score--> · <!--slot:subject-is_active--></small>
+        <small><!--slot:button-join--></small></div>
+        <button class="btn second" data-subject-edit="" data-bind-data-subject-edit="data-subject-edit">編輯</button></article>
+    </template>
+    <template id="mis-render-training-taxonomy-4">
+        <option value="">全部科目</option>
+    </template>
+    <template id="mis-render-training-taxonomy-5">
+        <option value="">不變更科目</option>
+    </template>
+    <template id="mis-render-training-taxonomy-6">
+        <option value="" data-bind-value="value" data-panel="" data-bind-data-panel="data-panel"><!--slot:domain-academic-->｜<!--slot:item-name--></option>
+    </template>
+    <template id="mis-render-queue">
+        <div class="empty">目前沒有符合條件的待審事項。</div>
+    </template>
+    <template id="mis-render-queue-2">
+        <p><!--slot:activity-message--></p>
+    </template>
+    <template id="mis-render-queue-3">
+        <div class="activity-item"><b><!--slot:actor_role-admin--></b><!--slot:message-p--><small><!--slot:activity-created_at--></small></div>
+    </template>
+    <template id="mis-render-queue-4">
+        <article class="review-event-card submission-card">
+        <header><b><!--slot:item-category--> · <!--slot:item-campus--></b><span class="tag"><!--slot:item-status--></span></header>
+        <p><!--slot:item-date--> · <!--slot:item-count--> 筆 · <!--slot:item-note--></p>
+        <footer><span><!--slot:item-submitted_by-->｜<!--slot:item-submitted_by_name--></span><small><!--slot:item-submitted_at--></small></footer>
+        <div class="activity-list"><!--slot:div-join--></div>
+        <form class="review-form" data-review-id="" data-bind-data-review-id="data-review-id">
+        <label class="field"><span>審閱意見</span><textarea name="message" maxlength="1000" placeholder="要求補件時必填"></textarea></label>
+        <div class="actions"><button class="btn second" name="status" value="要求補件">要求補件</button><button class="btn" name="status" value="審核通過">審核通過</button><button class="btn second" name="status" value="已退回">退回</button></div>
+        </form>
+        </article>
+    </template>
+    <template id="mis-render-queue-5">
+        <button class="" data-bind-class="class" data-category="">全部事件</button>
+    </template>
+    <template id="mis-render-queue-6">
+        <button class="" data-bind-class="class" data-category="" data-bind-data-category="data-category"><!--slot:category--></button>
+    </template>
+    <template id="mis-render-queue-7">
+        <button class="" data-bind-class="class" data-employee="">
+        <span class="review-avatar">ALL</span>
+        <div><b>全部員工</b><small>顯示所有待審事件</small></div><em><!--slot:submissions-length--></em></button>
+    </template>
+    <template id="mis-render-queue-8">
+        <button class="" data-bind-class="class" data-employee="" data-bind-data-employee="data-employee"><img src="" data-bind-src="src" alt="">
+        <div><b><!--slot:item-employee_id-->｜<!--slot:item-display_name--></b><small><!--slot:item-department--> · <!--slot:item-position--></small></div>
+        <em><!--slot:employee_id-0--></em></button>
+    </template>
+    <template id="mis-load-table">
+        <tr><td><!--slot:error-message--></td></tr>
+    </template>
+    <template id="mis-load-table-2">
+        <tr><td colspan="" data-bind-colspan="colspan">目前沒有資料。</td></tr>
+    </template>
+    <template id="mis-load-table-3">
+        <td class="" data-bind-class="class"><!--slot:column-name--></td>
+    </template>
+    <template id="mis-load-table-4">
+        <tr><!--slot:td-join--></tr>
+    </template>
+    <template id="mis-load-table-5">
+        <th><!--slot:column-name--><br><small><!--slot:column-type--></small></th>
+    </template>
+    <template id="mis-load-table-6">
+        <tr><!--slot:th-join--></tr>
+    </template>
+    <template id="mis-load-table-7">
+        <tr><td>查詢中…</td></tr>
+    </template>
+    <template id="mis-render-catalog">
+        <div class="empty">找不到資料表</div>
+    </template>
+    <template id="mis-render-catalog-2">
+        <button class="" data-bind-class="class" data-table="" data-bind-data-table="data-table">
+        <span><!--slot:item-name--></span>
+        <small><!--slot:item-row_count--> 筆</small>
+        </button>
+    </template>
+    <template id="mis-render-question-images">
+        <img class="question-image" src="" data-bind-src="src" alt="題目附圖預覽">
+    </template>
 </body>
 
 </html>

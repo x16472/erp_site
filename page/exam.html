@@ -61,7 +61,7 @@
                             <div class="empty">正在載入科目…</div>
                         </div>
                     </section>
-                    <section class="portal-card full" id="setupView" hidden>
+                    <section class="portal-card" id="setupView" hidden>
                         <div class="card-head">
                             <div>
                                 <span class="eyebrow">SESSION&nbsp;SETUP</span>
@@ -153,9 +153,9 @@
                             </article>
                         </div>
                     </section>
-                    <section class="portal-card full" id="resultView" hidden>
+                    <section class="portal-card" id="resultView" hidden>
                     </section>
-                    <section class="portal-card full" id="wrongView" hidden>
+                    <section class="portal-card" id="wrongView" hidden>
                         <div class="card-head">
                             <div>
                                 <span class="eyebrow">WRONG&nbsp;QUESTIONS</span>
@@ -196,7 +196,7 @@
                     </div>
                     <p data-manual-status role="status" aria-live="polite"></p>
                     <div class="knowledge-grid" data-manual-list></div>
-                    <article class="portal-card full" data-manual-reader hidden>
+                    <article class="portal-card" data-manual-reader hidden>
                         <div class="card-head">
                             <div>
                                 <h2 data-manual-title></h2>
@@ -214,6 +214,115 @@
     <aside class="exam-floating-tools" id="examFloatingTools" aria-label="計時與題號浮動面板" hidden>
 
     </aside>
+
+    <!-- 動態資料僅填入下列靜態範本；框架不由 JavaScript 拼接。 -->
+    <template id="exam-init">
+        <div class="error-note"><!--slot:error-message--></div>
+    </template>
+    <template id="exam-init-2">
+        <div class="error-note"><!--slot:error-message--></div>
+    </template>
+    <template id="exam-init-3">
+        <div class="error-note"><!--slot:error-message--></div>
+    </template>
+    <template id="exam-load-practical">
+        <div class="empty">目前沒有已發布的術科題目。</div>
+    </template>
+    <template id="exam-load-practical-2">
+        <p class="error-note">審核回饋：<!--slot:item-feedback--></p>
+    </template>
+    <template id="exam-load-practical-3">
+        <article class="portal-card practical-card"><header><span class="tag"><!--slot:item-subject-->｜<!--slot:item-chapter--></span><span class="tag"><!--slot:item-answer_status--></span></header><!--slot:item-content_blocks--><!--slot:feedback-p--><form data-practical="" data-bind-data-practical="data-practical"><label class="field"><span>申論答案</span><textarea name="answer_text" rows="10" maxlength="5000" required></textarea></label><button class="btn" type="submit">送交人工審核</button><p aria-live="polite"></p></form></article>
+    </template>
+    <template id="exam-load-wrong">
+        <div class="empty">目前沒有待複習錯題。</div>
+    </template>
+    <template id="exam-load-wrong-2">
+        <article class="wrong-card" data-wrong-card="" data-bind-data-wrong-card="data-wrong-card"><div><span class="tag"><!--slot:item-subject-->｜<!--slot:item-chapter--></span><!--slot:item-content_blocks--><p class="hint">正確答案：<!--slot:value-join--></p><p><!--slot:item-explanation--></p></div><button class="btn second" data-remove-wrong="" data-bind-data-remove-wrong="data-remove-wrong">從錯題本移除</button></article>
+    </template>
+    <template id="exam-render-result">
+        <p>及格標準 <!--slot:passscore--> 分</p>
+    </template>
+    <template id="exam-render-result-2">
+        <div class="result-hero"><span class="eyebrow">RESULT</span><h2><!--slot:passed--></h2><strong><!--slot:tofixed-1--> 分</strong><!--slot:passscore-p--></div><div class="metric-grid"><!--slot:chapterstats--></div><div class="review-list"><!--slot:renderreviewquestion-join--></div><div class="actions"><button class="btn" id="backToSubjects">返回題庫首頁</button></div>
+    </template>
+    <template id="exam-render-result-3">
+        <article class="metric-card"><p><!--slot:name--></p><strong><!--slot:value-total-->%&nbsp;</strong><small><!--slot:value-correct--> / <!--slot:value-total-2--> 題</small></article>
+    </template>
+    <template id="exam-render-review-question">
+        <details class="" data-bind-class="class"><summary>第 <!--slot:question-order--> 題｜<!--slot:question-correct--></summary><!--slot:question-content_blocks--><p>正確答案：<!--slot:answertext--></p><p><!--slot:question-explanation--></p></details>
+    </template>
+    <template id="exam-render-question">
+        <article class="reading-passage"><!--slot:question-passage--></article>
+    </template>
+    <template id="exam-render-question-2">
+        <p class="hint">第 <!--slot:questionindex-1--> 題，共 <!--slot:questions-length--> 題 · <!--slot:question-source--> <!--slot:question-source_locator--></p><!--slot:passage-article--><!--slot:question-content_blocks-->
+    </template>
+    <template id="exam-render-navigator">
+        <button class="" data-bind-class="class" data-question-index="" data-bind-data-question-index="data-question-index"><!--slot:index-1--></button>
+    </template>
+    <template id="exam-render-answer-area">
+        <label class="quiz-option answer-label"><input name="answer" type="" data-bind-type="type" value="" data-bind-value="value" data-bind-checked="checked"><span><!--slot:65-index-->. <!--slot:option--></span></label>
+    </template>
+    <template id="exam-open-setup">
+        <span class="hint">目前沒有來源篩選</span>
+    </template>
+    <template id="exam-open-setup-2">
+        <label><input type="checkbox" name="source_id" value="" data-bind-value="value"><!--slot:item-title--></label>
+    </template>
+    <template id="exam-open-setup-3">
+        <span class="hint">目前沒有章節</span>
+    </template>
+    <template id="exam-open-setup-4">
+        <label><input type="checkbox" name="chapter_id" value="" data-bind-value="value"><!--slot:item-code--> <!--slot:item-name-->（<!--slot:item-question_count-->）</label>
+    </template>
+    <template id="exam-render-catalog">
+        <div class="empty">目前沒有已啟用的學科科目。</div>
+    </template>
+    <template id="exam-render-catalog-2">
+        <small>尚未建立章節</small>
+    </template>
+    <template id="exam-render-catalog-3">
+        <div><span><!--slot:chapter-name-->
+        <small><!--slot:chapter-attempted_count-->/<!--slot:chapter-question_count--> 題</small></span><progress class="progress-track" max="100" value="" data-bind-value="value" aria-label="" data-bind-aria-label="aria-label"></progress></div>
+    </template>
+    <template id="exam-render-catalog-4">
+        <article class="subject-card"><span class="eyebrow">ACADEMIC</span><h3><!--slot:subject-name--></h3><p><!--slot:subject-question_count--> 題已發布 · <!--slot:subject-mock_question_count--> 題模擬考</p><div class="subject-progress"><!--slot:small-small--></div><button class="btn" data-subject="" data-bind-data-subject="data-subject">選擇科目</button></article>
+    </template>
+    <template id="exam-render-blocks">
+        <div class="question-text"><!--slot:block-content--></div>
+    </template>
+    <template id="exam-render-blocks-2">
+        <pre class="question-code"><code><!--slot:block-content--></code></pre>
+    </template>
+    <template id="exam-render-blocks-3">
+        <img class="question-image" src="" data-bind-src="src" alt="題目附圖" loading="lazy">
+    </template>
+    <template id="manual-open">
+        <div class="empty">此文件尚無可閱讀章節，請由管理員確認同步結果。</div>
+    </template>
+    <template id="manual-open-2">
+        <details class="training-section" data-bind-open="open">
+        <summary><!--slot:index-1--></summary>
+        <div class="manual-section-content"><!--slot:section-content--></div>
+        </details>
+    </template>
+    <template id="manual-open-3">
+        <button class="btn second" type="button" data-manual-section="" data-bind-data-manual-section="data-manual-section"><!--slot:index-1--></button>
+    </template>
+    <template id="manual-render-list">
+        <div class="empty">目前沒有符合條件的 SOP 文件。</div>
+    </template>
+    <template id="manual-render-list-2">
+        <button class="knowledge-card" type="button" data-manual-id="" data-bind-data-manual-id="data-manual-id">
+        <span class="tag"><!--slot:item-category--></span>
+        <h3><!--slot:item-title--></h3>
+        <p><!--slot:section_count-0--> 個章節 · <!--slot:item-file_name--></p>
+        </button>
+    </template>
+    <template id="manual-load">
+        <div class="empty">目前無法取得文件目錄。</div>
+    </template>
 </body>
 <footer>
     <p class="portal-foot">銀盾共同體營運中心 &copy;2024</p>

@@ -1,4 +1,7 @@
-import { apiData, escapeHtml } from './api.js';
+import { TemplateView } from "../api/template-view.js";
+const view = new TemplateView();
+
+import { apiData } from "../api.js";
 
 export class ManualReader {
     constructor(root, request = apiData) {
@@ -59,7 +62,7 @@ export class ManualReader {
         } catch (error) {
             if (version !== this.requestVersion) return;
             this.status.textContent = `讀取失敗：${error.message}；可按「重新讀取」重試。`;
-            if (!this.loaded) this.list.innerHTML = '<div class="empty">目前無法取得文件目錄。</div>';
+            if (!this.loaded) view.replace(this.list, view.create('manual-load'));
         }
     }
 
@@ -68,12 +71,13 @@ export class ManualReader {
         const documents = this.documents.filter(item =>
             (!this.category.value || item.category === this.category.value)
             && (!keyword || `${item.title} ${item.category} ${item.file_name}`.toLocaleLowerCase('zh-TW').includes(keyword)));
-        this.list.innerHTML = documents.map(item => `
-            <button class="knowledge-card" type="button" data-manual-id="${escapeHtml(item.id)}">
-                <span class="tag">${escapeHtml(item.category || '未分類')}</span>
-                <h3>${escapeHtml(item.title)}</h3>
-                <p>${Number(item.section_count) || 0} 個章節 · ${escapeHtml(item.file_name)}</p>
-            </button>`).join('') || '<div class="empty">目前沒有符合條件的 SOP 文件。</div>';
+        view.replace(this.list, view.list(documents.map(item => view.create('manual-render-list-2', {
+            "data-manual-id": (item.id),
+            "item-category": item.category || '未分類',
+            "item-title": item.title,
+            "section_count-0": Number(item.section_count) || 0,
+            "item-file_name": item.file_name,
+        })), '') || view.create('manual-render-list'));
     }
 
     showList(cancelRequest = true) {
@@ -96,13 +100,13 @@ export class ManualReader {
             this.root.querySelector('[data-manual-title]').textContent = document.title;
             this.root.querySelector('[data-manual-meta]').textContent = `${document.category || '未分類'} · ${document.file_name}`;
             const sections = document.sections || [];
-            this.toc.innerHTML = sections.map((section, index) =>
-                `<button class="btn second" type="button" data-manual-section="${index}">${escapeHtml(section.heading || `章節 ${index + 1}`)}</button>`).join('');
-            this.sections.innerHTML = sections.map((section, index) => `
-                <details class="training-section" ${index === 0 ? 'open' : ''}>
-                    <summary>${escapeHtml(section.heading || `章節 ${index + 1}`)}</summary>
-                    <div class="manual-section-content">${escapeHtml(section.content)}</div>
-                </details>`).join('') || '<div class="empty">此文件尚無可閱讀章節，請由管理員確認同步結果。</div>';
+            view.replace(this.toc, view.list(sections.map((section, index) =>
+                view.create('manual-open-3', { "data-manual-section": (index), "index-1": section.heading || `章節 ${index + 1}` })), ''));
+            view.replace(this.sections, view.list(sections.map((section, index) => view.create('manual-open-2', {
+                "open": Boolean(index === 0 ? 'open' : ''),
+                "index-1": section.heading || `章節 ${index + 1}`,
+                "section-content": section.content,
+            })), '') || view.create('manual-open'));
         } catch (error) {
             if (version !== this.requestVersion) return;
             this.root.querySelector('[data-manual-title]').textContent = '文件讀取失敗';

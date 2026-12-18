@@ -1,6 +1,6 @@
 # OMV 上以 systemd 執行網站
 
-核對日期：2026-12-17。
+核對日期：2026-12-18。
 
 此文件保留為主機直接執行的替代方案。2026-11-03 起主要部署改為 Alpine Linux 容器與 Cloudflare Tunnel，請見 [Jenkins 與 OMV 容器部署](jenkins-omv.md)；兩種方案不可同時占用 8080。
 
@@ -35,7 +35,7 @@ sudo -u erp-site go mod download
 sudo -u erp-site go build -trimpath -o bin/erp-site ./backend/cmd/erp
 ```
 
-`useradd` 僅在首次建立服務帳號時執行。服務帳號需要專案目錄的讀取與穿越權限，以及 `page/static/staff/`、`data/exam/`、`data/raw/sop/`、`data/processed/sop/` 與 `database/` 的寫入權限，供照片、題目附圖、SOP 原檔／快取及 Playground.db 相鄰日誌使用。若專案位於 OMV 共用資料夾，需一併確認上層目錄的權限與 ACL。
+`useradd` 僅在首次建立服務帳號時執行。服務帳號需要專案目錄的讀取與穿越權限，以及 `page/static/staff/`、`data/exam/`、`data/raw/sop/`、`data/processed/sop/`、`data/product-images/` 與 `database/` 的寫入權限，供照片、題目附圖、SOP 原檔／快取及 Playground.db 相鄰日誌使用。若專案位於 OMV 共用資料夾，需一併確認上層目錄的權限與 ACL。
 
 需要舊版 DOC 轉檔或掃描文件 OCR 時，再安裝對應工具：
 
@@ -101,7 +101,7 @@ Phoenix 已確認 OMV 目前使用 Docker；本文件只保留 systemd 替代方
 
 ## 前端與題庫更新檢查
 
-更新時須同步 `page/static/js/` 全部模組，包含新增的 `canvas/` 子目錄。自動測試已依指示移除；發布前以瀏覽器確認頁面操作。內嵌題庫新增查詢已調整，需先重新編譯 Go，再重啟服務；不執行題目重編腳本或重新初始化既有資料庫；缺少 QuestionNo／外鍵的既有資料須先完成 question-bank.md 所載的一次性還原。
+更新時須同步 `page/static/js/` 全部模組，包含 `game/`、`workflow/`、`mis/`、`exam/`、`index/`、`crm/` 與 `api/` 子目錄。自動測試已依指示移除；發布前以瀏覽器確認頁面操作。內嵌題庫新增查詢已調整，需先重新編譯 Go，再重啟服務；不執行題目重編腳本或重新初始化既有資料庫；缺少 QuestionNo／外鍵的既有資料須先完成 question-bank.md 所載的一次性還原。
 
 SOP 查閱頁位於 `exam.html`；查閱使用既有員工 API。若目錄空白，先由 MIS 確認來源同步與文件啟用狀態，查閱頁不會自行啟動來源同步。更新後檢查科目／章節篩選及既有續作、申論、錯題本；真實資料庫的關聯驗收須在核准環境另外進行。
 
@@ -112,3 +112,13 @@ systemd 直接使用主機專案目錄，沒有 Compose 的掛載轉換。SQLite
 SOP 上傳只保存原檔，管理員另行同步，見 [SOP 上傳](sop-upload.md)；CRM 表格結構需先由維運核對，見 [CRM](crm.md)。Python／Go Worker 在瀏覽器執行，SQL Playground 則在伺服器執行，不共用套件或權限設定。
 
 目前 go.mod 最低為 Go 1.23.0；Dockerfile 指定 golang:1.27-alpine 是容器建置設定，不能據此替換 systemd 主機工具鏈或宣稱該映像已建置成功。本次只核對範本、腳本與文件，沒有執行本文件的安裝、權限或服務操作。
+
+## 2026-12-18 營運與素材更新
+
+新增公告、分類、商品的結構仍位於 CreateTables.sql，既有庫須經維運核對後明確套用；一般啟動不會補建。資訊部可更正／刪除日報及 CRM，使用員工身分與員工 CSRF，不以 systemd 執行帳號或 MIS 登入代替部門驗證。
+
+商品圖片固定存 `data/product-images`，直接部署時服務帳號需有其寫入權限，並與 SOP、題圖及 SQLite 分別備份。靜態素材搬到 `page/static/png/`，更新需包含新版 HTML／CSS／JavaScript 與 PNG／JPG，不只替換樣式表。詳見 [營運維護](sales-catalog.md)。
+
+本方案不使用 Compose 掛載檢查；主要 Jenkins 流程仍操作 OMV 上既有 Docker daemon。本次沒有變更 systemd 範本、安裝服務或連線主機。
+
+靜態前端目前另以 `api/template-view.js` 配合各頁 HTML 範本；純 HTML／CSS／JavaScript 更新可同步配對檔案後重新載入瀏覽器，無須為此單獨重編 Go 或重啟 Python。更新時需保留模組子目錄，不可只部署根層 *.js；Go Worker 在 workflow/canvas/，以 ../../../golang-runtime/ 解析既有 WASM 目錄。若同次更新也包含後端或內嵌查詢，仍須照前述步驟重建及重啟。

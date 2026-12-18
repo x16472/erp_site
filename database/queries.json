@@ -828,5 +828,140 @@
     "sql": "DELETE FROM dbo.AdventureSaves WHERE SaveNo = ? AND EmployeeNo = ? AND Revision = ? AND IsActive = 1",
     "dynamic": 0,
     "read_only": false
+  },
+  "operations.update": {
+    "sql": "UPDATE dbo.Company_OperationSubmission SET operation_date=?,campus_code=?,category_code=?,quantity=?,note=?,status=N'待審核' WHERE submission_id=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "operations.edited": {
+    "sql": "INSERT dbo.Company_OperationActivity (submission_id,action_type,message,actor_employee_id,actor_role) VALUES (?,N'EDITED',N'資訊部更正內容，重新送審',?,N'employee')",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "operations.activities.delete": {
+    "sql": "DELETE FROM dbo.Company_OperationActivity WHERE submission_id=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "operations.delete": {
+    "sql": "DELETE FROM dbo.Company_OperationSubmission WHERE submission_id=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "crm.edit.lock": {
+    "sql": "SELECT SheetNo FROM dbo.CustomerInquiries WITH (UPDLOCK,HOLDLOCK) WHERE SheetNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "crm.update": {
+    "sql": "UPDATE dbo.CustomerInquiries SET ContactName=?,CompanyName=?,Salutation=?,Phone=?,Email=?,SocialPlatform=?,SocialAccount=?,ContactPeriod=?,Region=?,Topic=?,InquiryText=? WHERE SheetNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "crm.delete": {
+    "sql": "DELETE FROM dbo.CustomerInquiries WHERE SheetNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.announcements.list": {
+    "sql": "SELECT t.AnnouncementNo AS [no],t.AnnouncementTitle AS [title],t.AnnouncementText AS [body],t.IsActive AS is_active,t.Remark AS remark,t.CreateTime AS created_at FROM dbo.Announcements t ORDER BY t.Id DESC",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "catalog.announcements.public": {
+    "sql": "SELECT t.AnnouncementNo AS [no],t.AnnouncementTitle AS [title],t.AnnouncementText AS [body],t.IsActive AS is_active,t.CreateTime AS created_at FROM dbo.Announcements t WHERE t.IsActive=1 ORDER BY t.Id DESC",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "catalog.announcements.lock": {
+    "sql": "SELECT AnnouncementNo,IsActive FROM dbo.Announcements WITH (UPDLOCK,HOLDLOCK) WHERE AnnouncementNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.announcements.insert": {
+    "sql": "INSERT dbo.Announcements (AnnouncementNo,AnnouncementTitle,AnnouncementText,IsActive,Remark) VALUES (?,?,?,?,?)",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.announcements.update": {
+    "sql": "UPDATE dbo.Announcements SET AnnouncementTitle=?,AnnouncementText=?,IsActive=?,Remark=? WHERE AnnouncementNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.announcements.delete": {
+    "sql": "DELETE FROM dbo.Announcements WHERE AnnouncementNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.categories.list": {
+    "sql": "SELECT t.CategoryNo AS [no],t.CategoryTitle AS [title],t.IsActive AS is_active,t.Remark AS remark,t.CreateTime AS created_at FROM dbo.ProductCategories t ORDER BY t.Id DESC",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "catalog.categories.public": {
+    "sql": "SELECT t.CategoryNo AS [no],t.CategoryTitle AS [title],t.IsActive AS is_active,t.CreateTime AS created_at FROM dbo.ProductCategories t WHERE t.IsActive=1 ORDER BY t.Id DESC",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "catalog.categories.lock": {
+    "sql": "SELECT CategoryNo,IsActive FROM dbo.ProductCategories WITH (UPDLOCK,HOLDLOCK) WHERE CategoryNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.categories.insert": {
+    "sql": "INSERT dbo.ProductCategories (CategoryNo,CategoryTitle,IsActive,Remark) VALUES (?,?,?,?)",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.categories.update": {
+    "sql": "UPDATE dbo.ProductCategories SET CategoryTitle=?,IsActive=?,Remark=? WHERE CategoryNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.categories.delete": {
+    "sql": "DELETE FROM dbo.ProductCategories WHERE CategoryNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.products.list": {
+    "sql": "SELECT t.ProductNo AS [no],t.ProductTitle AS [title],t.ProductText AS [body],t.CategoryNo AS [category_no],t.UnitPrice AS [price],t.ImageFile AS [image_file],t.IsActive AS is_active,t.Remark AS remark,t.CreateTime AS created_at FROM dbo.Products t ORDER BY t.Id DESC",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "catalog.products.public": {
+    "sql": "SELECT t.ProductNo AS [no],t.ProductTitle AS [title],t.ProductText AS [body],t.CategoryNo AS [category_no],t.UnitPrice AS [price],t.ImageFile AS [image_file],t.IsActive AS is_active,t.CreateTime AS created_at FROM dbo.Products t WHERE t.IsActive=1 AND EXISTS (SELECT 1 FROM dbo.ProductCategories c WHERE c.CategoryNo=t.CategoryNo AND c.IsActive=1) ORDER BY t.Id DESC",
+    "dynamic": 0,
+    "read_only": true
+  },
+  "catalog.products.lock": {
+    "sql": "SELECT ProductNo,ImageFile FROM dbo.Products WITH (UPDLOCK,HOLDLOCK) WHERE ProductNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.products.insert": {
+    "sql": "INSERT dbo.Products (ProductNo,ProductTitle,ProductText,CategoryNo,UnitPrice,ImageFile,IsActive,Remark) VALUES (?,?,?,?,?,?,?,?)",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.products.update": {
+    "sql": "UPDATE dbo.Products SET ProductTitle=?,ProductText=?,CategoryNo=?,UnitPrice=?,ImageFile=?,IsActive=?,Remark=? WHERE ProductNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.products.delete": {
+    "sql": "DELETE FROM dbo.Products WHERE ProductNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.categories.used": {
+    "sql": "SELECT TOP(1) ProductNo FROM dbo.Products WITH (UPDLOCK,HOLDLOCK) WHERE CategoryNo=?",
+    "dynamic": 0,
+    "read_only": false
+  },
+  "catalog.image.public": {
+    "sql": "SELECT TOP(1) p.ProductNo FROM dbo.Products p JOIN dbo.ProductCategories c ON c.CategoryNo=p.CategoryNo WHERE p.ImageFile=? AND p.IsActive=1 AND c.IsActive=1",
+    "dynamic": 0,
+    "read_only": true
   }
 }

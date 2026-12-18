@@ -1,6 +1,6 @@
 # Go 後端與 Python gRPC
 
-核對日期：2026-12-17。
+核對日期：2026-12-18。
 
 `backend/cmd/erp/main.go` 是唯一服務入口，`page/tools/go-playground/playground_js_wasm.go` 僅供瀏覽器 WASM 工具。舊 backend/app.py 的 HTTP 服務由 Go 取代；API 業務轉移至 backend/src/erp/api.py、domain.py，其他文件／影音／輸入模組一併搬到 backend/src/erp。backend/data.py 的 SQL 驅動與 DDL 已由 database/data.go 與 database 腳本取代。
 
@@ -16,7 +16,7 @@ HTTP 預設只監聽 `127.0.0.1`。直接提供 HTTPS 時設定 `--host`、`--po
 
 Go 停止時先停止背景 SOP 同步與長時間同步請求，取消其資料庫範圍並回復未提交交易；已提交的變更仍會保留。一般 API 等待完成，HTTP 清理期限為 90 秒；之後通知 Python 停止，逾時則回收子程序。systemd 與 Compose 的停止期限為 110 秒，涵蓋 HTTP 與子程序清理。Python 監測父程序 stdin EOF 防止孤兒程序。Python 意外停止會讓 Go 結束，由 systemd／Compose 重新啟動。單一服務目前仍只使用一個 Python 工作程序；不支援共享記憶體工作階段的多副本部署。
 
-`start.bat` 預設監聽 `0.0.0.0:80`，`start.sh` 預設監聽 `0.0.0.0:8080`，兩者都傳入 `--allow-lan-http`。目前 HTTP 層的私有／回送來源檢查已註解停用，命令列的監聽位址限制仍保留；此旗標不能取代防火牆或代理網路隔離。以上依 2026-12-17 原始碼核對，未在本次修改 HTTP 或 Cookie 行為。
+`start.bat` 預設監聽 `0.0.0.0:80`，`start.sh` 預設監聽 `0.0.0.0:8080`，兩者都傳入 `--allow-lan-http`。目前 HTTP 層的私有／回送來源檢查已註解停用，命令列的監聽位址限制仍保留；此旗標不能取代防火牆或代理網路隔離。以上依 2026-12-18 原始碼核對，未在本次修改 HTTP 或 Cookie 行為。
 
 ## 資料庫相容性
 
@@ -45,12 +45,12 @@ GET /api/operations/categories 提供員工可填報的資料庫類別，與既�
 
 題庫的實體 Id 與 QuestionNo 分開分配。相容檢視表及 API 的題目 id 仍代表 QuestionNo，三張作答相關資料表及快照沿用該值；新增題目必須回傳 QuestionNo。MIS 題庫資料表查閱會排除內部編號欄位，CRUD API 仍保留操作所需的識別值。詳細關聯及部署方式見 [題庫維護](question-bank.md)。
 
-前端 HTML 僅載入 `static/js/script.js`，共用 API 在 `api.js`，各頁由入口選擇控制器初始化。Canvas 功能與 module Worker 在 `static/js/canvas/`；Go WASM 資源仍在 `static/golang-runtime/`。部署請同步完整目錄，不能只更新 HTML 或只複製原先位置的 Worker。
+前端 HTML 僅載入 `static/js/script.js`，共用 API 在 `api.js`，各頁由入口選擇控制器初始化。Canvas 遊戲在 `static/js/game/canvas/`，工作面板與 module Worker 在 `static/js/workflow/canvas/`；Go WASM 資源仍在 `static/golang-runtime/`。部署請同步完整目錄，不能只更新 HTML 或只複製原先位置的 Worker。
 
 
 ## 官網諮詢與 CRM
 
-CRM 僅接收諮詢及提供已登入員工查閱，後續由電話／郵件聯繫。後端驗證公開表單與四位驗證碼 token，以交易鎖、RequestId 唯一限制及內容雜湊防重；請求與受理編號使用獨立 UUID4。移除追蹤、指派、歷程及更新 API，不改寫既有資料庫歷史。詳見 [CRM 接收文件](crm.md)。
+CRM 支援公開接收、員工建檔／查閱及資訊部更正／刪除，後續由電話／郵件聯繫。後端驗證公開表單與四位驗證碼 token，以交易鎖、RequestId 唯一限制及內容雜湊防重；請求與受理編號使用獨立 UUID4。不提供指派、處理狀態、回覆或聯繫歷程。內部更正不改 SheetNo、建立時間及原 RequestHash，刪除會移除接收主檔；不是恢復舊的 /api/crm/update 追蹤流程。詳見 [CRM 接收文件](crm.md)。
 
 ## SOP 上傳與 SQLite 例外
 
@@ -61,3 +61,19 @@ CRM 僅接收諮詢及提供已登入員工查閱，後續由電話／郵件聯�
 `--check` 只驗證 Python 版本與既有相依模組匯入，不開啟 Playground.db、不驗證 SQLite 可寫性、Company 結構、SOP 來源或瀏覽器功能。部署須另核對 `database/`、`data/` 與照片目錄；Go 編譯內嵌查詢，但 SeedEmployees.sql、SeedOperationCategories.sql 仍在啟動時由檔案讀取，不能將整個 database/ 只留下 SQLite 檔。
 
 本次只核對文件及靜態配置，未建置程式、啟動服務或驗收資料庫。
+
+## 營運、公告與商品的員工權限
+
+新增的內部維護 API 為 `/api/operations/records`、`/api/operations/record`、`/api/operations/record/delete`、`/api/catalog`、`/api/catalog/save`、`/api/catalog/delete`、`/api/crm/inquiry`、`/api/crm/inquiry/delete`。所有內部寫入驗證員工及員工 CSRF；更正／刪除再驗證當下員工主檔部門為「資訊部」，不用 MIS 管理員 session 替代。
+
+一般員工只讀自己的日報，但可讀全部 CRM 與公告／分類／商品維護清單。日報更正保留提交者及活動，回到待審核；刪除日報會一併刪除該單活動。CRM 更正／刪除與營運審閱是不同流程。
+
+公開 `/api/catalog/public` 僅提供已發布公告、啟用分類及已發布商品，`/api/catalog/image?name=...` 對未登入讀者檢查圖片是否正被公開商品引用。商品圖實際由 catalog.py 寫入 `data/product-images/`；Compose 額外的 `/app/page/static/product-images` volume 不會自動接收這些檔案。
+
+資料表定義與價格、外鍵、圖檔及重試限制見 [營運／公告／商品維護](sales-catalog.md)。目前只將新表定義加入 CreateTables.sql，一般啟動不會建立或升級既有庫；需重新編譯 Go 才會更新內嵌查詢。
+
+## 靜態前端與後端的更新分界
+
+目前前端依頁面分為 `page/static/js/index/`、`exam/`、`mis/`、`crm/`、`workflow/` 與 `game/`；共用範本工具在 `api/template-view.js`，HTTP／CSRF 工具仍在 api.js。部分介面從 HTML template 複製，另有直接使用 DOM API 的動態表格與型別表單；後端仍只提供資料與靜態資源，不負責在 API 回應中產生這些 HTML。
+
+只調整靜態頁面與 JavaScript 時，本機／systemd 可同步配對的 page/ 檔案後重新載入瀏覽器，不需因此重新編譯 Go；容器的 page/ 由 Dockerfile 複製進映像，須建置並更新網站容器。若同時改動 Go 或內嵌查詢，仍依前述方式重新編譯。前端重構沒有新增 Python HTTP 入口，也沒有改變私有 gRPC 邊界。

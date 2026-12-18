@@ -1,4 +1,4 @@
-import { apiData } from './api.js';
+import { apiData } from "../api.js";
 export class ImageCaptcha {
     constructor(imgSelector, options = {}) {
         this.imgElement = document.querySelector(imgSelector);

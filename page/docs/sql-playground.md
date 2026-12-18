@@ -1,6 +1,6 @@
 # SQLite Playground
 
-更新日期：2026-12-17。
+更新日期：2026-12-18。
 
 入口為 workflow.html 第四分頁 pl4，參考 Python／Go Playground 的上方編輯器與下方命令列，加入物件總管、結果表格及執行訊息。使用伺服器端 SQLite，固定操作 database/Playground.db；Company 的 SQL Server 連線不提供給這個工具。
 
@@ -16,8 +16,8 @@
 ## 檔案與入口
 
 - `page/workflow.html`：包含 `sql_canvas`、`sql-code`、`sql-output` 與命令列表單；執行與送出按鈕預設停用。
-- `page/static/js/workflow.js`：首次切入 `pl4` 時載入 `canvas/sql.js` 的 `SQLPlayground`。
-- `page/static/js/canvas/sql.js`：編輯器、物件總管、CRUD 範本、結果表格、命令列與 API 呼叫。
+- `page/static/js/workflow.js`：首次切入 `pl4` 時載入 `workflow/canvas/sql.js` 的 `SQLPlayground`。
+- `page/static/js/workflow/canvas/sql.js`：編輯器、物件總管、CRUD 範本、結果表格、命令列與 API 呼叫。
 - `backend/src/erp/sql_playground.py`：固定 SQLite 檔案執行、原生交易與授權邊界。
 
 ## SQL 範圍與交易
@@ -44,7 +44,7 @@
 
 本機與容器均直接使用 database/Playground.db。Compose 將既有主機 ./database 掛載至 /app/database，資料庫及相鄰的 SQLite 交易日誌共同持久化；不另建練習資料夾、符號連結或 named volume。create_host_path=false 要求部署位置已有 database 目錄，不會自動建立空來源。SQLite 執行模組放在 backend/src/erp/sql_playground.py，避免掛載資料目錄蓋住程式；Go 查詢目錄已在編譯時內嵌。更新部署前需確認既有目錄正確且可寫入，本輪不搬移或覆寫任何資料庫。
 
-先前的空白 sql-worker.js 已移除，本實作不需要瀏覽器 SQL Worker 或第三方 SQLite CDN。主要檔案為 page/static/js/canvas/sql.js、backend/src/erp/sql_playground.py 及 POST /api/playground/sql。
+先前的空白 sql-worker.js 已移除，本實作不需要瀏覽器 SQL Worker 或第三方 SQLite CDN。主要檔案為 page/static/js/workflow/canvas/sql.js、backend/src/erp/sql_playground.py 及 POST /api/playground/sql。
 
 ## 驗證
 
@@ -60,6 +60,18 @@ SQLite 語法與授權依據：[SQLite SQL 文件](https://www.sqlite.org/lang.h
 
 目前工作區已有未納版控的 `database/Playground.db` 及歷史 `.db`；本工具只使用 Playground.db，不會掃描或切換其他檔案。`.dockerignore` 目前例外允許 `database/Playground.db` 進入建置內容，來源檔存在時會被 `COPY database/` 帶入映像；Compose 的 `/app/database` bind mount 會遮蔽映像同路徑。部署資料以實際掛載來源為準，不能把容器內檔案當成已自動備份。
 
-Jenkins 使用既有部署目錄的 `database/`，前置檢查尚未專門比對此掛載或可寫性；部署前須確認目錄、SQLite 相鄰日誌及種子 SQL 完整。Compose 的 `/app/data` 另有重複宣告，詳見 [部署設定差異](../../backend/docs/jenkins-omv.md)。
+Jenkins 使用既有部署目錄的 `database/`，建置前檢查目錄可寫與必要種子 SQL，建置後比對正規化 Compose 與既有容器掛載。仍須另外確認網站執行身分的實際寫入權限、SQLite 相鄰日誌及種子 SQL 版本。Compose 的 `/app/data` 另有重複宣告，詳見 [部署設定差異](../../backend/docs/jenkins-omv.md)。
 
 本次文件更新未開啟或修改實際 SQLite 檔，未重跑上述既有驗證、啟動網站或操作正式環境。
+
+## 2026-12-18 維護邊界
+
+本次 SQLite 控制器、固定檔案、API、原生交易與限制依目前來源重新核對，沒有修改 SQLite 實作或開啟練習資料。新公告／商品與 CRM 仍使用 Company SQL Server，不能從 Playground 操作這些正式主檔。
+
+`data/product-images`、SOP 及題圖由 `/app/data` 保存，與 `/app/database/Playground.db` 的備份分開。新的 Jenkins 掛載比對不會執行 SQLite SQL，也不會修正主機權限或自動搬移練習資料。
+
+## 模組整理後的畫面更新
+
+目前入口鏈為 `script.js` → `workflow.js` → `workflow/canvas/sql.js`，控制器從 `../../api.js` 取得 jsonRequest 與 requireEmployee。SQL 編輯器、狀態及輸出容器定義在 workflow.html；結果表格與物件總管仍由 createElement、textContent 等 DOM API 組合，沒有使用 Go／Python Worker，也沒有改由 TemplateView 執行 SQL。
+
+「載入 CRUD 範例」中的 Products 是 Playground.db 裡的練習資料表，與 Company 新增的 Products 商品主檔無關。範例只有在按下執行後才會寫入 SQLite；僅搬移模組或更新文件不會建立該表。發布時需保留 workflow/canvas/ 子目錄與配對 HTML，SQLite 的持久化位置不隨前端模組變動。

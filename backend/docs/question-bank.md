@@ -1,6 +1,6 @@
 # 題庫關聯、維護與附圖
 
-核對日期：2026-12-17。
+核對日期：2026-12-18。
 
 ## 主鍵與內部關聯
 
@@ -66,4 +66,16 @@
 
 附圖經管理員題目保存 API 的 `image` 物件上傳，JSON 會先經 Go 的 7 MiB 本文限制，再由 Python 檢查影像格式與 128 bytes～5 MiB 範圍。題圖存在 `data/exam/images/`，與 SOP 來源上傳的 4 MiB 上限不同；正式作答畫面透過 `GET /api/training/image?name=...` 讀取，需員工登入。
 
-題庫頁面載入 `page/static/css/exam.css`，內部引用 `exam/exam-layout.css` 與 `exam/exam-floating.css`；新增模組與圖片回應都要與新版 Python／Go 一起部署。容器內 `/app/data` 的資料來源以實際掛載為準，目前 Compose 宣告與 Jenkins bind mount 前置檢查有差異，見 [Jenkins／OMV](jenkins-omv.md)。SQL Server 正式題庫與 `database/Playground.db` 練習資料分開，不應以 Playground 操作維護正式題號。
+題庫頁面載入 `page/static/css/exam.css`，內部引用 `exam/exam-layout.css` 與 `exam/exam-floating.css`；新增模組與圖片回應都要與新版 Python／Go 一起部署。容器內 `/app/data` 的資料來源以實際掛載為準，目前 Compose 有重複 data 目標宣告，Jenkins 已改以正規化結果比對既有掛載，見 [Jenkins／OMV](jenkins-omv.md)。SQL Server 正式題庫與 `database/Playground.db` 練習資料分開，不應以 Playground 操作維護正式題號。
+
+## 2026-12-18 與新維護介面的區別
+
+題號關聯、永久編號保護、題目附圖與 MIS 權限依目前來源維持。新增的 RecordEditor 只服務營運／CRM／公告／商品，不取代 MIS 題庫維護；一般員工可新增商品不代表有新增或發布正式考題的權限。
+
+題圖仍存 data/exam/images，商品圖使用 data/product-images；兩者 API、檔名規則與公開讀取條件不同。Jenkins 掛載比對會阻擋資料來源改變，但不驗證題號外鍵或重新套用歷史修復。上方歷史 SQL Server 驗證未在本次重跑，亦未更改 SQL 或作答資料。
+
+## 前端範本與模組位置
+
+學科／術科／成績與錯題畫面由 `page/static/js/exam.js` 配合 `page/exam.html` 的 template 呈現；SOP 閱讀器已歸入 `page/static/js/exam/manuals.js`。MIS 題庫維護仍在 `page/static/js/mis.js`，使用 `page/mis.html` 的範本。上述模組共用 `page/static/js/api/template-view.js`，題文、選項與章節文字以節點繫結，附圖則繫結受保護 API 網址。
+
+調整畫面時須同步範本 ID、slot 名稱與 data-bind 屬性，不能只複製 JavaScript；此次模組位置整理不改 QuestionNo 的 API 意義、資料庫永久編號規則或原始作答快照。發布後仍需另外確認作答、檢討、附圖與 SOP 查閱，靜態引用核對無法取代這些驗收。

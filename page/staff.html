@@ -134,7 +134,7 @@
                                 </div>
                                 <div class="staff-detail-body">
                                     <div class="staff-photo-column">
-                                        <img class="staff-photo-preview" id="photoPreview" src="static/appicon.png"
+                                        <img class="staff-photo-preview" id="photoPreview" src="static/png/appicon.png"
                                             alt="員工照片預覽">
                                         <label class="btn second photo-select-button" for="staffPhoto">更換照片</label>
                                         <input class="sr-only" name="photo" id="staffPhoto" type="file"
@@ -242,7 +242,7 @@
                             <p>下班打卡</p><strong id="clockOutCount">0</strong>筆
                         </article>
                     </div>
-                    <section class="portal-card full">
+                    <section class="portal-card">
                         <div class="table-scroll">
                             <table class="data-table attendance-table">
                                 <thead>
@@ -267,6 +267,65 @@
             </section>
         </main>
     </div>
+
+    <!-- 動態資料僅填入下列靜態範本；框架不由 JavaScript 拼接。 -->
+    <template id="staff-load-attendance">
+        <tr><td colspan="6"><!--slot:error-message--></td></tr>
+    </template>
+    <template id="staff-load-attendance-2">
+        <tr><td colspan="6">目前沒有符合條件的打卡紀錄。</td></tr>
+    </template>
+    <template id="staff-load-attendance-3">
+        <tr><td><!--slot:zh-tw--></td><td><!--slot:item-employee_id--></td><td><!--slot:item-display_name--></td><td><!--slot:item-department--></td><td><!--slot:item-position--></td><td><span class="tag"><!--slot:action-clock_in--></span></td></tr>
+    </template>
+    <template id="staff-load-attendance-4">
+        <tr><td colspan="6">正在讀取…</td></tr>
+    </template>
+    <template id="staff-render-departments">
+        <div class="empty">目前沒有部門資料。</div>
+    </template>
+    <template id="staff-render-departments-2">
+        <button class="btn second" data-department-disable="" data-bind-data-department-disable="data-department-disable">停用</button>
+    </template>
+    <template id="staff-render-departments-3">
+        <article class="" data-bind-class="class"><div><b><!--slot:item-name--></b>
+        <small> <!--slot:item-staff_count--> 位在職員工<!--slot:item-is_active--></small></div>
+        <div class="btn-group"><button class="btn second" data-department-edit="" data-bind-data-department-edit="data-department-edit">編輯</button><!--slot:id-button--></div></article>
+    </template>
+    <template id="staff-render-departments-4">
+        <option value="">請選擇部門</option>
+    </template>
+    <template id="staff-render-departments-5">
+        <option value="" data-bind-value="value"><!--slot:item-name--></option>
+    </template>
+    <template id="staff-render-staff">
+        <option value="">全部員工</option>
+    </template>
+    <template id="staff-render-staff-2">
+        <option value="" data-bind-value="value"><!--slot:item-employee_id-->｜<!--slot:item-display_name--></option>
+    </template>
+    <template id="staff-render-staff-3">
+        <tr><td colspan="7" class="empty">目前沒有符合條件的員工資料。</td></tr>
+    </template>
+    <template id="staff-render-staff-4">
+        <tr class="" data-bind-class="class" data-select="" data-bind-data-select="data-select" tabindex="0">
+        <td><!--slot:item-employee_id--></td>
+        <td><span class="staff-name-cell"><img src="" data-bind-src="src" alt=""><b><!--slot:item-display_name--></b></span></td>
+        <td><!--slot:item-department--></td><td><!--slot:item-position--></td><td><!--slot:item-gender--></td><td><!--slot:item-age--></td>
+        <td><span class="" data-bind-class="class-2"><!--slot:item-is_active--></span></td></tr>
+    </template>
+    <template id="staff-render-organization">
+        <div class="empty">尚未建立部門</div>
+    </template>
+    <template id="staff-render-organization-2">
+        <button class="" data-bind-class="class" type="button" data-department="" data-bind-data-department="data-department">
+        <span><!--slot:department-name--></span><em><!--slot:count--> 人</em></button>
+    </template>
+    <template id="staff-render-organization-3">
+        <button class="" data-bind-class="class" type="button" data-department="">
+        <span>銀盾共同體</span><em><!--slot:companystaff-length-->人</em></button>
+        <div class="organization-branches"><!--slot:empty-div--></div>
+    </template>
 </body>
 
 </html>

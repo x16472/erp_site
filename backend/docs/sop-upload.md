@@ -1,6 +1,6 @@
 # SOP 來源文件上傳
 
-更新日期：2026-12-17。
+更新日期：2026-12-18。
 
 MIS「來源文件」提供上傳，先保存至專案 `data/raw/sop`，再由管理員按「同步文件與題目草稿」。上傳不立即解析，也不直接發布題目；即使後續轉檔或 SQL Server 同步失敗，已上傳的來源檔仍保留。
 
@@ -39,3 +39,15 @@ MIS「來源文件」提供上傳，先保存至專案 `data/raw/sop`，再由�
 瀏覽器上傳只開放 DOC、DOCX、XLS、XLSX、PDF；既有同步器還能讀取來源目錄內的 XLSM、XLTX、XLTM，不代表上傳 API 同樣允許這些格式。來源枚舉只讀兩個指定目錄的直接檔案，跳過符號連結，不遞迴搜尋任意子資料夾。
 
 本次未上傳文件、寫入來源目錄、轉檔或同步正式資料；僅核對設定、API 與來源保存流程。題目附圖是另一條管理 API，格式與 5 MiB 上限見 [題庫與附圖](question-bank.md)。
+
+## 2026-12-18 部署核對
+
+上傳格式、4 MiB 限制、管理員 CSRF、先保存再同步與防覆寫流程維持目前實作。Jenkins 已比對 Compose 正規化掛載與既有來源；若實際 data 是不同的 bind／volume，會停止更新，並不自動搬移 SOP 原檔或快取。
+
+SOP 與新增的商品圖都在容器 `/app/data` 下，但分別使用 raw/sop、processed/sop 與 product-images，不共用上傳 API 或權限。網站只更新成功及健康 API 通過，不代表 SOP 來源可寫或同步已完成。本次未上傳、解析、同步或修改來源檔。
+
+## 管理與查閱的前端檔案
+
+MIS 上傳設定、選檔、保存與同步事件由 `page/static/js/mis.js` 管理，配對 `page/mis.html`；冒險編輯器分支另放在 `page/static/js/mis/`，沒有接管 SOP 上傳。員工唯讀查閱則由 `page/static/js/exam.js` 初始化 `page/static/js/exam/manuals.js` 的 ManualReader，配對 `page/exam.html` 中的目錄與章節範本。
+
+兩邊畫面共用 `page/static/js/api/template-view.js` 繫結文字與節點，API 請求仍使用 api.js。發布需包含新的 exam/ 與 api/ 子目錄及配對 HTML；範本載入成功不代表來源上傳或同步成功，也不會改變既有管理員驗證。

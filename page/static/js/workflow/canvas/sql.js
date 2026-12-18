@@ -1,4 +1,4 @@
-import { jsonRequest, requireEmployee } from '../api.js';
+import { jsonRequest, requireEmployee } from "../../api.js";
 
 const EXAMPLE = `CREATE TABLE IF NOT EXISTS Products (
     Id INTEGER PRIMARY KEY,

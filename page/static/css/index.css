@@ -1,21 +1,89 @@
 @import url("./style.css");
-@import url("https://cdn.jsdelivr.net/npm/halfmoon@2.0.2/css/halfmoon.min.css");
 
-:root {
-    /* === Halfmoon v2 (基於 Bootstrap 5) === */
-    --bs-link-color: var(--public-theme-light);
-    /* 預設連結顏色 */
-    --bs-link-hover-color: var(--public-theme-detail);
-    /* 滑鼠移過時的顏色 */
-    --bs-link-decoration: none;
-    /* 移除預設底線，改為更乾淨的視覺 */
+.announcement-reader {
+    display: grid;
+    grid-template-columns: minmax(150px, 24%) minmax(0, 1fr);
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
 }
 
-/* 深色模式專屬連結顏色微調（避免深藍在黑底上看不清楚） */
-[data-bs-theme="dark"],
-.dark-mode {
-    --bs-link-color: var(--public-theme-dark);
-    --bs-link-hover-color: var(--public-theme-detail);
+#announcementDirectory {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-right: 1px solid var(--line);
+    max-height: 480px;
+    overflow: auto;
+    background: var(--info-surface);
+}
+
+#announcementDirectory button {
+    text-align: left;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+#announcementDirectory button[aria-current="true"] {
+    border-color: var(--blue);
+    color: var(--blue);
+}
+
+#announcementArticle {
+    padding: 24px;
+    min-width: 0;
+    max-height: 650px;
+    overflow: auto;
+}
+
+.public-article-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.public-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.public-product {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    min-width: 0;
+}
+
+.public-product img {
+    display: block;
+    width: 100%;
+    height: 220px;
+    object-fit: contain;
+    margin-bottom: 16px;
+}
+
+@media (max-width: 679px) {
+    .announcement-reader {
+        grid-template-columns: 110px minmax(0, 1fr);
+    }
+
+    #announcementDirectory {
+        padding: 8px;
+    }
+
+    #announcementArticle {
+        padding: 14px;
+    }
 }
 
 /* 2. 消除導覽列與下方主視覺圖之間的空隙，並讓背景滿版貼齊視窗兩側 */
@@ -276,12 +344,24 @@
     background: linear-gradient(145deg,
             color-mix(in srgb, var(--public-theme-dark) 70%, transparent),
             color-mix(in srgb, var(--public-theme-light) 78%, transparent)),
-        url("../public-footer.jpg") center / cover no-repeat;
+        url("../png/public-footer.jpg") center / cover no-repeat;
+}
+
+.public-footer>.copy-right {
+    /* Copyright橫跨所有Grid欄位並文字置中 */
+    grid-column: 1 / -1;
+    /* 從第 1 條格線橫跨到最後 1 條格線 */
+    text-align: center;
+    /* 文字水平置中 */
+    margin-top: 20px;
+    /* 選填：與上方選單拉開一點距離 */
 }
 
 footer h3 {
     margin-top: 0;
 }
+
+
 
 footer p,
 footer a {
@@ -625,7 +705,7 @@ footer a {
         linear-gradient(145deg,
             color-mix(in srgb, var(--public-theme-light) 25%, transparent),
             color-mix(in srgb, var(--public-theme-dark) 45%, transparent)),
-        url("../background.png")center / cover no-repeat;
+        url("../png/background.png")center / cover no-repeat;
     /* 設定文字顏色為品牌背景上的標準對比色 */
     color: var(--on-brand);
 }
@@ -689,7 +769,7 @@ footer a {
         linear-gradient(145deg,
             color-mix(in srgb, var(--public-theme-light) 25%, transparent),
             color-mix(in srgb, var(--public-theme-dark) 45%, transparent)),
-        url("../hero-card.png")center / cover no-repeat;
+        url("../png/hero-card.png")center / cover no-repeat;
     box-shadow: var(--shadow);
     overflow: hidden;
 }
@@ -926,5 +1006,4 @@ footer a {
         height: 280px;
         min-height: 280px;
     }
-
 }

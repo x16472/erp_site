@@ -32,13 +32,14 @@ services:
       - type: bind
         source: ./data
         target: /app/data
-      - staff_photos:/app/page/static/staff
       - type: bind
         source: ./database
         target: /app/database
         bind:
           create_host_path: false
       - data:/app/data
+      - staff_photos:/app/page/static/staff
+      - product_images:/app/page/static/product-images
 
   cloudflared:
     image: cloudflare/cloudflared:2026.10.5
@@ -60,5 +61,6 @@ secrets:
     file: ./secrets/cloudflared-token.txt
 volumes:
   # 必須沿用既有 Compose project 名稱，讓員工照片繼續使用原 volume。
-  staff_photos:
   data:
+  staff_photos:
+  product_images:

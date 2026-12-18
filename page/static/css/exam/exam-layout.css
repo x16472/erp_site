@@ -203,6 +203,7 @@
 }
 
 .reading-passage {
+    white-space: pre-wrap;
     margin: 14px 0 20px;
     padding: 18px;
     border-left: 4px solid var(--primary);
@@ -413,6 +414,7 @@
 }
 
 .question-text {
+    white-space: pre-wrap;
     margin: 16px 0;
     font-size: 18px;
     line-height: 1.8;

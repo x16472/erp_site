@@ -1,4 +1,4 @@
-import { apiData } from '../api.js';
+import { apiData } from "../../api.js";
 
 export function createMediaPlayer(platform, config, { session, isActive, onStatus }) {
     const card = document.querySelector(`[data-video-platform="${platform}"]`);

@@ -37,77 +37,173 @@
                 <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">切換深色</button>
             </header>
             <div class="portal-content">
-                <div class="portal-grid workspace-layout">
-                    <section class="portal-card wide">
-                        <div class="card-head">
-                            <div>
-                                <span class="eyebrow">CUSTOMER INQUIRIES</span>
-                                <h2>官網諮詢</h2>
-                                <p id="crmScope">正在確認可存取範圍…</p>
-                                <p>所有已登入員工皆可查看，依問題類別歸納；後續請透過客戶電話或郵件聯繫。</p>
-                            </div>
-                            <div class="actions">
-                                <button type="button" class="btn" id="crmRefresh">接收最新諮詢</button>
-                            </div>
+                <p id="crmScope" role="status">正在確認員工權限…</p>
+                <p>依客戶電話或電子郵件另行聯繫；新增資料前請確認已取得聯繫資料使用同意。</p>
+                <section class="record-editor" id="crmEditor" data-record-key="sheet_no">
+                    <div class="card-head">
+                        <div>
+                            <h2>查閱諮詢</h2>
+                            <p>依類別查詢，選取案件後查看聯絡資料及原始需求。</p>
                         </div>
-                        <p id="crmReceivedAt">尚未讀取諮詢資料</p>
-                        <form id="crmFilters" class="form-grid">
-                            <label class="field">
-                                <span>問題類別</span><select name="topic">
-                                    <option value="">全部類別</option>
-                                </select></label>
-                            <label class="field">
-                                <span>搜尋姓名、公司或單號</span>
-                                <input name="search" maxlength="100" type="search">
-                            </label>
+                        <div class="actions">
+                            <button class="btn" type="submit" data-new disabled>新增</button>
+                            <button class="btn second" type="reset" data-refresh disabled>重新整理</button>
+                        </div>
+                    </div>
+                    <div class="record-layout">
+                        <section class="record-list-pane" aria-label="查閱諮詢清單">
+                            <form class="record-filters">
+                                <label class="field"><span>搜尋</span><input name="search" type="search" maxlength="100"
+                                        placeholder="輸入關鍵字"></label>
+                                <label class="field">
+                                    <span>問題類別</span>
+                                    <select name="topic">
+                                        <option value="">全部</option>
+                                    </select>
+                                </label>
+                                <div class="actions">
+                                    <button class="btn second" type="submit">查詢</button>
+                                    <button class="btn second" type="reset">清除篩選</button>
+                                </div>
+                            </form>
+                            <p data-list-status role="status">正在讀取…</p>
+                            <div class="table-scroll">
+                                <table class="data-table staff-directory-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">受理單號</th>
+                                            <th scope="col">姓名</th>
+                                            <th scope="col">公司</th>
+                                            <th scope="col">問題類別</th>
+                                            <th scope="col">建立時間</th>
+                                            <th scope="col">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody data-records aria-busy="true">
+                                        <tr>
+                                            <td colspan="6" class="empty">正在載入資料…</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="actions" data-pager>
+                                <button class="btn second" type="button" data-prev disabled>上一頁</button>
+                                <span data-page>第 1 頁</span>
+                                <button class="btn second" type="button" data-next disabled>下一頁</button>
+                            </div>
+                        </section>
+                        <form class="record-detail-pane">
+                            <div class="staff-detail-title">
+                                <h3>明細與編輯</h3><span data-mode>等待驗證</span>
+                            </div>
+                            <label class="field"><span>單號／編號（儲存後由系統產生）</span><input data-key readonly
+                                    aria-readonly="true"></label>
+                            <fieldset class="form-grid record-fields" disabled>
+                                <label class="field">
+                                    <span>姓名</span>
+                                    <input name="contact_name" type="text" maxlength="50" required>
+                                </label>
+                                <label class="field">
+                                    <span>公司名稱</span>
+                                    <input name="company" type="text" maxlength="100">
+                                </label>
+                                <label class="field">
+                                    <span>稱謂</span>
+                                    <select name="salutation">
+                                        <option value="">請選擇</option>
+                                        <option value="先生">先生</option>
+                                        <option value="女士">女士</option>
+                                        <option value="其他">其他</option>
+                                    </select>
+                                </label>
+                                <label class="field">
+                                    <span>電話</span>
+                                    <input name="phone" type="tel" maxlength="50" required>
+                                </label>
+                                <label class="field">
+                                    <span>電子郵件</span>
+                                    <input name="email" type="email" maxlength="250" required>
+                                </label>
+                                <label class="field">
+                                    <span>其他聯繫平台</span>
+                                    <select name="social_platform">
+                                        <option value="">請選擇</option>
+                                        <option value="line">Line</option>
+                                        <option value="wechat">微信</option>
+                                    </select>
+                                </label>
+                                <label class="field">
+                                    <span>社交帳號</span>
+                                    <input name="social_account" type="text" maxlength="100">
+                                </label>
+                                <label class="field">
+                                    <span>方便聯繫時段</span>
+                                    <select name="contact_period" required>
+                                        <option value="">請選擇</option>
+                                        <option value="09:00～12:00">09:00～12:00</option>
+                                        <option value="12:00～15:00">12:00～15:00</option>
+                                        <option value="15:00～18:00">15:00～18:00</option>
+                                        <option value="各時段均可">各時段均可</option>
+                                    </select>
+                                </label>
+                                <label class="field">
+                                    <span>區域</span>
+                                    <select name="region" required>
+                                        <option value="">請選擇</option>
+                                        <option value="亞洲">亞洲</option>
+                                        <option value="美洲">美洲</option>
+                                        <option value="歐洲">歐洲</option>
+                                        <option value="非洲">非洲</option>
+                                        <option value="大洋洲">大洋洲</option>
+                                        <option value="南極洲">南極洲</option>
+                                    </select>
+                                </label>
+                                <label class="field">
+                                    <span>問題類別</span>
+                                    <select name="topic" required>
+                                        <option value="">請選擇</option>
+                                    </select>
+                                </label>
+                                <label class="field full">
+                                    <span>諮詢內容</span>
+                                    <textarea name="message" rows="5" maxlength="2000" required></textarea>
+                                </label>
+                                <label class="field">
+                                    <span>已取得客戶聯繫資料使用同意</span>
+                                    <input name="consent" type="checkbox" required>
+                                </label>
+                            </fieldset>
+                            <div data-contact-detail hidden>
+                                <p data-contact-departments></p>
+                                <div class="actions">
+                                    <a class="btn second" data-contact-phone>電話聯繫</a>
+                                    <a class="btn second" data-contact-email>郵件聯繫</a>
+                                </div>
+                            </div>
+                            <p data-status role="status" aria-live="polite"></p>
                             <div class="actions">
-                                <button class="btn" type="submit">查詢</button>
-                                <button class="btn second" type="reset">清除篩選</button>
+                                <button class="btn" type="submit" data-save disabled>新增資料</button>
+                                <button class="btn red" type="button" data-delete hidden>刪除資料</button>
                             </div>
                         </form>
-                        <p id="crmListStatus" role="status" aria-live="polite"></p>
-                        <button type="button" class="btn second" id="crmRetry" hidden>重新讀取諮詢</button>
-                        <div class="result-list" id="crmList" aria-busy="true">
-                            <div class="empty">正在接收諮詢資料…</div>
-                        </div>
-                        <div class="actions"><button class="btn second" id="crmPrev" type="button" disabled>上一頁</button>
-                            <span id="crmPage">第 1 頁</span><button class="btn second" id="crmNext" type="button"
-                                disabled>下一頁</button>
-                        </div>
-                    </section>
-                    <aside class="portal-card narrow">
-                        <h2>處理提醒</h2>
-                        <p>CRM 僅接收並展示諮詢，所有已登入員工皆可查看。以下為線下聯繫分工。</p>
-                        <ul>
-                            <li>訂單問題：營運部、資訊部</li>
-                            <li>帳務問題：財務部、資訊部</li>
-                            <li>服務協助、其他問題：全體</li>
-                            <li>無法分類：資訊部</li>
-                        </ul>
-                        <p>新諮詢不會自動插入目前畫面，請使用接收按鈕更新。可依類別或關鍵字查詢。</p>
-                        <p>請依客戶提供的電話或郵件聯繫；此頁不儲存回覆或聯繫歷程。</p>
-                        <a class="btn second" href="index.html#service-3" target="_blank" rel="noopener">查看官網諮詢表單</a>
-                    </aside>
-                </div>
-                <p id="crmDetailStatus" role="status" aria-live="polite"></p>
-                <section class="portal-card full" id="crmDetailEmpty">
-                    <h2>諮詢明細</h2>
-                    <p>請先從清單選取案件。此處將顯示訪客聯絡資料與原始需求。</p>
-                </section>
-                <section class="portal-card full" id="crmDetail" hidden>
-                    <div class="card-head">
-                        <div><span class="eyebrow">CONTACT</span>
-                            <h2 id="crmDetailTitle">諮詢明細</h2>
-                            <p id="crmDetailMeta"></p>
-                        </div><button class="btn second" type="button" id="crmReloadDetail">重新載入明細</button>
                     </div>
-                    <div id="crmContactInfo"></div>
-                    <span class="tag">來源：官網諮詢表單</span>
-                    <h3>訪客原始需求</h3>
-                    <p id="crmMessage" style="white-space: pre-wrap"></p>
-                    <p id="crmContactDepartments"></p>
-                    <div class="actions" id="crmContactActions"></div>
+                    <template data-record-row>
+                        <tr>
+                            <td data-column="sheet_no"></td>
+                            <td data-column="contact_name"></td>
+                            <td data-column="company"></td>
+                            <td data-column="topic"></td>
+                            <td data-column="created_at"></td>
+                            <td><button class="btn second" type="button" data-open>開啟明細</button></td>
+                        </tr>
+                    </template>
+                    <template data-empty-row>
+                        <tr>
+                            <td colspan="6" class="empty">目前沒有符合條件的資料。</td>
+                        </tr>
+                    </template>
                 </section>
+                <a class="btn second" href="index.html#service-3" target="_blank" rel="noopener">查看官網諮詢表單</a>
             </div>
         </main>
     </div>

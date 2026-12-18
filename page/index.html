@@ -30,7 +30,7 @@
                 <div class="nav-dropdown">
                     <a href="#service" class="dropdown-trigger">服務內容&nbsp;▾</a>
                     <div class="dropdown-menu">
-                        <a href="#service-1">服務一</a>
+                        <a href="#service-1">社群公告</a>
                         <a href="#service-2">商品介紹</a>
                         <a href="#service-3">諮詢表單</a>
                     </div>
@@ -140,13 +140,46 @@
             </section>
             <section id="service-1" class="section-intro">
                 <span class="eyebrow">Our&nbsp;Service</span>
-                <h2>服務一</h2>
-                <p>歡迎商業夥伴提出期合作需求。</p>
+                <h2>社群公告</h2>
+                <p>這裡有我們的新消息。</p>
+                <div class="announcement-reader" aria-label="社群公告閱讀框架">
+                    <nav id="announcementDirectory" aria-label="公告目錄">
+                        <p>正在載入公告目錄…</p>
+                    </nav>
+                    <article id="announcementArticle" aria-live="polite">
+                        <h3 data-announcement-title></h3>
+                        <div class="public-article-text" data-announcement-body>正在載入公告內文…</div>
+                    </article>
+                </div>
             </section>
             <section id="service-2" class="section-intro">
                 <span class="eyebrow">Product</span>
                 <h2>商品介紹</h2>
-                <p>希望我們的商品能深得您心</p>
+                <p>希望我們的商品能深得您心。</p>
+                <label class="field"><span>商品分類</span><select id="productCategoryFilter">
+                        <option value="">全部商品分類</option>
+                    </select></label>
+                <div id="productGrid" class="public-products">
+                    <p class="empty">正在載入商品…</p>
+                </div>
+                <p id="catalogStatus" role="status"></p>
+                <button class="btn second" id="catalogRetry" type="button" hidden>重新載入公告與商品</button>
+                <template id="announcementLinkTemplate">
+                    <button type="button" data-no aria-controls="announcementArticle"></button>
+                </template>
+                <template id="publicProductTemplate">
+                    <article class="public-product">
+                        <img data-product-image loading="lazy" hidden>
+                        <p class="empty" data-product-image-status>未提供商品圖片</p>
+                        <span class="tag" data-product-category></span>
+                        <h3 data-product-title></h3>
+                        <p class="public-article-text" data-product-body></p>
+                        <p data-product-price></p>
+                    </article>
+                </template>
+                <template id="catalogEmptyTemplate">
+                    <p class="empty"></p>
+                </template>
             </section>
             <section id="service-3" class="section-intro">
                 <span class="eyebrow">Inquiry&nbsp;form</span>
@@ -277,6 +310,7 @@
                             referrerpolicy="strict-origin-when-cross-origin">
                         </iframe>
                     </div>
+
                 </div>
             </section>
             <section class="section-intro" id="team">
@@ -300,6 +334,36 @@
             </section>
         </div>
     </main>
+
+    <!-- 動態資料僅填入下列靜態範本；框架不由 JavaScript 拼接。 -->
+    <template id="index-init">
+        <div class="error-note"><!--slot:error-message--></div>
+    </template>
+    <template id="index-load-staff">
+        <div class="error-note"><!--slot:error-message--></div>
+    </template>
+    <template id="index-load-staff-2">
+        <div class="empty">正在整理專業團隊…</div>
+    </template>
+    <template id="index-render-staff">
+        <div class="empty">此部門目前沒有可公開的專業團隊資料。</div>
+    </template>
+    <template id="index-render-staff-2">
+        <article class="staff-card"><img src="" data-bind-src="src" alt="" data-bind-alt="alt">
+        <div>
+        <span><!--slot:item-department--></span>
+        <h3><!--slot:item-display_name--></h3>
+        <b><!--slot:item-position--></b><p><!--slot:item-traits--></p>
+        </div>
+        </article>
+    </template>
+    <template id="index-init-2">
+        <div class="error-note">企業資料暫時無法載入。</div>
+    </template>
+    <template id="index-init-3">
+        <div class="public-stat"><b><!--slot:item-value--></b>
+        <span><!--slot:item-label--></span></div>
+    </template>
 </body>
 <footer class="public-footer">
     <div>
@@ -325,6 +389,7 @@
         <a href="home.html">員工入口</a>
         <a href="mis.html">後台管理區</a>
     </div>
+    <h4 class="copy-right">Copyright © 2021 All rights reserved.</h4>
 </footer>
 
 </html>

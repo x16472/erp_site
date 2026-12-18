@@ -570,3 +570,32 @@ Phoenix 要求依目前專案全部檔案更新 Readme.md 及所有 docs Markdow
 驗證：13 份文件共 60 個本機連結無失效，程式碼圍欄與日期檢查通過；六個工作面板、CSS 路徑與九份 SQL 已核對。git diff --check 通過，只有 LF／CRLF 提示。以任務開始時的 SHA-256 基準確認所有非 Markdown 追蹤檔均未改動。
 
 本次未讀取 .env／token 值、開啟正式或練習資料庫、啟動服務、執行程式測試／編譯、建置映像、連線 OMV 或觸發 Jenkins。Compose 有 Docker 本機設定權限及 CLOUDFLARED_TOKEN 空值警告；解析成功不代表正式部署驗收。
+
+
+## 2026-12-18 營運、諮詢及公告／商品維護
+
+- sales 日報、crm 諮詢改為清單／明細雙區 CRUD；一般員工可新增及查閱，資訊部可更正與刪除，後端重查員工部門與 CSRF。日報保留個人範圍與補件歷程，更正後重新送審。
+- sales 新增公告、商品分類與商品維護，官網顯示左窄目錄／右內文公告框架及依分類篩選的商品圖文。依 Phoenix 追加指示，商品圖片存 data/product-images 獨立子目錄，已建立目錄；首次上傳也會自動建立。圖片沿用 JPEG／PNG／WebP、5 MB 驗證，未選新圖保留原圖。
+- CreateTables.sql 新增 Announcements、ProductCategories、Products，遵守 DATABASE.md 的 Id／No／型別／末兩欄規則；商品以 CategoryNo 外鍵關聯分類，有商品的分類禁止刪除。queries.json 集中固定 SQL，Python 仍經 Go gRPC 存取。
+- 已通過 Python compileall、四支 JS ESM 語法與 git diff --check；go test ./database ./backend/internal/server 編譯通過（無測試檔）。47 項一次性替身檢查通過，另檢查圖片寫入／失敗清理／公開存取及部門即時重查。驗證腳本只放忽略版控的 .codex-tmp，未加入永久自動測試。
+- 瀏覽器使用 localhost 隔離預覽資料確認日報歷程、諮詢明細、一般員工唯讀與修改／刪除按鈕隱藏、商品分類頁籤、官網公告切換，並檢查 390px 手機版無整頁水平溢出。未連正式 SQL Server、未建立正式資料、未部署；新增建表區段須經人工審閱後執行並重編 Go，正式 SQL 與部署尚待驗收。
+- 保留既有未提交版面／圖片路徑修改，同步 Readme、CRM 文件並新增 backend/docs/sales-catalog.md。
+
+
+## 2026-12-18 靜態 HTML、ES6 類別與資料表規範補正
+
+- 依 Phoenix 追加指示，sales.html 明確建立日報／公告／商品分類／商品四組清單、明細、按鈕與 template，crm.html 明確建立諮詢框架。不再由 JS 拼接框架；record-editor.js 改為 RecordEditor ES6 類別，sales.js／crm.js 改為 SalesController／CrmController，以方法區分登入、讀取、表單、渲染與事件。官網 public-catalog.js 同步改 PublicCatalogController，index.html 補靜態範本。
+- 上述四個功能模組沒有 innerHTML、outerHTML、insertAdjacentHTML，資料列與活動以 template.content.cloneNode、textContent、replaceChildren 更新。保留 Phoenix 移到 static/css/crm/ 的樣式路徑及其他未提交修改。
+- 單號／主檔編號五個欄位均在 HTML 設 readonly、aria-readonly，系統首次儲存取號後不可編輯，載入／重設仍維持；序列化採控制器原鍵值，後端 UPDATE 不修改 No 或單號欄位。
+- 新公告／商品三張表按 DATABASE.md／3NF 核對：公告、分類、商品各自保存自身事實，商品僅 CategoryNo 外鍵關聯，不重存分類名稱或分類狀態。建表區段加入具名唯一鍵、非 NULL 空白編號限制、明確 NO ACTION 外鍵；ImageFile 最長 37 字元，依規範縮為 NVARCHAR(50)。補文件函數相依與欄位型別核對，不任意拆出無多圖需求的圖片表。
+- 驗證：四個 JS 的 ESM 語法、HTML 五組靜態框架／列範本／ReadOnly、DDL 欄位規則與不可改編號的 UPDATE 檢查、47 項一次性後端替身檢查及 git diff --check 通過。瀏覽器以 localhost 預覽確認日報活動、商品選取與分類、諮詢一般員工唯讀、重設仍 ReadOnly、官網公告切換與商品，390px 官網與諮詢無整頁水平溢出。未執行正式 SQL、未部署，建表區段不自動升級既有表。
+
+
+## 2026-12-18 全前端 HTML 範本、ES6 類別與同名目錄整理
+
+- 依 Phoenix 指示巡查全專案原始碼，將前端 12 個模組中 85 處 HTML 指派改為對應頁面的靜態 template 與節點操作；api.escapeHtml 改成純字元映射，不再讀取 HTML。page、backend、database 的自有原始碼沒有 innerHTML、outerHTML、insertAdjacentHTML 殘留。
+- workflow、mis、exam、staff、index、game 的既有動態表格、選單、卡片、題目內容、遊戲提示及 SVG 定義移到 HTML。api/template-view.js 的 TemplateView 管理複製範本、文字／屬性繫結與片段組合，重複使用選項會複製節點，文字不經 HTML 解析；換行以 CSS 保留。考試結果改用節點清單，避免 DocumentFragment 被當字串顯示。
+- 官網、員工管理、MIS、教育訓練、冒險、冒險編輯器、俄羅斯方塊、小精靈改為 ES6 控制器類別；YouTube 縮圖依儲存、畫面與控制器分成類別。以方法區分資料、畫面及事件，維持原有匯出名稱與分頁生命週期。驗證時另修正冒險型別表單寫入 textarea.type 所造成的唯讀屬性例外。
+- 各頁保留同名 JS 入口，27 個分支模組按樹狀結構移入 index/、crm/、exam/、mis/、workflow/、game/、api/；遊戲放 game/canvas、影音放 game/media，工作面板與 Worker 放 workflow/canvas。同步 import、動態載入、Worker URL 與 Go WASM 相對路徑。README、前端版面／Playground／部署等相關文件已同步。
+- 驗證：41 個 ES Modules 語法、79 個相對模組／Worker／執行資源路徑、146 個範本呼叫的對應 HTML 與完整繫結鍵值，以及 git diff --check 通過。真實瀏覽器以 localhost 假 API 驗證 149 個具名範本的純文字、SVG 命名空間、選項複用與空清單；另操作員工選取及編號唯讀、MIS 題庫與冒險流程圖／節點多行輸入、練習建立及結果明細、SOP 目錄／內容、冒險存檔／角色／內頁、三個遊戲啟動及方塊暫停、官網員工與公開目錄載入。
+- 一次性檢查與假資料服務只放忽略版控的 .codex-tmp，未加入永久測試或新執行期套件。未執行正式 DDL、連接正式資料庫、重新驗收第三方影音／Python／Go 執行環境或部署；保留原有未提交後端、資料庫、樣式及圖片變更。

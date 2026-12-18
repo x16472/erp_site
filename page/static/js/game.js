@@ -8,14 +8,14 @@ export const MediaPage = {
         const tabs = document.querySelector('#staffTabs');
         const state = document.querySelector('#playerState');
         const platforms = {
-            youtube: { name: 'YouTube', load: () => import('./media/youtube.js').then(module => module.YoutubePlayer) },
-            bilibili: { name: 'BiliBili', load: () => import('./media/bilibili.js').then(module => module.BilibiliPlayer) },
-            niconico: { name: 'ニコニコ', load: () => import('./media/niconico.js').then(module => module.NiconicoPlayer) },
-            douyin: { name: 'Douyin', load: () => import('./media/douyin.js').then(module => module.DouyinPlayer) },
-            tiktok: { name: 'TikTok', load: () => import('./media/tiktok.js').then(module => module.TiktokPlayer) },
-            teris: { name: '俄羅斯方塊', load: () => import('./canvas/teris.js').then(module => module.TetrisGame) },
-            pacman: { name: '小精靈', load: () => import('./canvas/pacman.js').then(module => module.PacmanGame) },
-            fight: { name: '星際戰機', load: () => import('./canvas/fight.js').then(module => module.StarFighterGame) },
+            youtube: { name: 'YouTube', load: () => import("./game/media/youtube.js").then(module => module.YoutubePlayer) },
+            bilibili: { name: 'BiliBili', load: () => import("./game/media/bilibili.js").then(module => module.BilibiliPlayer) },
+            niconico: { name: 'ニコニコ', load: () => import("./game/media/niconico.js").then(module => module.NiconicoPlayer) },
+            douyin: { name: 'Douyin', load: () => import("./game/media/douyin.js").then(module => module.DouyinPlayer) },
+            tiktok: { name: 'TikTok', load: () => import("./game/media/tiktok.js").then(module => module.TiktokPlayer) },
+            teris: { name: '俄羅斯方塊', load: () => import("./game/canvas/teris.js").then(module => module.TetrisGame) },
+            pacman: { name: '小精靈', load: () => import("./game/canvas/pacman.js").then(module => module.PacmanGame) },
+            fight: { name: '星際戰機', load: () => import("./game/canvas/fight.js").then(module => module.StarFighterGame) },
         };
         const loading = new Map();
         const players = new Map();

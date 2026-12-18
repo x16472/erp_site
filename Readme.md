@@ -1,6 +1,6 @@
 # 銀盾共同體營運中心
 
-核對日期：2026-12-17。
+核對日期：2026-12-18。
 
 銀盾共同體營運中心整合企業官網、員工工作台與 MIS 後台，提供出勤管理、營運填報、CRM 諮詢接收、教育訓練與企業宣導功能。前端使用原生 HTML、CSS 與 JavaScript，後端由 Go 提供 HTTP、程序管理與 SQL Server 存取，Python 3.11 透過私有 gRPC 執行既有業務邏輯，業務資料存放於 SQL Server。
 
@@ -10,12 +10,12 @@ Phoenix 已確認網站 Docker 部署於 OMV（`10.10.0.4`），採用專案的 
 
 | 功能 | 說明 |
 | --- | --- |
-| 企業官網 | 企業資訊、四大產業據點、公開員工資料與部門篩選、合作資訊與地圖；後台可調整首頁文字、公告與四種視覺主題 |
-| 客戶諮詢與 CRM | 官網表單、四位驗證碼與防重受理；全體已登入員工可分類查閱並依電話／郵件另行聯繫 |
+| 企業官網 | 企業資訊、四大產業據點、公開員工資料與部門篩選、合作資訊與地圖；後台可調整首頁文字與四種視覺主題；營運頁可維護社群公告、商品分類、商品與圖片 |
+| 客戶諮詢與 CRM | 官網表單、四位驗證碼與防重受理；全體已登入員工可新增、分類查閱並依電話／郵件另行聯繫，資訊部可修改及刪除 |
 | 員工入口 | 以有效員工編號登入，可選擇上班打卡或僅進入系統 |
 | 工作台與出勤 | 伺服器校時、出勤狀態、上下班打卡與常用入口 |
 | 員工管理 | 組織架構、員工搜尋與明細、員工照片、部門維護及打卡紀錄查詢 |
-| 營運填報 | 日報提交、個人紀錄搜尋、日期／狀態篩選、重新整理、補件回覆及管理端審閱 |
+| 營運填報與商品 | 日報清單／明細、補件與審閱；資訊部可更正／刪除；員工可新增公告、分類與商品，資訊部可修改／刪除 |
 | 教育訓練 | 分類練習、伺服器校時倒數模擬考、自動儲存與到期交卷、續作、錯題本、術科申論及 SOP 文件查閱 |
 | 文件與題庫 | MIS 上傳 SOP 來源、同步與狀態維護、題目附圖、題目草稿審核、科目與章節維護、題目發布與停用 |
 | 工作面板 | SD 參數讀取、Go WASM Playground、Python 3.11 瀏覽器 Playground、伺服器 SQLite Playground，以及 IPv4／遮罩與子網路切割 |
@@ -29,7 +29,9 @@ Phoenix 已確認網站 Docker 部署於 OMV（`10.10.0.4`），採用專案的 
 
 前端採原生 HTML、共用 CSS 與 JavaScript ES Modules，不需要 Node.js 或前端打包工具。請透過 Go 提供的 HTTP 網址或 Cloudflare Tunnel 網址使用，讓模組載入、同來源 API 與工作階段驗證正常運作。
 
-共用與各頁 CSS 放在 `page/static/css/`，JavaScript 模組放在 `page/static/js/`；Canvas 功能與 module Worker 集中在 `page/static/js/canvas/`。圖片、圖示、員工照片及 Go WASM 執行資源維持在 `page/static/` 原有子目錄；`page/static/golang-runtime/` 的配套 `wasm_exec.js` 隨執行資源保留。
+共用與各頁 CSS 放在 `page/static/css/`，JavaScript 模組放在 `page/static/js/`；遊戲功能放在 `page/static/js/game/canvas/`，工作面板與 module Worker 放在 `page/static/js/workflow/canvas/`。一般圖片與預設圖集中 `page/static/png/`，包含 appicon、background、hero-card、public-footer 與 character；圖示、員工照片及 Go WASM 執行資源分別放在 `ico/`、`staff/`、`golang-runtime/`。商品上傳圖由 API 讀取 `data/product-images/`；`page/static/golang-runtime/` 的配套 `wasm_exec.js` 隨執行資源保留。
+
+各頁以同名 JavaScript 作為控制器入口，分支放在同名資料夾，例如 `mis.js`／`mis/`、`exam.js`／`exam/`、`index.js`／`index/`。頁面框架與可重複的 template 定義在對應 HTML；動態內容以範本複製、文字節點或 DOM API 組合。部分控制器使用 ES6 類別，其他入口仍以物件管理初始化與事件；共用範本繫結放在 `api/template-view.js`，API 請求與登入驗證仍由 `api.js` 負責。完整樹狀結構見 [前端版面與主題維護](page/docs/frontend-layout.md)。
 
 每個 HTML 只載入同名 CSS 與 script.js；頁面 CSS 引用 style.css 及需要的功能樣式，由 body 的 data-page 指定頁面控制器。以 home.html 為例，主題與分頁由核心先初始化：
 
@@ -78,7 +80,10 @@ erp_site/
 ├─ page/                         # 官網、前後台頁面與靜態資源
 │  ├─ static/
 │  │  ├─ css/                   # 共用與各頁樣式表
-│  │  ├─ js/                    # 頁面腳本、共用模組及 Worker
+│  │  ├─ js/                    # script.js、同名頁面入口與共用 API
+│  │  │  ├─ api/、crm/          # 範本工具、CRM／營運共用編輯器
+│  │  │  ├─ index/、exam/、mis/ # 官網、SOP 讀取與冒險編輯器
+│  │  │  └─ game/、workflow/   # 影音／遊戲、工作工具與 Worker
 │  │  ├─ golang-runtime/        # Go WASM、wasm_exec.js 與授權文件
 │  │  └─ ico/、png/、staff/      # 圖示、圖片與員工照片
 │  └─ docs/、tools/              # 前端說明與瀏覽器 WASM 建置工具
@@ -121,8 +126,8 @@ erp_site/
 
 - Jenkins agent 標籤為 `linux-docker`，安裝 Git、Docker Engine 與 Compose v2。Pipeline 約每五分鐘檢查 GitHub `main` 更新，依序執行 Go vet、映像建置及既有網站容器更新，等待健康檢查通過；自動測試檔案及其 CI 階段維持移除。
 - `.env` 於執行時唯讀掛載到 `/app/.env`，不進入映像；資料庫位址使用容器可連線的 OMV 主機位址與 MSSQL 已發布埠，不能使用 `127.0.0.1` 代表另一個容器。
-- `database/` 以 bind mount 掛載至 `/app/database`，保存 `Playground.db` 與 SQLite 日誌；啟動仍須讀取該目錄的種子 SQL。員工照片使用 `staff_photos` named volume。
-- Compose 對 `/app/data` 同時宣告 `./data` bind mount 與 `data` named volume；本機正規化採用 named volume，Jenkins 卻仍要求既有部署目錄的 bind mount。設定差異見部署文件。
+- `database/` 以 bind mount 掛載至 `/app/database`，保存 `Playground.db` 與 SQLite 日誌；啟動仍須讀取該目錄的種子 SQL。員工照片使用 `staff_photos` named volume；新增 `product_images` 掛載於 `/app/page/static/product-images`，但程式實際商品圖目錄仍是 `/app/data/product-images`，兩者不同。
+- Compose 對 `/app/data` 同時宣告 `./data` bind mount 與 `data` named volume；本機正規化採用 named volume，Jenkins 現以 Compose 正規化結果比對既有容器的型別、來源及讀寫模式，來源不同會停止。重複宣告仍保留於 Compose，詳見部署文件。
 - Go 監聽 `8080`，主機僅發布 `127.0.0.1:8080`，供主機本機存取。Cloudflare Tunnel 使用同一 Compose 網路的 `http://erp_service:8080`。
 - Tunnel 命令使用未納版控的 `secrets/cloudflared-token.txt`，另有 `TUNNEL_TOKEN=${CLOUDFLARED_TOKEN}` 環境設定；兩個來源需由維運核對，不在文件保存值。Cloudflare 後台設定公開網域路由。外部 HTTPS 由 Cloudflare 提供，容器之間使用 HTTP。
 - 容器包含 LibreOffice Writer、Tesseract 英文與繁體中文資料；PyMuPDF 1.26.4 在 Alpine 由原始碼編譯，首次建置需較多時間與記憶體。
@@ -205,8 +210,8 @@ go build -trimpath -o bin/erp-site-next.exe ./backend/cmd/erp
 | `/`、`/index.html` | 公開企業官網 |
 | `/employee-login.html` | 員工登入，選擇上班打卡或僅進入系統 |
 | `/home.html` | 員工工作台、出勤狀態與常用入口 |
-| `/sales.html` | 提交營運日報、查看審閱結果與回覆補件 |
-| `/crm.html` | 官網諮詢接收、分類與明細，全體員工可查看並依電話／郵件聯繫 |
+| `/sales.html` | 日報、公告及商品維護頁籤；清單／明細共用 RecordEditor，資訊部可修改／刪除既有資料 |
+| `/crm.html` | 員工新增與查閱諮詢；資訊部可更正／刪除，聯繫由電話／郵件另行處理 |
 | `/exam.html` | 學科刷題、模擬考、未完成題組續作、錯題本、術科申論與 SOP 文件查閱 |
 | `/workflow.html` | SD 參數讀取、Go 與 Python 3.11 瀏覽器 Playground、SQL Playground（`pl4`）、IP／遮罩計算（`pl5`）、穿越冒險 RPG（`pl6`） |
 | `/game.html` | 五個影音平台、影片標題、原站連結、YouTube 縮圖下載，以及俄羅斯方塊、小精靈與星際戰機 |
@@ -227,7 +232,7 @@ SQL Playground 位於第四分頁（`pl4`），使用固定的 `database/Playgro
 
 ### 多平台宣導影音
 
-影音模組比照工作面板依分頁延後載入：`game.js` 負責分頁協調，五個平台模組位於 `page/static/js/media/`，共用請求與播放器生命週期集中在 `media/player.js`；YouTube 縮圖工具位於 `media/youtube_thumbnail.js`，隨 YouTube 分頁載入。每個平台只初始化一次，切換時卸載舊播放器。
+影音模組比照工作面板依分頁延後載入：`game.js` 負責分頁協調，五個平台模組位於 `page/static/js/media/`，共用請求與播放器生命週期集中在 `game/media/player.js`；YouTube 縮圖工具位於 `game/media/youtube_thumbnail.js`，隨 YouTube 分頁載入。每個平台只初始化一次，切換時卸載舊播放器。
 
 在 `/game.html` 頂部分頁選擇平台，貼上對應網址並按「轉換並播放」。後端先驗證平台、網域與影片識別碼，再取得來源提供的標題並產生嵌入網址。
 
@@ -378,7 +383,7 @@ docker compose config --quiet
 
 工作面板第五分頁 `pl5` 由 `ipmask.js` 在瀏覽器計算 IPv4、CIDR／點分遮罩、網路位址、主機範圍、廣播及位元表示；可按子網路數或主機數切割、搜尋及複製表格，最多列出 1,024 個子網路。F2 開啟範例，不呼叫後端 API 或修改網路設定。
 
-官網諮詢由 `contact-form.js` 與 `captcha.js` 提交 CRM，電話、郵件、聯繫時段、區域、需求及同意欄位由後端驗證。request_id 與受理編號各自使用 UUID4，重送保留原請求。CRM 不提供指派、狀態更新或自動寄信。詳見 [CRM 介面](page/docs/crm.md) 與 [CRM 後端](backend/docs/crm.md)。
+官網諮詢由 `index/contact-form.js` 與 `index/captcha.js` 提交 CRM，電話、郵件、聯繫時段、區域、需求及同意欄位由後端驗證。request_id 與受理編號各自使用 UUID4，重送保留原請求。CRM 提供員工建檔及資訊部更正／刪除，不提供指派、處理狀態更新或自動寄信。詳見 [CRM 介面](page/docs/crm.md) 與 [CRM 後端](backend/docs/crm.md)。
 
 ## 文件索引與本次核對
 
@@ -386,7 +391,27 @@ docker compose config --quiet
 | --- | --- |
 | 前端架構 | [版面與主題](page/docs/frontend-layout.md)、[CRM](page/docs/crm.md) |
 | 工作面板 | [Go](page/docs/golang-playground.md)、[Python](page/docs/python-playground.md)、[SQLite](page/docs/sql-playground.md) |
-| 後端業務 | [Go／gRPC](backend/docs/go-backend.md)、[CRM](backend/docs/crm.md)、[題庫與附圖](backend/docs/question-bank.md)、[SOP 上傳](backend/docs/sop-upload.md) |
+| 後端業務 | [Go／gRPC](backend/docs/go-backend.md)、[CRM](backend/docs/crm.md)、[營運／公告／商品](backend/docs/sales-catalog.md)、[題庫與附圖](backend/docs/question-bank.md)、[SOP 上傳](backend/docs/sop-upload.md) |
 | 部署與檔案 | [Jenkins／OMV](backend/docs/jenkins-omv.md)、[systemd 替代方案](backend/docs/omv-systemd.md)、[檔案盤點歷史與現況](backend/docs/project-cleanup.md) |
 
-2026-12-17 本次依工作區核對文件、路徑、頁面／API 契約及 Compose 正規化結果；未啟動服務、連線資料庫、修改練習資料、建置映像或操作 OMV。歷史驗證保留原日期，不代表本次重新驗收。
+2026-12-17 的文件更新曾依工作區核對文件、路徑、頁面／API 契約及 Compose 正規化結果；未啟動服務、連線資料庫、修改練習資料、建置映像或操作 OMV。歷史驗證保留原日期，不代表本次重新驗收。
+
+
+## 2026-12-18 營運維護介面
+
+營運日報、查閱諮詢改用清單與明細雙區 CRUD；一般員工可新增及查閱，資訊部可修改、刪除，後端逐次檢查員工部門與 CSRF。日報保留個人歷程與補件回覆，更正後重新送審。公告、商品分類與商品也使用雙區維護；官網分別顯示公告目錄／內文及可依分類篩選的商品圖片、說明與單價。
+
+新增資料表位於 `database/CreateTables.sql` 最後的公告／商品區段，既有資料庫須經維運審閱後明確執行；一般啟動不補建。更新查詢目錄後須重新編譯 Go，並同步 Python 與前端。商品圖存於既有持久化目錄 `data/product-images`。操作、API、資料表及驗證界線見 [營運與商品維護](backend/docs/sales-catalog.md)、[CRM 操作](page/docs/crm.md)。
+
+
+2026-12-18 補充：日報／諮詢／公告／商品改為 HTML 靜態框架與 template，ES6 類別按資料存取、畫面更新、表單及事件職責分工，不以 innerHTML 生成介面。單號及主檔編號固定 readonly，後端不更新編號欄位。公告、分類與商品依 3NF 各自維護，商品只保存分類編號外鍵；新表欄位與具名約束依 DATABASE.md 核對，函數相依與部署界線詳見營運維護文件。
+
+## 2026-12-18 核對與發布界線
+
+本次依現有工作區只更新 Readme.md 與 backend/docs、page/docs 的 Markdown；Jenkinsfile 與其他檔案均保留本輪開始時的內容。既有未提交的原始碼、SQL、Compose 與素材搬移均保留。資料新增／更正／刪除權限由員工身分與即時部門檢查決定，不能以 MIS 管理員登入代替資訊部授權。公告／商品是否公開由發布勾選與分類啟用狀態共同決定，官網不輸出內部備註。
+
+Jenkins 建置後使用新映像內的 Python，於不掛載資料、不連網的暫時容器內比對 Compose 與既有掛載 JSON；不再固定假設 `/app/data` 是 bind。首次新增的 product_images 掛載可建立，但不得切換既有資料來源。這項檢查不會替代資料備份、SQL 結構核對或正式功能驗收。
+
+先前 Jenkins Shell／內嵌 Python 語法與隔離掛載案例屬既有驗證紀錄；本輪僅核對文件、目前模組／靜態引用與修改範圍，未重新執行那些案例、更新 OMV、開啟資料庫或建置映像。詳細流程與限制見 [Jenkins／OMV](backend/docs/jenkins-omv.md)。
+
+前端更新須將 HTML 範本與同版本 JavaScript 子目錄一起發布；只更新入口檔會遺漏動態 import 的功能。Go Worker 搬至 `static/js/workflow/canvas/` 後，從 `../../../golang-runtime/` 取得本機 WASM；Python Worker 仍從固定版本 CDN 載入 Pyodide。Dockerfile 的 `COPY page/ ./page/` 已包含這些子目錄，實際 OMV 更新仍需建置及替換網站容器。

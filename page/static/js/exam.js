@@ -1,368 +1,171 @@
-import { apiData, employeeLoginUrl, escapeHtml, jsonRequest } from './api.js';
-import { ManualReader } from './manuals.js';
+import { TemplateView } from "./api/template-view.js";
+const view = new TemplateView();
 
-export const ExamPage = {
-    initialized: false,
+import { apiData, employeeLoginUrl, jsonRequest } from './api.js';
+import { ManualReader } from "./exam/manuals.js";
+
+class ExamController {
+    constructor() {
+        this.initialized = false;
+        this.syncFloatingTools = this.syncFloatingTools.bind(this);
+        this.showAcademic = this.showAcademic.bind(this);
+        this.renderBlocks = this.renderBlocks.bind(this);
+        this.renderCatalog = this.renderCatalog.bind(this);
+        this.openSetup = this.openSetup.bind(this);
+        this.sessionQuestion = this.sessionQuestion.bind(this);
+        this.answerValues = this.answerValues.bind(this);
+        this.renderAnswerArea = this.renderAnswerArea.bind(this);
+        this.renderNavigator = this.renderNavigator.bind(this);
+        this.renderQuestion = this.renderQuestion.bind(this);
+        this.utcMilliseconds = this.utcMilliseconds.bind(this);
+        this.startTimer = this.startTimer.bind(this);
+        this.openSession = this.openSession.bind(this);
+        this.saveCurrent = this.saveCurrent.bind(this);
+        this.navigateQuestion = this.navigateQuestion.bind(this);
+        this.submitSession = this.submitSession.bind(this);
+        this.renderReviewQuestion = this.renderReviewQuestion.bind(this);
+        this.renderResult = this.renderResult.bind(this);
+        this.loadWrong = this.loadWrong.bind(this);
+        this.loadPractical = this.loadPractical.bind(this);
+        this.loadCatalog = this.loadCatalog.bind(this);
+    }
+
     init() {
+        const controller = this;
         if (this.initialized) return;
         this.initialized = true;
-        const manualPanel = document.querySelector('#sop_doc');
-        const manuals = new ManualReader(manualPanel);
-        manuals.init();
-        let csrf = '', catalog = {
+        controller.manualPanel = document.querySelector('#sop_doc');
+        controller.manuals = new ManualReader(controller.manualPanel);
+        controller.manuals.init();
+        controller.csrf = '';
+        controller.catalog = {
             subjects: [], chapters: [], sources: []
-        },
-            activeSubject = null,
-            activeSession = null,
-            questionIndex = 0,
-            timerHandle = null,
-            submissionPending = false,
-            pendingSave = Promise.resolve();
-        const $ = selector => document.querySelector(selector), esc = escapeHtml;
-        const request = (path, options = {}) => apiData(path, options, '題庫服務暫時無法使用');
-        const writeRequest = (path, payload) => jsonRequest(path, payload, {
-            csrf, fallbackMessage: '題庫服務暫時無法使用'
+        };
+        controller.activeSubject = null;
+        controller.activeSession = null;
+        controller.questionIndex = 0;
+        controller.timerHandle = null;
+        controller.submissionPending = false;
+        controller.pendingSave = Promise.resolve();
+        controller.$ = selector => document.querySelector(selector);
+        controller.request = (path, options = {}) => apiData(path, options, '題庫服務暫時無法使用');
+        controller.writeRequest = (path, payload) => jsonRequest(path, payload, {
+            csrf: controller.csrf, fallbackMessage: '題庫服務暫時無法使用'
         });
-        const examPanel = $('#examPanel'),
-            academicPanel = $('#academicPanel'),
-            practicalPanel = $('#practicalPanel'),
-            academicHome = $('#academicHome'),
-            subjectGrid = $('#subjectGrid'),
-            setupView = $('#setupView'),
-            setupForm = $('#setupForm'),
-            setupStatus = $('#setupStatus'),
-            chapterChoices = $('#chapterChoices'),
-            sourceChoices = $('#sourceChoices'),
-            sessionView = $('#sessionView'),
-            resultView = $('#resultView'),
-            wrongView = $('#wrongView'),
-            questionNavigator = $('#questionNavigator'),
-            questionContent = $('#questionContent'),
-            answerArea = $('#answerArea'),
-            answerFeedback = $('#answerFeedback'),
-            sessionProgress = $('#sessionProgress');
-        const floatingTools = $('#examFloatingTools'),
-            sessionClock = $('#sessionClock'),
-            floatingViewport = matchMedia('(min-width: 680px)'),
-            clockHome = document.createComment('計時器原始位置'),
-            navigatorHome = document.createComment('題號導覽原始位置');
-        sessionClock.before(clockHome);
-        questionNavigator.before(navigatorHome);
-        function syncFloatingTools() {
-            const floating = floatingViewport.matches && !sessionView.hidden && !academicPanel.hidden;
-            floatingTools.hidden = !floating;
-            document.body.classList.toggle('exam-has-floating-tools', floating);
-            if (floating) {
-                floatingTools.append(sessionClock, questionNavigator);
-            } else {
-                clockHome.after(sessionClock);
-                navigatorHome.after(questionNavigator);
-            }
-        }
-        floatingViewport.addEventListener('change', syncFloatingTools);
-        syncFloatingTools();
-        function showAcademic(view) {
-            [academicHome, setupView, sessionView, resultView, wrongView].forEach(item => item.hidden = item !== view);
-            syncFloatingTools();
-        }
-        function renderBlocks(blocks) {
-            return (blocks || []).map(block => {
-                if (block.type === 'image') return `<img class="question-image" src="/api/training/image?name=${encodeURIComponent(block.content)}" alt="題目附圖" loading="lazy">`;
-                if (block.type === 'code') return `<pre class="question-code"><code>${esc(block.content)}</code></pre>`;
-                return `<div class="question-text">${esc(block.content).replace(/\n/g, '<br>')}</div>`;
-            }).join('');
-        }
-        function renderCatalog() {
-            const subjects = catalog.subjects.filter(item => item.domain === 'academic');
-            subjectGrid.innerHTML = subjects.length ? subjects.map(subject => {
-                const chapters = catalog.chapters.filter(item => item.subject_id === subject.id);
-                return `<article class="subject-card"><span class="eyebrow">ACADEMIC</span><h3>${esc(subject.name)}</h3><p>${subject.question_count} 題已發布 · ${subject.mock_question_count} 題模擬考</p><div class="subject-progress">${chapters.map(chapter => `<div><span>${esc(chapter.name)}
-            <small>${chapter.attempted_count}/${chapter.question_count} 題</small></span><progress class="progress-track" max="100" value="${Number(chapter.progress_percent) || 0}" aria-label="${esc(chapter.name)}練習進度"></progress></div>`).join('') || '<small>尚未建立章節</small>'}</div><button class="btn" data-subject="${subject.id}">選擇科目</button></article>`
-            }).join('') : '<div class="empty">目前沒有已啟用的學科科目。</div>';
-
-        }
-        function openSetup(subjectId) {
-            activeSubject = catalog.subjects.find(item => item.id === Number(subjectId));
-            if (!activeSubject) return;
-            setupForm.reset();
-            setupForm.elements.subject_id.value = activeSubject.id;
-            $('#setupTitle').textContent = activeSubject.name;
-            $('#setupMeta').textContent = `模擬考規則：${activeSubject.mock_question_count} 題／${activeSubject.mock_duration_minutes} 分鐘／${activeSubject.mock_pass_score} 分及格`;
-            $('#mockRule').textContent = $('#setupMeta').textContent.replace('模擬考規則：', '');
-            const chapters = catalog.chapters.filter(item => item.subject_id === activeSubject.id);
-            chapterChoices.innerHTML = chapters.map(item => `<label><input type="checkbox" name="chapter_id" value="${item.id}">${esc(item.code)} ${esc(item.name)}（${item.question_count}）</label>`).join('') || '<span class="hint">目前沒有章節</span>'; const sources = catalog.sources.filter(item => item.subject_id === activeSubject.id);
-            sourceChoices.innerHTML = sources.map(item => `<label><input type="checkbox" name="source_id" value="${item.id}">${esc(item.title)}</label>`).join('') || '<span class="hint">目前沒有來源篩選</span>';
-            setupStatus.textContent = '';
-            showAcademic(setupView)
-        }
-        function sessionQuestion() { return activeSession.questions[questionIndex] }
-        function answerValues(question) {
-            return [...answerArea.querySelectorAll('[name="answer"]:checked')].map(input => Number(input.value))
-        }
-        function renderAnswerArea(question) {
-            const saved = question.response?.answers || [];
-            const multiple = question.question_type === 'multiple_choice';
-            answerArea.innerHTML = (question.options || []).map((option, index) => `<label class="quiz-option answer-label"><input name="answer" type="${multiple ? 'checkbox' : 'radio'}" value="${index}" ${saved.includes(index) ? 'checked' : ''}><span>${String.fromCharCode(65 + index)}. ${esc(option)}</span></label>`).join('')
-        }
-        function renderNavigator() { questionNavigator.innerHTML = activeSession.questions.map((question, index) => `<button class="${index === questionIndex ? 'active' : ''} ${question.response?.answers?.length ? 'answered' : ''} ${question.flagged ? 'flagged' : ''}" data-question-index="${index}">${index + 1}</button>`).join('') }
-        function renderQuestion() {
-            const question = sessionQuestion();
-            if (!question) return;
-            $('#sessionMode').textContent = activeSession.mode === 'mock' ? '模擬考' : '分類練習';
-            $('#sessionTitle').textContent = `${question.subject}｜${question.chapter}`;
-            sessionProgress.value = (questionIndex + 1) / activeSession.questions.length * 100;
-            questionContent.innerHTML = `<p class="hint">第 ${questionIndex + 1} 題，共 ${activeSession.questions.length} 題 · ${esc(question.source || '人工建立')} ${esc(question.source_locator || '')}</p>${question.passage ? `<article class="reading-passage">${esc(question.passage).replace(/\n/g, '<br>')}</article>` : ''}${renderBlocks(question.content_blocks)}`;
-            renderAnswerArea(question); answerFeedback.textContent = '';
-            $('#previousQuestion').disabled = questionIndex === 0;
-            $('#nextQuestion').disabled = questionIndex === activeSession.questions.length - 1;
-            $('#flagQuestion').classList.toggle('active', Boolean(question.flagged));
-            $('#submitSession').textContent = activeSession.mode === 'mock' ? '交卷' : '完成練習';
-            renderNavigator()
-        }
-        function utcMilliseconds(value) {
-            if (!value) return NaN;
-            const text = String(value);
-            return Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/i.test(text) ? text : `${text}Z`);
-        }
-        async function startTimer(requestStarted = performance.now()) {
-            clearInterval(timerHandle);
-            timerHandle = null;
-            const session = activeSession;
-            $('#sessionClock').hidden = session.mode !== 'mock';
-            if (session.mode !== 'mock') return;
-            $('#countdown').textContent = '校時中…';
-            const expiresAt = utcMilliseconds(session.expires_at);
-            if (!Number.isFinite(expiresAt)) throw new Error('模擬考缺少有效的到期時間，請重新讀取題組。');
-            let deadline, lastSync = performance.now(), syncing = false;
-            const initialTime = utcMilliseconds(session.server_time);
-            if (Number.isFinite(initialTime)) {
-                deadline = performance.now() + expiresAt - initialTime - (performance.now() - requestStarted) / 2;
-            } else {
-                const started = performance.now();
-                const time = await request('/api/time', { cache: 'no-store' });
-                if (!Number.isFinite(Number(time.unix_ms))) throw new Error('無法取得模擬考計時資料。');
-                deadline = performance.now() + expiresAt - Number(time.unix_ms) - (performance.now() - started) / 2;
-            }
-            if (activeSession !== session) return;
-            const tick = () => {
-                if (activeSession !== session || session.status === 'submitted') return;
-                const remaining = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
-                $('#countdown').textContent = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
-                if (remaining === 0) {
-                    clearInterval(timerHandle);
-                    timerHandle = null;
-                    session.expired = true;
-                    answerArea.querySelectorAll("input").forEach(input => { input.disabled = true; });
-                    $("#saveAnswer").disabled = true;
-                    $("#flagQuestion").disabled = true;
-                    submitSession(true);
-                    return;
-                }
-                if (!syncing && performance.now() - lastSync >= 60000) {
-                    syncing = true;
-                    const started = performance.now();
-                    request('/api/time', { cache: 'no-store' }).then(time => {
-                        if (activeSession === session && Number.isFinite(Number(time.unix_ms))) {
-                            deadline = performance.now() + expiresAt - Number(time.unix_ms) - (performance.now() - started) / 2;
-                        }
-                    }).catch(() => {
-                        answerFeedback.textContent = '暫時無法校時，持續依前次伺服器時間倒數。';
-                    }).finally(() => { syncing = false; lastSync = performance.now(); });
-                }
-            };
-            timerHandle = setInterval(tick, 1000);
-            tick();
-        }
-        async function openSession(session, requestStarted = performance.now()) {
-            clearInterval(timerHandle);
-            activeSession = session;
-            questionIndex = 0;
-            submissionPending = false;
-            pendingSave = Promise.resolve();
-            if (session.status === 'submitted') return renderResult(session);
-            if (!session.questions?.length) throw new Error('此題組沒有可作答的題目。');
-            showAcademic(sessionView);
-            renderQuestion();
-            $('#submitSession').disabled = false;
-            $('#saveAnswer').disabled = false;
-            $('#flagQuestion').disabled = false;
-            try { await startTimer(requestStarted); } catch (error) {
-                $('#countdown').textContent = '計時失敗';
-                answerFeedback.textContent = error.message;
-                answerFeedback.className = 'quiz-feedback error-note';
-            }
-        }
-        async function saveCurrent(showMessage = true) {
-            const session = activeSession, question = sessionQuestion(), answers = answerValues(question);
-            const payload = { session_id: session.id, order: question.order, response: { answers }, flagged: Boolean(question.flagged) };
-            question.response = { answers };
-            const task = pendingSave.catch(() => { }).then(() => writeRequest('/api/training/session/answer', payload));
-            pendingSave = task;
-            const result = await task;
-            if (activeSession !== session || session.status === 'submitted') return result;
-            if (session.mode === 'practice') {
-                answerFeedback.textContent = `${result.correct ? '答對了。' : '答案不正確。'} ${result.explanation || '此題尚無解析。'}`;
-                answerFeedback.className = `quiz-feedback ${result.correct ? 'success-note' : 'error-note'}`;
-            } else if (showMessage) answerFeedback.textContent = '答案已儲存。';
-            renderNavigator();
-            return result;
-        }
-        answerArea.addEventListener('change', () => {
-            if (activeSession?.mode === 'mock' && !activeSession.expired) {
-                saveCurrent(false).catch(error => { answerFeedback.textContent = error.message; });
+        controller.examPanel = controller.$('#examPanel');
+        controller.academicPanel = controller.$('#academicPanel');
+        controller.practicalPanel = controller.$('#practicalPanel');
+        controller.academicHome = controller.$('#academicHome');
+        controller.subjectGrid = controller.$('#subjectGrid');
+        controller.setupView = controller.$('#setupView');
+        controller.setupForm = controller.$('#setupForm');
+        controller.setupStatus = controller.$('#setupStatus');
+        controller.chapterChoices = controller.$('#chapterChoices');
+        controller.sourceChoices = controller.$('#sourceChoices');
+        controller.sessionView = controller.$('#sessionView');
+        controller.resultView = controller.$('#resultView');
+        controller.wrongView = controller.$('#wrongView');
+        controller.questionNavigator = controller.$('#questionNavigator');
+        controller.questionContent = controller.$('#questionContent');
+        controller.answerArea = controller.$('#answerArea');
+        controller.answerFeedback = controller.$('#answerFeedback');
+        controller.sessionProgress = controller.$('#sessionProgress');
+        controller.floatingTools = controller.$('#examFloatingTools');
+        controller.sessionClock = controller.$('#sessionClock');
+        controller.floatingViewport = matchMedia('(min-width: 680px)');
+        controller.clockHome = document.createComment('計時器原始位置');
+        controller.navigatorHome = document.createComment('題號導覽原始位置');
+        controller.sessionClock.before(controller.clockHome);
+        controller.questionNavigator.before(controller.navigatorHome);
+        controller.floatingViewport.addEventListener('change', controller.syncFloatingTools);
+        controller.syncFloatingTools();
+        controller.answerArea.addEventListener('change', () => {
+            if (controller.activeSession?.mode === 'mock' && !controller.activeSession.expired) {
+                controller.saveCurrent(false).catch(error => { controller.answerFeedback.textContent = error.message; });
             }
         });
-        async function navigateQuestion(index) {
-            if (activeSession.expired || submissionPending) return;
-            if (activeSession.mode === 'mock') {
-                try { await saveCurrent(false) } catch (error) {
-                    answerFeedback.textContent = error.message;
-                    return
-                }
-            } questionIndex = index; renderQuestion()
-        }
-        async function submitSession(timeout = false) {
-            if (submissionPending || !activeSession || activeSession.status === 'submitted') return;
-            timeout = timeout || Boolean(activeSession.expired);
-            if (!timeout && activeSession.mode === 'mock') {
-                const unanswered = activeSession.questions.filter((question, index) => {
-                    const answers = index === questionIndex ? answerValues(question) : (question.response?.answers || []);
-                    return !answers.length;
-                }).length;
-                if (!confirm(`確定要交卷嗎？目前尚有 ${unanswered} 題未作答，仍會一併送出。`)) return;
-            }
-            submissionPending = true;
-            $('#submitSession').disabled = true;
-            try {
-                if (timeout) await pendingSave.catch(() => { });
-                else await saveCurrent(false);
-                const result = await writeRequest('/api/training/session/submit', { session_id: activeSession.id });
-                renderResult(result);
-            } catch (error) {
-                answerFeedback.textContent = `${error.message}${timeout ? ' 時間已到，請按交卷重試。' : ''}`;
-                answerFeedback.className = 'quiz-feedback error-note';
-            } finally {
-                submissionPending = false;
-                $('#submitSession').disabled = false;
-            }
-        }
-        function renderReviewQuestion(question) { const answerText = (question.answers || []).map(value => typeof value === 'number' ? String.fromCharCode(65 + value) : value).join('、') || '由人工審核'; return `<details class="review-question ${question.correct ? 'correct' : 'wrong'}"><summary>第 ${question.order} 題｜${question.correct ? '答對' : '答錯或未作答'}</summary>${renderBlocks(question.content_blocks)}<p>正確答案：${esc(answerText)}</p><p>${esc(question.explanation || '此題尚無解析。')}</p></details>` }
-        function renderResult(session) {
-            clearInterval(timerHandle);
-            activeSession = session;
-            showAcademic(resultView);
-            const passScore = session.config?.pass_score,
-                passed = passScore == null || Number(session.score) >= Number(passScore),
-                chapterMap = {};
-            session.questions.forEach(question => {
-                const name = question.chapter || '未分類';
-                chapterMap[name] ??= { total: 0, correct: 0 };
-                chapterMap[name].total++;
-                chapterMap[name].correct += question.correct ? 1 : 0
-            });
-            const chapterStats = Object.entries(chapterMap).map(([name, value]) =>
-                `<article class="metric-card"><p>${esc(name)}</p><strong>${Math.round(value.correct * 100 / value.total)}%&nbsp;</strong><small>${value.correct} / ${value.total} 題</small></article>`).join('');
-            resultView.innerHTML = `<div class="result-hero"><span class="eyebrow">RESULT</span><h2>${passed ? '已完成本次題組' : '本次尚未達及格標準'}</h2><strong>${Number(session.score || 0).toFixed(1)} 分</strong>${passScore != null ? `<p>及格標準 ${passScore} 分</p>` : ''}</div><div class="metric-grid">${chapterStats}</div><div class="review-list">${session.questions.map(renderReviewQuestion).join('')}</div><div class="actions"><button class="btn" id="backToSubjects">返回題庫首頁</button></div>`;
-            resultView.querySelector('#backToSubjects').onclick = async () => {
-                await loadCatalog();
-                showAcademic(academicHome)
-            }
-        }
-        async function loadWrong() {
-            showAcademic(wrongView);
-            const items = await request('/api/training/wrong');
-            $('#wrongList').innerHTML = items.length ? items.map(item => `<article class="wrong-card" data-wrong-card="${item.id}"><div><span class="tag">${esc(item.subject)}｜${esc(item.chapter)}</span>${renderBlocks(item.content_blocks)}<p class="hint">正確答案：${esc((item.answers || []).map(value => typeof value === 'number' ? String.fromCharCode(65 + value) : value).join('、'))}</p><p>${esc(item.explanation || '此題尚無解析。')}</p></div><button class="btn second" data-remove-wrong="${item.id}">從錯題本移除</button></article>`).join('') : '<div class="empty">目前沒有待複習錯題。</div>'
-        }
-        async function loadPractical() {
-            const items = await request('/api/training/practical');
-            $('#practicalList').innerHTML = items.length ? items.map(item => `<article class="portal-card practical-card"><header><span class="tag">${esc(item.subject)}｜${esc(item.chapter || '未分類')}</span><span class="tag">${esc(item.answer_status || '尚未作答')}</span></header>${renderBlocks(item.content_blocks)}${item.feedback ? `<p class="error-note">審核回饋：${esc(item.feedback)}</p>` : ''}<form data-practical="${item.id}"><label class="field"><span>申論答案</span><textarea name="answer_text" rows="10" maxlength="5000" required></textarea></label><button class="btn" type="submit">送交人工審核</button><p aria-live="polite"></p></form></article>`).join('') : '<div class="empty">目前沒有已發布的術科題目。</div>'
-        }
-        async function loadCatalog() {
-            catalog = await request('/api/training/catalog');
-            $('#resumeSession').hidden = !catalog.resumable;
-            $('#wrongCount').textContent = String(catalog.wrong_count || 0);
-            renderCatalog()
-        }
-        examPanel.onclick = event => {
+        controller.examPanel.onclick = event => {
             const button = event.target.closest('[data-panel]');
             if (!button) return;
-            examPanel.querySelectorAll('button').forEach(item => item.classList.toggle('active', item === button));
+            controller.examPanel.querySelectorAll('button').forEach(item => item.classList.toggle('active', item === button));
             const academic = button.dataset.panel === 'academic';
-            academicPanel.hidden = !academic;
-            practicalPanel.hidden = button.dataset.panel !== 'practical';
-            manualPanel.hidden = button.dataset.panel !== 'sop_doc';
-            syncFloatingTools();
-            if (button.dataset.panel === 'practical') loadPractical().catch(error => $('#practicalList').innerHTML = `<div class="error-note">${esc(error.message)}</div>`);
-            if (!manualPanel.hidden) manuals.load();
+            controller.academicPanel.hidden = !academic;
+            controller.practicalPanel.hidden = button.dataset.panel !== 'practical';
+            controller.manualPanel.hidden = button.dataset.panel !== 'sop_doc';
+            controller.syncFloatingTools();
+            if (button.dataset.panel === 'practical') controller.loadPractical().catch(error => view.replace(controller.$('#practicalList'), view.create('exam-init-3', { "error-message": error.message })));
+            if (!controller.manualPanel.hidden) controller.manuals.load();
         };
-        subjectGrid.onclick = event => {
+        controller.subjectGrid.onclick = event => {
             const button = event.target.closest('[data-subject]');
-            if (button) openSetup(button.dataset.subject)
+            if (button) controller.openSetup(button.dataset.subject)
         };
-        $('#cancelSetup').onclick = () => showAcademic(academicHome);
-        setupForm.onchange = event => {
-            if (event.target.name === 'mode') setupForm.elements.question_count.disabled = event.target.value === 'mock'
+        controller.$('#cancelSetup').onclick = () => controller.showAcademic(controller.academicHome);
+        controller.setupForm.onchange = event => {
+            if (event.target.name === 'mode') controller.setupForm.elements.question_count.disabled = event.target.value === 'mock'
         };
-        setupForm.onsubmit = async event => {
+        controller.setupForm.onsubmit = async event => {
             event.preventDefault();
-            const values = new FormData(setupForm);
-            setupStatus.textContent = '正在建立題組…';
-            const startButton = setupForm.querySelector('[type="submit"]');
+            const values = new FormData(controller.setupForm);
+            controller.setupStatus.textContent = '正在建立題組…';
+            const startButton = controller.setupForm.querySelector('[type="submit"]');
             if (startButton.disabled) return;
             startButton.disabled = true;
             try {
                 const requestStarted = performance.now();
-                const session = await writeRequest('/api/training/session/start', {
+                const session = await controller.writeRequest('/api/training/session/start', {
                     subject_id: Number(values.get('subject_id')),
                     mode: values.get('mode'),
                     question_count: Number(values.get('question_count')),
                     chapter_ids: values.getAll('chapter_id').map(Number),
                     source_ids: values.getAll('source_id').map(Number),
                     question_types: values.getAll('question_type')
-                }); await openSession(session, requestStarted)
+                }); await controller.openSession(session, requestStarted)
             } catch (error) {
-                setupStatus.className = 'error-note';
-                setupStatus.textContent = error.message
+                controller.setupStatus.className = 'error-note';
+                controller.setupStatus.textContent = error.message
             } finally { startButton.disabled = false; }
         };
-        questionNavigator.onclick = event => {
+        controller.questionNavigator.onclick = event => {
             const button = event.target.closest('[data-question-index]');
-            if (button) navigateQuestion(Number(button.dataset.questionIndex))
-        }; $('#previousQuestion').onclick = () => {
-            if (questionIndex > 0) navigateQuestion(questionIndex - 1)
+            if (button) controller.navigateQuestion(Number(button.dataset.questionIndex))
         };
-        $('#nextQuestion').onclick = () => {
-            if (questionIndex < activeSession.questions.length - 1) navigateQuestion(questionIndex + 1)
+        controller.$('#previousQuestion').onclick = () => {
+            if (controller.questionIndex > 0) controller.navigateQuestion(controller.questionIndex - 1)
         };
-        $('#flagQuestion').onclick = async () => {
-            if (activeSession.expired || submissionPending) return;
-            const question = sessionQuestion();
+        controller.$('#nextQuestion').onclick = () => {
+            if (controller.questionIndex < controller.activeSession.questions.length - 1) controller.navigateQuestion(controller.questionIndex + 1)
+        };
+        controller.$('#flagQuestion').onclick = async () => {
+            if (controller.activeSession.expired || controller.submissionPending) return;
+            const question = controller.sessionQuestion();
             question.flagged = !question.flagged;
-            await saveCurrent(false);
-            renderQuestion()
-        }; $('#saveAnswer').onclick = () => saveCurrent().catch(error => answerFeedback.textContent = error.message);
-        $('#submitSession').onclick = () => submitSession(false);
-        $('#resumeSession').onclick = async () => {
-            const started = performance.now();
-            try { await openSession(await request(`/api/training/session?id=${encodeURIComponent(catalog.resumable.id)}`), started); }
-            catch (error) { $('#apiState').textContent = error.message; }
+            await controller.saveCurrent(false);
+            controller.renderQuestion()
         };
-        $('#openWrong').onclick = () => loadWrong().catch(error => $('#wrongList').innerHTML = `<div class="error-note">${esc(error.message)}</div>`);
-        $('#closeWrong').onclick = () => showAcademic(academicHome);
-        $('#wrongList').onclick = async event => {
+        controller.$('#saveAnswer').onclick = () => controller.saveCurrent().catch(error => controller.answerFeedback.textContent = error.message);
+        controller.$('#submitSession').onclick = () => controller.submitSession(false);
+        controller.$('#resumeSession').onclick = async () => {
+            const started = performance.now();
+            try { await controller.openSession(await controller.request(`/api/training/session?id=${encodeURIComponent(controller.catalog.resumable.id)}`), started); }
+            catch (error) { controller.$('#apiState').textContent = error.message; }
+        };
+        controller.$('#openWrong').onclick = () => controller.loadWrong().catch(error => view.replace(controller.$('#wrongList'), view.create('exam-init-2', { "error-message": error.message })));
+        controller.$('#closeWrong').onclick = () => controller.showAcademic(controller.academicHome);
+        controller.$('#wrongList').onclick = async event => {
             const button = event.target.closest('[data-remove-wrong]');
-            if (!button) return; await writeRequest('/api/training/wrong/remove',
+            if (!button) return; await controller.writeRequest('/api/training/wrong/remove',
                 { question_id: Number(button.dataset.removeWrong) });
             button.closest('[data-wrong-card]').remove();
-            await loadCatalog()
+            await controller.loadCatalog()
         };
-        $('#practicalList').onsubmit = async event => {
+        controller.$('#practicalList').onsubmit = async event => {
             const form = event.target.closest('[data-practical]');
             if (!form) return; event.preventDefault();
             const status = form.querySelector('p');
             status.textContent = '送出中…';
             try {
-                await writeRequest('/api/training/practical/answer',
+                await controller.writeRequest('/api/training/practical/answer',
                     {
                         question_id: Number(form.dataset.practical),
                         answers: [],
@@ -375,16 +178,359 @@ export const ExamPage = {
                 status.textContent = error.message
             }
         };
-        request('/api/employee/session').then(session => {
+        controller.request('/api/employee/session').then(session => {
             if (!session.authenticated) return location.replace(employeeLoginUrl);
-            csrf = session.csrf;
-            return loadCatalog()
+            controller.csrf = session.csrf;
+            return controller.loadCatalog()
         }).then(() => {
-            $('#apiState').textContent = '題庫資料已同步';
-            $('#apiState').classList.add('ok')
+            controller.$('#apiState').textContent = '題庫資料已同步';
+            controller.$('#apiState').classList.add('ok')
         }).catch(error => {
-            $('#apiState').textContent = '題庫服務未連線';
-            subjectGrid.innerHTML = `<div class="error-note">${esc(error.message)}</div>`
+            controller.$('#apiState').textContent = '題庫服務未連線';
+            view.replace(controller.subjectGrid, view.create('exam-init', { "error-message": error.message }))
         });
-    },
-};
+    }
+
+    syncFloatingTools() {
+        const controller = this;
+        const floating = controller.floatingViewport.matches && !controller.sessionView.hidden && !controller.academicPanel.hidden;
+        controller.floatingTools.hidden = !floating;
+        document.body.classList.toggle('exam-has-floating-tools', floating);
+        if (floating) {
+            controller.floatingTools.append(controller.sessionClock, controller.questionNavigator);
+        } else {
+            controller.clockHome.after(controller.sessionClock);
+            controller.navigatorHome.after(controller.questionNavigator);
+        }
+    }
+
+    showAcademic(view) {
+        const controller = this;
+        [controller.academicHome, controller.setupView, controller.sessionView, controller.resultView, controller.wrongView].forEach(item => item.hidden = item !== view);
+        controller.syncFloatingTools();
+    }
+
+    renderBlocks(blocks) {
+        const controller = this;
+        return view.list((blocks || []).map(block => {
+            if (block.type === 'image') return view.create('exam-render-blocks-3', { "src": "/api/training/image?name=" + (encodeURIComponent(block.content)) });
+            if (block.type === 'code') return view.create('exam-render-blocks-2', { "block-content": block.content });
+            return view.create('exam-render-blocks', { "block-content": block.content });
+        }), '');
+    }
+
+    renderCatalog() {
+        const controller = this;
+        const subjects = controller.catalog.subjects.filter(item => item.domain === 'academic');
+        view.replace(controller.subjectGrid, subjects.length ? view.list(subjects.map(subject => {
+            const chapters = controller.catalog.chapters.filter(item => item.subject_id === subject.id);
+            return view.create('exam-render-catalog-4', {
+                "data-subject": (subject.id),
+                "subject-name": subject.name,
+                "subject-question_count": subject.question_count,
+                "subject-mock_question_count": subject.mock_question_count,
+                "small-small": view.list(chapters.map(chapter => view.create('exam-render-catalog-3', {
+                    "value": (Number(chapter.progress_percent) || 0),
+                    "aria-label": (chapter.name) + "練習進度",
+                    "chapter-name": chapter.name,
+                    "chapter-attempted_count": chapter.attempted_count,
+                    "chapter-question_count": chapter.question_count,
+                })), '') || view.create('exam-render-catalog-2'),
+            })
+        }), '') : view.create('exam-render-catalog'));
+    }
+
+    openSetup(subjectId) {
+        const controller = this;
+        controller.activeSubject = controller.catalog.subjects.find(item => item.id === Number(subjectId));
+        if (!controller.activeSubject) return;
+        controller.setupForm.reset();
+        controller.setupForm.elements.subject_id.value = controller.activeSubject.id;
+        controller.$('#setupTitle').textContent = controller.activeSubject.name;
+        controller.$('#setupMeta').textContent = `模擬考規則：${controller.activeSubject.mock_question_count} 題／${controller.activeSubject.mock_duration_minutes} 分鐘／${controller.activeSubject.mock_pass_score} 分及格`;
+        controller.$('#mockRule').textContent = controller.$('#setupMeta').textContent.replace('模擬考規則：', '');
+        const chapters = controller.catalog.chapters.filter(item => item.subject_id === controller.activeSubject.id);
+        view.replace(controller.chapterChoices, view.list(chapters.map(item => view.create('exam-open-setup-4', {
+            "value": (item.id),
+            "item-code": item.code,
+            "item-name": item.name,
+            "item-question_count": item.question_count,
+        })), '') || view.create('exam-open-setup-3')); const sources = controller.catalog.sources.filter(item => item.subject_id === controller.activeSubject.id);
+        view.replace(controller.sourceChoices, view.list(sources.map(item => view.create('exam-open-setup-2', { "value": (item.id), "item-title": item.title })), '') || view.create('exam-open-setup'));
+        controller.setupStatus.textContent = '';
+        controller.showAcademic(controller.setupView)
+    }
+
+    sessionQuestion() {
+        const controller = this;
+        return controller.activeSession.questions[controller.questionIndex]
+    }
+
+    answerValues(question) {
+        const controller = this;
+        return [...controller.answerArea.querySelectorAll('[name="answer"]:checked')].map(input => Number(input.value))
+    }
+
+    renderAnswerArea(question) {
+        const controller = this;
+        const saved = question.response?.answers || [];
+        const multiple = question.question_type === 'multiple_choice';
+        view.replace(controller.answerArea, view.list((question.options || []).map((option, index) => view.create('exam-render-answer-area', {
+            "type": (multiple ? 'checkbox' : 'radio'),
+            "value": (index),
+            "checked": Boolean(saved.includes(index) ? 'checked' : ''),
+            "65-index": String.fromCharCode(65 + index),
+            "option": option,
+        })), ''))
+    }
+
+    renderNavigator() {
+        const controller = this;
+        view.replace(controller.questionNavigator, view.list(controller.activeSession.questions.map((question, index) => view.create('exam-render-navigator', {
+            "class": (index === controller.questionIndex ? 'active' : '') + " " + (question.response?.answers?.length ? 'answered' : '') + " " + (question.flagged ? 'flagged' : ''),
+            "data-question-index": (index),
+            "index-1": index + 1,
+        })), ''))
+    }
+
+    renderQuestion() {
+        const controller = this;
+        const question = controller.sessionQuestion();
+        if (!question) return;
+        controller.$('#sessionMode').textContent = controller.activeSession.mode === 'mock' ? '模擬考' : '分類練習';
+        controller.$('#sessionTitle').textContent = `${question.subject}｜${question.chapter}`;
+        controller.sessionProgress.value = (controller.questionIndex + 1) / controller.activeSession.questions.length * 100;
+        view.replace(controller.questionContent, view.create('exam-render-question-2', {
+            "questionindex-1": controller.questionIndex + 1,
+            "questions-length": controller.activeSession.questions.length,
+            "question-source": question.source || '人工建立',
+            "question-source_locator": question.source_locator || '',
+            "passage-article": question.passage ? view.create('exam-render-question', { "question-passage": question.passage }) : '',
+            "question-content_blocks": controller.renderBlocks(question.content_blocks),
+        }));
+        controller.renderAnswerArea(question); controller.answerFeedback.textContent = '';
+        controller.$('#previousQuestion').disabled = controller.questionIndex === 0;
+        controller.$('#nextQuestion').disabled = controller.questionIndex === controller.activeSession.questions.length - 1;
+        controller.$('#flagQuestion').classList.toggle('active', Boolean(question.flagged));
+        controller.$('#submitSession').textContent = controller.activeSession.mode === 'mock' ? '交卷' : '完成練習';
+        controller.renderNavigator()
+    }
+
+    utcMilliseconds(value) {
+        const controller = this;
+        if (!value) return NaN;
+        const text = String(value);
+        return Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/i.test(text) ? text : `${text}Z`);
+    }
+
+    async startTimer(requestStarted = performance.now()) {
+        const controller = this;
+        clearInterval(controller.timerHandle);
+        controller.timerHandle = null;
+        const session = controller.activeSession;
+        controller.$('#sessionClock').hidden = session.mode !== 'mock';
+        if (session.mode !== 'mock') return;
+        controller.$('#countdown').textContent = '校時中…';
+        const expiresAt = controller.utcMilliseconds(session.expires_at);
+        if (!Number.isFinite(expiresAt)) throw new Error('模擬考缺少有效的到期時間，請重新讀取題組。');
+        let deadline, lastSync = performance.now(), syncing = false;
+        const initialTime = controller.utcMilliseconds(session.server_time);
+        if (Number.isFinite(initialTime)) {
+            deadline = performance.now() + expiresAt - initialTime - (performance.now() - requestStarted) / 2;
+        } else {
+            const started = performance.now();
+            const time = await controller.request('/api/time', { cache: 'no-store' });
+            if (!Number.isFinite(Number(time.unix_ms))) throw new Error('無法取得模擬考計時資料。');
+            deadline = performance.now() + expiresAt - Number(time.unix_ms) - (performance.now() - started) / 2;
+        }
+        if (controller.activeSession !== session) return;
+        const tick = () => {
+            if (controller.activeSession !== session || session.status === 'submitted') return;
+            const remaining = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+            controller.$('#countdown').textContent = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
+            if (remaining === 0) {
+                clearInterval(controller.timerHandle);
+                controller.timerHandle = null;
+                session.expired = true;
+                controller.answerArea.querySelectorAll("input").forEach(input => { input.disabled = true; });
+                controller.$("#saveAnswer").disabled = true;
+                controller.$("#flagQuestion").disabled = true;
+                controller.submitSession(true);
+                return;
+            }
+            if (!syncing && performance.now() - lastSync >= 60000) {
+                syncing = true;
+                const started = performance.now();
+                controller.request('/api/time', { cache: 'no-store' }).then(time => {
+                    if (controller.activeSession === session && Number.isFinite(Number(time.unix_ms))) {
+                        deadline = performance.now() + expiresAt - Number(time.unix_ms) - (performance.now() - started) / 2;
+                    }
+                }).catch(() => {
+                    controller.answerFeedback.textContent = '暫時無法校時，持續依前次伺服器時間倒數。';
+                }).finally(() => { syncing = false; lastSync = performance.now(); });
+            }
+        };
+        controller.timerHandle = setInterval(tick, 1000);
+        tick();
+    }
+
+    async openSession(session, requestStarted = performance.now()) {
+        const controller = this;
+        clearInterval(controller.timerHandle);
+        controller.activeSession = session;
+        controller.questionIndex = 0;
+        controller.submissionPending = false;
+        controller.pendingSave = Promise.resolve();
+        if (session.status === 'submitted') return controller.renderResult(session);
+        if (!session.questions?.length) throw new Error('此題組沒有可作答的題目。');
+        controller.showAcademic(controller.sessionView);
+        controller.renderQuestion();
+        controller.$('#submitSession').disabled = false;
+        controller.$('#saveAnswer').disabled = false;
+        controller.$('#flagQuestion').disabled = false;
+        try { await controller.startTimer(requestStarted); } catch (error) {
+            controller.$('#countdown').textContent = '計時失敗';
+            controller.answerFeedback.textContent = error.message;
+            controller.answerFeedback.className = 'quiz-feedback error-note';
+        }
+    }
+
+    async saveCurrent(showMessage = true) {
+        const controller = this;
+        const session = controller.activeSession, question = controller.sessionQuestion(), answers = controller.answerValues(question);
+        const payload = { session_id: session.id, order: question.order, response: { answers }, flagged: Boolean(question.flagged) };
+        question.response = { answers };
+        const task = controller.pendingSave.catch(() => { }).then(() => controller.writeRequest('/api/training/session/answer', payload));
+        controller.pendingSave = task;
+        const result = await task;
+        if (controller.activeSession !== session || session.status === 'submitted') return result;
+        if (session.mode === 'practice') {
+            controller.answerFeedback.textContent = `${result.correct ? '答對了。' : '答案不正確。'} ${result.explanation || '此題尚無解析。'}`;
+            controller.answerFeedback.className = `quiz-feedback ${result.correct ? 'success-note' : 'error-note'}`;
+        } else if (showMessage) controller.answerFeedback.textContent = '答案已儲存。';
+        controller.renderNavigator();
+        return result;
+    }
+
+    async navigateQuestion(index) {
+        const controller = this;
+        if (controller.activeSession.expired || controller.submissionPending) return;
+        if (controller.activeSession.mode === 'mock') {
+            try { await controller.saveCurrent(false) } catch (error) {
+                controller.answerFeedback.textContent = error.message;
+                return
+            }
+        } controller.questionIndex = index; controller.renderQuestion()
+    }
+
+    async submitSession(timeout = false) {
+        const controller = this;
+        if (controller.submissionPending || !controller.activeSession || controller.activeSession.status === 'submitted') return;
+        timeout = timeout || Boolean(controller.activeSession.expired);
+        if (!timeout && controller.activeSession.mode === 'mock') {
+            const unanswered = controller.activeSession.questions.filter((question, index) => {
+                const answers = index === controller.questionIndex ? controller.answerValues(question) : (question.response?.answers || []);
+                return !answers.length;
+            }).length;
+            if (!confirm(`確定要交卷嗎？目前尚有 ${unanswered} 題未作答，仍會一併送出。`)) return;
+        }
+        controller.submissionPending = true;
+        controller.$('#submitSession').disabled = true;
+        try {
+            if (timeout) await controller.pendingSave.catch(() => { });
+            else await controller.saveCurrent(false);
+            const result = await controller.writeRequest('/api/training/session/submit', { session_id: controller.activeSession.id });
+            controller.renderResult(result);
+        } catch (error) {
+            controller.answerFeedback.textContent = `${error.message}${timeout ? ' 時間已到，請按交卷重試。' : ''}`;
+            controller.answerFeedback.className = 'quiz-feedback error-note';
+        } finally {
+            controller.submissionPending = false;
+            controller.$('#submitSession').disabled = false;
+        }
+    }
+
+    renderReviewQuestion(question) {
+        const controller = this;
+        const answerText = (question.answers || []).map(value => typeof value === 'number' ? String.fromCharCode(65 + value) : value).join('、') || '由人工審核'; return view.create('exam-render-review-question', {
+            "class": "review-question " + (question.correct ? 'correct' : 'wrong'),
+            "question-order": question.order,
+            "question-correct": question.correct ? '答對' : '答錯或未作答',
+            "question-content_blocks": controller.renderBlocks(question.content_blocks),
+            "answertext": answerText,
+            "question-explanation": question.explanation || '此題尚無解析。',
+        })
+    }
+
+    renderResult(session) {
+        const controller = this;
+        clearInterval(controller.timerHandle);
+        controller.activeSession = session;
+        controller.showAcademic(controller.resultView);
+        const passScore = session.config?.pass_score,
+            passed = passScore == null || Number(session.score) >= Number(passScore),
+            chapterMap = {};
+        session.questions.forEach(question => {
+            const name = question.chapter || '未分類';
+            chapterMap[name] ??= { total: 0, correct: 0 };
+            chapterMap[name].total++;
+            chapterMap[name].correct += question.correct ? 1 : 0
+        });
+        const chapterStats = view.list(Object.entries(chapterMap).map(([name, value]) =>
+            view.create('exam-render-result-3', {
+                "name": name,
+                "value-total": Math.round(value.correct * 100 / value.total),
+                "value-correct": value.correct,
+                "value-total-2": value.total,
+            })), '');
+        view.replace(controller.resultView, view.create('exam-render-result-2', {
+            "passed": passed ? '已完成本次題組' : '本次尚未達及格標準',
+            "tofixed-1": Number(session.score || 0).toFixed(1),
+            "passscore-p": passScore != null ? view.create('exam-render-result', { "passscore": passScore }) : '',
+            "chapterstats": chapterStats,
+            "renderreviewquestion-join": view.list(session.questions.map(controller.renderReviewQuestion)),
+        }));
+        controller.resultView.querySelector('#backToSubjects').onclick = async () => {
+            await controller.loadCatalog();
+            controller.showAcademic(controller.academicHome)
+        }
+    }
+
+    async loadWrong() {
+        const controller = this;
+        controller.showAcademic(controller.wrongView);
+        const items = await controller.request('/api/training/wrong');
+        view.replace(controller.$('#wrongList'), items.length ? view.list(items.map(item => view.create('exam-load-wrong-2', {
+            "data-wrong-card": (item.id),
+            "data-remove-wrong": (item.id),
+            "item-subject": item.subject,
+            "item-chapter": item.chapter,
+            "item-content_blocks": controller.renderBlocks(item.content_blocks),
+            "value-join": (item.answers || []).map(value => typeof value === 'number' ? String.fromCharCode(65 + value) : value).join('、'),
+            "item-explanation": item.explanation || '此題尚無解析。',
+        })), '') : view.create('exam-load-wrong'))
+    }
+
+    async loadPractical() {
+        const controller = this;
+        const items = await controller.request('/api/training/practical');
+        view.replace(controller.$('#practicalList'), items.length ? view.list(items.map(item => view.create('exam-load-practical-3', {
+            "data-practical": (item.id),
+            "item-subject": item.subject,
+            "item-chapter": item.chapter || '未分類',
+            "item-answer_status": item.answer_status || '尚未作答',
+            "item-content_blocks": controller.renderBlocks(item.content_blocks),
+            "feedback-p": item.feedback ? view.create('exam-load-practical-2', { "item-feedback": item.feedback }) : '',
+        })), '') : view.create('exam-load-practical'))
+    }
+
+    async loadCatalog() {
+        const controller = this;
+        controller.catalog = await controller.request('/api/training/catalog');
+        controller.$('#resumeSession').hidden = !controller.catalog.resumable;
+        controller.$('#wrongCount').textContent = String(controller.catalog.wrong_count || 0);
+        controller.renderCatalog()
+    }
+}
+
+export const ExamPage = new ExamController();

@@ -624,6 +624,29 @@ def employee_operation_submissions(employee_id: str) -> list[dict[str, Any]]:
     return _operation_submissions(employee_id)
 
 
+def edit_operation(payload: dict[str, Any], employee_id: str, delete: bool = False) -> dict[str, str]:
+    """資訊部更正日報後重新送審，保留原提交者與既有活動紀錄。"""
+    from . import input as user_input
+
+    sheet_no = user_input._text(payload.get("id"), "日報單號", 50)
+    item = None if delete else user_input.validate_operation(payload)
+    try:
+        with connect(read_only=False, autocommit=False) as db:
+            cursor = db.cursor()
+            if not cursor.execute('domain.review_operation.1', sheet_no).fetchone():
+                raise ValueError("找不到指定營運日報")
+            if delete:
+                cursor.execute('operations.activities.delete', sheet_no)
+                cursor.execute('operations.delete', sheet_no)
+            else:
+                cursor.execute('operations.update', item["date"], item["campus"], item["category"], item["count"], item["note"], sheet_no)
+                cursor.execute('operations.edited', sheet_no, employee_id)
+            db.commit()
+        return {"id": sheet_no}
+    except database.Error as exc:
+        raise DatabaseUnavailable("營運日報維護失敗") from exc
+
+
 def review_operation(item: dict[str, str], reviewer_id: str) -> dict[str, Any]:
     """在交易中更新審核狀態並記錄管理員事件。"""
     action_types = {"要求補件": "CHANGES_REQUESTED", "審核通過": "APPROVED", "已退回": "REJECTED"}

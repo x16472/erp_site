@@ -1,6 +1,6 @@
 # Python Playground 維護說明
 
-核對日期：2026-12-17。
+核對日期：2026-12-18。
 
 工作面板第三分頁使用 Pyodide 0.25.1，內含 CPython 3.11.3。程式在獨立 Web Worker 執行，無須安裝伺服器套件或修改主要後端。首次切到此分頁時才載入執行環境。
 
@@ -26,10 +26,10 @@
 ## 檔案與隔離
 
 - `page/workflow.html`：Python 位於第三分頁 `pl3`，Go 位於 `pl2`，伺服器 SQLite 位於 `pl4`、IP／遮罩位於 `pl5`，穿越冒險位於 `pl6`。
-- `page/static/js/canvas/python.js`：`python_canvas` 介面、Worker 生命週期、命令歷史與 Cookie。
-- `page/static/js/canvas/python-worker.js`：Python 執行、套件安裝、標準輸入、輸出上限與公開資產快取。
+- `page/static/js/workflow/canvas/python.js`：`python_canvas` 介面、Worker 生命週期、命令歷史與 Cookie。
+- `page/static/js/workflow/canvas/python-worker.js`：Python 執行、套件安裝、標準輸入、輸出上限與公開資產快取。
 - `page/static/css/canvas/python.css`：限定 `python_canvas` 的少量排版，沿用共用色彩與元件。
-- 遊戲入口目前位於 `page/game.html`，由 `game.js` 載入 `canvas/teris.js`、`canvas/pacman.js` 與 `canvas/fight.js`；不由 Python 分頁載入。Canvas 畫布與鍵盤事件維持各遊戲的範圍，詳見 [前端版面與主題維護](frontend-layout.md)。
+- 遊戲入口目前位於 `page/game.html`，由 `game.js` 載入 `game/canvas/teris.js`、`game/canvas/pacman.js` 與 `game/canvas/fight.js`；不由 Python 分頁載入。Canvas 畫布與鍵盤事件維持各遊戲的範圍，詳見 [前端版面與主題維護](frontend-layout.md)。
 
 ## 歷史驗證與本次核對
 
@@ -37,6 +37,14 @@
 
 官方參考：[Worker 整合](https://pyodide.org/en/0.25.1/usage/webworker.html)、[標準輸入與輸出](https://pyodide.org/en/0.25.1/usage/streams.html)。
 
-HTML 由 script.js 統一啟動 workflow.js；Worker 以 import.meta.url 解析位置，使用 module 模式載入。搬移時須連同 canvas/ 子目錄與 Go WASM 配套資源一起部署。
+HTML 由 script.js 統一啟動 workflow.js；Worker 以 import.meta.url 解析位置，使用 module 模式載入。部署時須保留 workflow/canvas/ 中的 python.js 與 python-worker.js；Pyodide 資源由固定版本 CDN 載入。Go 的本機 WASM 配套屬另一個分頁，不是 Python Worker 的相依。
 
-本次（2026-12-17）只核對控制器、Worker、版本常數與檔案引用；未重新執行範例、安裝套件或驗收瀏覽器。SQL 使用伺服器 SQLite，與本文件的瀏覽器 Worker 執行環境不同。
+2026-12-17 的文件更新只核對控制器、Worker、版本常數與檔案引用；未重新執行範例、安裝套件或驗收瀏覽器。SQL 使用伺服器 SQLite，與本文件的瀏覽器 Worker 執行環境不同。
+
+2026-12-18 重新核對目前模組與版本常數，瀏覽器 Worker 的執行方式未變。新共用 RecordEditor 不載入本工具；預設圖搬至 static/png/ 不影響 WASM 資源相對路徑。Jenkins 的臨時 Python 掛載驗證容器也不是此 Playground 的執行環境。本次沒有重建 WASM、執行範例、安裝套件或更新瀏覽器快取。
+
+## 搬移後的載入鏈
+
+`script.js` → `workflow.js` → `workflow/canvas/python.js` → 同目錄 `python-worker.js`。控制器以 `new URL('./python-worker.js', import.meta.url)` 建立 module Worker，Worker 仍動態匯入 `https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.mjs`；搬移模組沒有改變 Pyodide、Cookie 名稱或套件快取版本。
+
+Python 編輯器與終端機結構仍在 workflow.html，主要以文字節點更新輸出，不依賴其他頁面的 TemplateView 範本來執行 Python。檢查載入失敗時，先區分本站 Worker 缺檔與 CDN／wheel 網路失敗；本輪只核對來源與引用，未實際下載或執行 Pyodide。

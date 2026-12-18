@@ -1,3 +1,6 @@
+import { TemplateView } from "../../api/template-view.js";
+const view = new TemplateView();
+
 import { CanvasSurface } from './setup.js';
 
 export const StarFighterGame = {
@@ -1448,7 +1451,7 @@ class UIManager {
     setPauseVisible(paused) {
         this.pauseButton.textContent = paused ? '繼續' : '暫停';
         this.overlayEl.style.display = paused ? 'flex' : 'none';
-        if (paused) this.overlayEl.innerHTML = '<div>⏸&nbsp;已暫停</div><div class="sub">按「繼續」或 P 繼續遊戲</div>';
+        if (paused) view.replace(this.overlayEl, view.create('fight-set-pause-visible'));
     }
 
     hideOverlay() {
@@ -1458,10 +1461,13 @@ class UIManager {
     showGameOver({ score, wave, totalKills, maxCombo, acc }) {
         this.pauseButton.disabled = true;
         this.overlayEl.style.display = 'flex';
-        this.overlayEl.innerHTML = `<div>💥 遊戲結束</div>
-            <div class="sub">分數：${score.toLocaleString()}　波次：${wave}</div>
-            <div class="sub">擊落：${totalKills}　最高連擊：${maxCombo}　命中率：${acc}%</div>
-            <div class="sub">按「開始遊戲」重試</div>`;
+        view.replace(this.overlayEl, view.create('fight-show-game-over', {
+            "score-tolocalestring": score.toLocaleString(),
+            "wave": wave,
+            "totalkills": totalKills,
+            "maxcombo": maxCombo,
+            "acc": acc,
+        }));
     }
 
     addFloatText(text, x, y, color) {

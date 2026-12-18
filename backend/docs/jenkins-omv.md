@@ -1,10 +1,10 @@
 # Jenkins 與 OMV Alpine 容器部署
 
-核對日期：2026-12-17。
+核對日期：2026-12-18。
 
 ## 架構
 
-瀏覽器經 Cloudflare HTTPS → `cloudflare/cloudflared:2026.10.5` → `http://erp_service:8080` → Go／Python → 既有 MSSQL 容器。網站映像使用 `python:3.11-alpine3.22`，目前限定 Linux x86-64（`linux/amd64`）。Dockerfile 的 Go 階段目前指定 `golang:1.27-alpine`，go.mod 最低為 1.23.0；本次沒有拉取該標籤或驗證映像可建置。不需要 IIS，也不需在 OMV 主機安裝 Go 或 Python。
+瀏覽器經 Cloudflare HTTPS → `cloudflare/cloudflared:2026.10.5` → `http://erp_service:8080` → Go／Python → 既有 MSSQL 容器。網站映像使用 `python:3.11-alpine3.22`，目前限定 Linux x86-64（`linux/amd64`）。Dockerfile 的 Go 階段目前指定 `golang:1.27-alpine`，go.mod 最低為 1.23.0；本次沒有拉取該標籤或驗證映像可建置。不需要 IIS，也不需在 OMV 主機安裝 Go 或 Python；掛載驗證使用新建映像內的 Python。
 
 ## Jenkins 自動更新設定
 
@@ -45,7 +45,7 @@ SCM 輪詢與 Git 憑證設定依 [Jenkins Pipeline 語法](https://www.jenkins.
 
 ## 自動部署的範圍與紀錄
 
-部署前核對 `ERP_Site` 的 project／service 標籤、`.env`／`data/` 掛載來源，以及 `${OMV_COMPOSE_PROJECT}_staff_photos` volume；不符即停止。如果現有照片使用自訂 volume，先確認實際配置並調整對應設定，不能為了通過檢查而建立空 volume。建置期間若容器 ID 改變，也會停止此次部署。
+建置前核對 `ERP_Site` 的 project／service 標籤、部署 .env、database/ 可寫性與兩份必要種子 SQL。建置後將 Compose 正規化結果與容器既有掛載逐項比對型別、來源及讀寫模式，不再固定假設 data 或照片的來源名稱。既有持久化來源不符、缺少必要掛載或新版移除舊掛載時停止更新，不能建立空 volume 來繞過。建置期間若容器 ID 改變，也會停止部署。
 
 映像標籤為 `erp-site:ci-<BUILD_NUMBER>-<完整 Git commit>`，在同一 OMV daemon 建置及執行，不推送 registry。Jenkins 保存 `image-tag.txt`、`image-id.txt` 與更新前的 `previous-image-id.txt`。不自動清除舊映像或快取；Jenkins 建置紀錄保留設定不會清除 Docker 資源。
 
@@ -73,7 +73,7 @@ Compose 設定 `ERP_TLS_PROXY=1`，容器內的 HTTP 供反向代理使用；主
 
 ## 建置與啟動
 
-以下指令是排除下方「目前設定差異」後的手動部署方式；目前原始設定與 Jenkins 不一致，不能僅因 config 成功就直接更新既有服務。預設網站映像現為 `erp-site:latest`，Jenkins 則使用每版 CI 標籤。
+以下指令是排除下方「目前設定差異」後的手動部署方式；目前 Compose 仍有重複目標宣告，Jenkins 已依正規化結果檢查；若既有容器來源不同仍會停止，不能僅因 config 成功就直接更新既有服務。預設網站映像現為 `erp-site:latest`，Jenkins 則使用每版 CI 標籤。
 
 ```bash
 docker compose config --quiet
@@ -110,23 +110,45 @@ curl --fail --show-error http://127.0.0.1:8080/api/health
 
 ## 前端模組與教育訓練更新檢查
 
-前端使用瀏覽器原生 ESM；發布前以實際瀏覽器確認模組載入與操作。runtime 必須包含整個 `page/`：HTML 僅引用 `static/js/script.js`，入口再載入 API、主題、分頁及各頁控制器；Canvas 模組與 module Worker 位於 `static/js/canvas/`。Go WASM 配套檔仍在 `static/golang-runtime/`，Python Worker 保留 Pyodide 0.25.1／Python 3.11 的固定版本。
+前端使用瀏覽器原生 ESM；發布前以實際瀏覽器確認模組載入與操作。runtime 必須包含整個 `page/`：HTML 僅引用 `static/js/script.js`，入口再載入 API、主題、分頁及各頁控制器；Canvas 遊戲位於 `static/js/game/canvas/`，工作面板與 module Worker 位於 `static/js/workflow/canvas/`。Go WASM 配套檔仍在 `static/golang-runtime/`，Python Worker 保留 Pyodide 0.25.1／Python 3.11 的固定版本。
 
 題庫程式更新需重建映像以更新 Go 內嵌 SQL，正常結構不需資料重編或增加應用帳號的 ALTER 權限。既有資料庫若已遺失 QuestionNo 或外鍵，需另外完成一次性關聯修復，詳見題庫維護文件。重新建立容器後，確認題庫的科目與章節連動、內部編號不顯示，以及 exam.html 的 SOP 目錄與章節查閱。健康 API 成功不代表這些介面流程已驗收；既有作答關聯另見 [題庫維護](question-bank.md)。
 
-## 目前設定差異（2026-12-17）
+## 目前設定差異（2026-12-18）
 
-本次只讀取及正規化目前檔案，未修改 Compose、Jenkinsfile、Dockerfile 或正式容器。設定差異應先由維運確認再另案修正。
+2026-12-17 的紀錄只更新文件；目前 Jenkinsfile 已包含先前加入的掛載驗證。本輪只更新 Readme.md 與 docs Markdown，沒有修改 Jenkinsfile、Compose、Dockerfile 或正式容器。重複掛載及圖片路徑差異保留記錄，需由維運另行決定配置。
 
 | 項目 | 目前檔案與影響 |
 | --- | --- |
 | `/app/data` | 同一目標同時宣告 `./data` bind mount 與 `data:/app/data` named volume。本機 Compose 解析成功，但正規化結果採 named volume，不能假定主機 ./data 是實際資料來源 |
-| Jenkins 掛載檢查 | 仍比對 ERP_Site 的 `/app/data` Source 必須為 `${OMV_DEPLOY_DIR}/data`；若實際是 named volume，會在建置前停止。不能改 project 或建立空 volume 來繞過檢查 |
-| `/app/database` | 新增既有主機 `./database` bind mount；Jenkins 前置檢查尚未單獨確認它或其寫入權限。掛載會遮蔽映像的 database/，種子 SQL 需與版本相符，SQLite 及日誌需可寫入 |
-| Tunnel 認證 | 命令保留 `--token-file /run/secrets/cloudflared_token`，又有 `TUNNEL_TOKEN=${CLOUDFLARED_TOKEN}`。Jenkins 的 image.env 只含 ERP_IMAGE，不提供該變數，可能出現空值警告；本次未驗證 cloudflared 對雙重來源的實際選用 |
+| Jenkins 掛載檢查 | 建置後比對正規化 Compose 與既有容器；bind 比對 Source，volume 比對實際 Name，並核對 RW。原本要求 data 必為 bind 的限制已移除，但不允許自動切換既有來源 |
+| `/app/database` | 既有主機 `./database` bind mount；Jenkins 建置前檢查目錄可寫及必要種子 SQL，建置後比對既有掛載。這不等於已實測網站使用者的寫入權限或 SQLite 健康 |
+| Tunnel 認證 | 命令保留 `--token-file /run/secrets/cloudflared_token`，又有 `TUNNEL_TOKEN=${CLOUDFLARED_TOKEN}`。Jenkins 的 image.env 只含 ERP_IMAGE；配置檢查與只更新網站時明確以空 CLOUDFLARED_TOKEN 插值，避免讀入或保存額外 token。手動命令仍需核對雙重來源；本次未驗證 cloudflared 的實際選用 |
 | 資源配置 | 網站 100m、2 CPU；cloudflared 128m、0.5 CPU，名稱 ERP_Cloudflared。保留設定，未量測記憶體或執行效能 |
 | 建置內容 | `.dockerignore` 例外允許 database/Playground.db，檔案存在時可能被 COPY 帶入映像；執行期實際資料仍以 bind mount 為準 |
 
-上述正規化使用本機 Compose 與空 env-file，未讀取或列出網站 .env／token 的值。結果有 Docker 設定檔權限警告及 CLOUDFLARED_TOKEN 未設定警告；解析成功只代表配置可被本機 Compose 接受，不代表掛載、認證、映像、資料庫或 OMV Job 已驗收。不同版本或 OMV 實際使用的 Compose 檔案仍需在主機另行核對。
+上述正規化使用本機 Compose 與空 env-file，未讀取或列出網站 .env／token 的值。2026-12-17 的解析曾有 Docker 設定檔權限及 CLOUDFLARED_TOKEN 未設定警告；2026-12-18 以空值明確插值後僅有本機 Docker 設定檔權限警告。解析成功只代表配置可被本機 Compose 接受，不代表掛載、認證、映像、資料庫或 OMV Job 已驗收。不同版本或 OMV 實際使用的 Compose 檔案仍需在主機另行核對。
 
 目前 Jenkins 僅更新 erp_service，因此不會自動套用 cloudflared 的名稱、資源或 token 設定更動。健康 API 涵蓋網站與 SQL Server，不會驗證 SQLite 寫入、SOP 上傳、客戶諮詢及所有前端操作。完整發布驗收還需檢查這些流程。
+
+## 掛載驗證階段與執行條件
+
+新增 `Verify persistent mounts` 位於映像建置後、網站更新前。先取得 `docker compose config --format json` 與 `docker inspect` 的 Mounts，透過 stdin 送入新映像內的 Python 比對；驗證容器使用 `--read-only --network none`，不掛載主機目錄或 Docker socket，不啟動網站，也不把完整配置存為 artifact。agent 只需原有 Git／Docker／Compose，無須另安裝 Python 或 Jenkins JSON 外掛。
+
+必要掛載為 `/app/.env`、`/app/data`、`/app/database`、`/app/page/static/staff`，新舊兩邊都須存在。只有首次增加的 `/app/page/static/product-images` volume 可在既有容器缺少時繼續；若它已存在，仍須比對來源及模式。其他新掛載或移除既有掛載會停止。驗證不搬移資料、不調整 volume 名稱、不自動初始化 SQL Server，資料來源差異須另行人工處理。
+
+目前 catalog.py 寫入 `/app/data/product-images`，Compose 的 product_images volume 卻掛在 `/app/page/static/product-images`。首次新增掛載不等於商品圖片已被保存在該 volume；實際備份仍以 data 來源內的 product-images 為準。商品結構更新見 [營運／公告／商品](sales-catalog.md)。
+
+正規化與一次性容器參數依 [Docker Compose config](https://docs.docker.com/reference/cli/docker/compose/config/) 與 [docker container run](https://docs.docker.com/reference/cli/docker/container/run/)。先前更新曾檢查 Shell／內嵌 Python 語法、正規化配置與記憶體掛載案例。本輪沒有重跑這些檢查，也未拉取或建置映像、執行驗證容器或連線 OMV／Jenkins。通過掛載比對不代表新表 DDL、SQLite 寫入、上傳圖片或頁面流程已完成驗收。
+
+## 2026-12-18 文件與靜態驗證紀錄
+
+先前 Jenkinsfile 更新紀錄：四段 Jenkins Shell 的語法檢查、內嵌 Python AST 檢查及九個記憶體掛載案例通過，涵蓋一致配置、首次新增商品 volume、data 型別切換、SQLite 來源變更、照片 volume 改名、.env 讀寫模式改變、缺少必要掛載、移除既有掛載與未核准新掛載。本機 Compose 正規化仍選用 data named volume。
+
+未執行 Jenkins Declarative Linter 或實際 Job，未執行 docker build／run／up，也未開啟 SQLite 或 SQL Server；通過語法與隔離案例不代表實際部署通過。該次修改包含 Jenkinsfile；本輪僅修改 Readme.md 與專案 docs Markdown，沒有修改 Jenkinsfile 或附加 agents/history.md。
+
+## 目前前端目錄對發布的影響
+
+Dockerfile 的 runtime 階段使用 `COPY page/ ./page/`，會一起包含各頁 HTML template、`static/js/api/`、`crm/`、`index/`、`exam/`、`mis/`、`workflow/`、`game/` 及 `static/png/`。現有流程不需要新增前端套件安裝或打包階段；本輪依目前檔案說明此行為，未調整 Pipeline。
+
+GitHub 推送時需包含原始碼已引用的新子目錄與配對 HTML；本機尚未納入提交的檔案不會被 Jenkins checkout 取得。發布後需檢查瀏覽器載入 template-view.js、各頁分支、Go／Python module Worker 與 Go WASM 是否成功。`/api/health` 與目前 Go vet／映像建置流程不會自動驗證這些瀏覽器流程；完整路徑見 [前端版面](../../page/docs/frontend-layout.md)。

@@ -3,7 +3,7 @@ export const GoWorker = {
     init() {
         if (this.initialized) return;
         this.initialized = true;
-        const GOLANG_RUNTIME = new URL('../../golang-runtime/', import.meta.url).href;
+        const GOLANG_RUNTIME = new URL("../../../golang-runtime/", import.meta.url).href;
         const GOLANG_BUILD = 'yaegi-0.16.1-go1.22.12-2';
         const OUTPUT_LIMIT = 120000;
         let busy = false;

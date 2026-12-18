@@ -466,6 +466,40 @@
             </div>
         </main>
     </div>
+
+    <!-- 動態資料僅填入下列靜態範本；框架不由 JavaScript 拼接。 -->
+    <template id="thumbnail-show-thumbnails">
+        <img alt="" data-bind-alt="alt" width="" data-bind-width="width" height="" data-bind-height="height">
+        <div class="thumbnail-card-body">
+        <div><span class="tag"><!--slot:tag--></span> <span class="size"><!--slot:width-2--> × <!--slot:height-2--></span></div>
+        <div class="file"><!--slot:name-->.jpg</div>
+        <a class="btn second download" href="" data-bind-href="href" download="" data-bind-download="download" target="_blank" rel="noopener noreferrer">下載</a>
+        </div>
+    </template>
+    <template id="thumbnail-render-recent">
+        <button type="button" data-video-id="" data-bind-data-video-id="data-video-id" aria-label="" data-bind-aria-label="aria-label"><img src="" data-bind-src="src" alt="" width="320" height="180" loading="lazy"><span><!--slot:id--></span></button>
+    </template>
+    <template id="fight-show-game-over">
+        <div>💥 遊戲結束</div>
+        <div class="sub">分數：<!--slot:score-tolocalestring-->　波次：<!--slot:wave--></div>
+        <div class="sub">擊落：<!--slot:totalkills-->　最高連擊：<!--slot:maxcombo-->　命中率：<!--slot:acc-->%</div>
+        <div class="sub">按「開始遊戲」重試</div>
+    </template>
+    <template id="fight-set-pause-visible">
+        <div>⏸&nbsp;已暫停</div><div class="sub">按「繼續」或 P 繼續遊戲</div>
+    </template>
+    <template id="tetris-toggle-pause">
+        <div>⏸&nbsp;已暫停</div><div class="sub">按「繼續」或&nbsp;P&nbsp;繼續遊戲</div>
+    </template>
+    <template id="tetris-end-game">
+        <div>💥&nbsp;遊戲結束</div><div class="sub">分數：<!--slot:score--></div><div class="sub">按「開始遊戲」重試</div>
+    </template>
+    <template id="pacman-toggle-pause">
+        <div>⏸&nbsp;已暫停</div><div class="sub">按「繼續」或 P 繼續遊戲</div>
+    </template>
+    <template id="pacman-lose-life">
+        <div>💀 遊戲結束</div><div class="sub">分數：<!--slot:score--></div><div class="sub">按「開始遊戲」重試</div>
+    </template>
 </body>
 
 </html>

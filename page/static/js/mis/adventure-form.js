@@ -117,8 +117,11 @@ export function renderFields(container, model, beforeChange, afterChange, option
                     }
                 } else {
                     input = document.createElement(key === 'text' || key === 'description' ? 'textarea' : 'input');
-                    if (typeof child === 'boolean') { input.type = 'checkbox'; input.checked = child; }
-                    else { input.type = typeof child === 'number' ? 'number' : 'text'; input.value = child ?? ''; }
+                    if (input instanceof HTMLInputElement) {
+                        input.type = typeof child === 'boolean' ? 'checkbox' : typeof child === 'number' ? 'number' : 'text';
+                    }
+                    if (typeof child === 'boolean') input.checked = child;
+                    else input.value = child ?? '';
                 }
                 input.setAttribute('aria-label', title.textContent);
                 if (key === 'type' && options.lockType && depth === 0) input.disabled = true;

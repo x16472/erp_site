@@ -1,5 +1,5 @@
 @import url("./style.css");
-@import url("https://cdn.jsdelivr.net/npm/halfmoon@2.0.2/css/halfmoon.min.css");
+
 
 /* 官網強制隱藏任何後台左側欄 */
 .public-body .portal-sidebar {
@@ -13,6 +13,7 @@
     width: 100% !important;
     max-width: 100%;
 }
+
 /* 員工登入與打卡入口專用樣式 */
 /* 員工入口採上方導覽，不預留側欄空間。 */
 .employee-access-page>.portal-shell {
@@ -22,6 +23,7 @@
 }
 
 .employee-access-page .public-header {
+    /*上方導覽列*/
     position: sticky;
     top: 0;
     z-index: 30;
@@ -86,28 +88,76 @@
 }
 
 .access-time {
+    /*日期字體格式*/
     padding: 22px 20px;
     background: linear-gradient(135deg, var(--brand-deep), var(--button-bg));
 }
 
+
 .access-time strong {
+    /*時間字體格式*/
     display: block;
     margin-top: 6px;
     font-size: clamp(30px, 4vw, 46px);
     letter-spacing: -.04em;
 }
 
-.employee-access-content {
-    display: grid;
-    min-height: calc(100dvh - 80px);
-    align-items: center;
-    justify-items: center;
+.employee-access-content::before {
+    content: "";
+    position: absolute;
+    inset: -16px;
+    /* 往外擴展以消除 blur 造成的邊緣透明白邊 */
+    background: url(../png/background.png) center / cover no-repeat;
+    filter: blur(5px);
+    /* 只霧化這張背景，不會影響登入視窗 */
+    z-index: -1;
 }
 
+.employee-access-content::after {
+    /* 第 2 層：右側去背立繪 */
+    content: "";
+    position: absolute;
+    /*（絕對定位）的意思是讓這個元素脫離原本的網頁排版流程，並以「離它最近且有設定定位的父層容器」為基準，自由指定它要貼在畫面的哪個座標位置。*/
+    right: 0;
+    /* 距離右邊界的間距，可依需求微調 */
+    bottom: 0;
+    /* 貼齊底部（常見立繪站姿） */
+    width: 500px;
+    /* 立繪容器寬度 */
+    height: 70%;
+    /* 立繪容器高度 */
+    background:
+        url(../png/character.png) bottom right / contain no-repeat,
+        linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)) bottom center / 100% 32px no-repeat;
+    /* 多重背景：第一層為立繪（在上方），第二層為 CSS 長方形（在下方） */
+    pointer-events: none;
+    /* 重要：讓滑鼠穿透，避免無形框框擋到點擊 */
+    z-index: 1;
+    /* 位於背景(-1)之上，登入卡片(2)之下 */
+}
+
+
+.employee-access-content {
+    /*登入視窗後面背景*/
+    position: relative;
+    display: grid;
+    min-height: 90dvh;
+    align-items: center;
+    justify-items: center;
+    overflow: hidden;
+    /* 裁切模糊後溢出的白邊 */
+    z-index: 1;
+    /* 建立獨立的堆疊上下文，確保::before不會跑到整個網頁的最底層被蓋掉 */
+}
+
+
 .employee-access-card {
+    /*登入視窗（完全不受上面的filter影響，保持清晰與原有的毛玻璃）*/
+    position: relative;
+    z-index: 2;
+    /* 確保視窗位於背景之上 */
     padding: 20px;
     border: 1px solid var(--brand-line);
-    color: var(--ink);
     box-shadow: var(--shadow);
     backdrop-filter: blur(12px);
     width: min(600px, 100%);

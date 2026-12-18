@@ -734,3 +734,58 @@ BEGIN
     CREATE INDEX IX_CustomerInquiries_Topic ON dbo.CustomerInquiries (Topic, CreateTime DESC);
 END;
 GO
+
+-- 公告與商品維護：公告、分類、商品各自維護主檔，商品只以分類編號關聯。
+-- 此區段須明確執行；一般服務啟動不會修改既有結構。
+IF OBJECT_ID(N'dbo.Announcements', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Announcements (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        AnnouncementNo NVARCHAR(50) NULL DEFAULT (SPACE(0)) CONSTRAINT UQ_Announcements_AnnouncementNo UNIQUE,
+        AnnouncementTitle NVARCHAR(250) NULL DEFAULT (SPACE(0)),
+        AnnouncementText NVARCHAR(MAX) NULL DEFAULT (SPACE(0)),
+        IsActive BIT NULL DEFAULT (0),
+        Remark NVARCHAR(250) NULL DEFAULT (SPACE(0)),
+        CreateTime DATETIME2 NULL DEFAULT (GETDATE())
+    );
+    ALTER TABLE dbo.Announcements ADD CONSTRAINT CK_Announcements_AnnouncementNo
+        CHECK (AnnouncementNo IS NULL OR LEN(LTRIM(RTRIM(AnnouncementNo))) > 0);
+END;
+GO
+IF OBJECT_ID(N'dbo.ProductCategories', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.ProductCategories (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        CategoryNo NVARCHAR(50) NULL DEFAULT (SPACE(0)) CONSTRAINT UQ_ProductCategories_CategoryNo UNIQUE,
+        CategoryTitle NVARCHAR(50) NULL DEFAULT (SPACE(0)),
+        IsActive BIT NULL DEFAULT (0),
+        Remark NVARCHAR(250) NULL DEFAULT (SPACE(0)),
+        CreateTime DATETIME2 NULL DEFAULT (GETDATE())
+    );
+    ALTER TABLE dbo.ProductCategories ADD CONSTRAINT CK_ProductCategories_CategoryNo
+        CHECK (CategoryNo IS NULL OR LEN(LTRIM(RTRIM(CategoryNo))) > 0);
+END;
+GO
+IF OBJECT_ID(N'dbo.Products', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Products (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        ProductNo NVARCHAR(50) NULL DEFAULT (SPACE(0)) CONSTRAINT UQ_Products_ProductNo UNIQUE,
+        ProductTitle NVARCHAR(250) NULL DEFAULT (SPACE(0)),
+        ProductText NVARCHAR(MAX) NULL DEFAULT (SPACE(0)),
+        CategoryNo NVARCHAR(50) NULL DEFAULT (SPACE(0)),
+        UnitPrice DECIMAL(18,4) NULL DEFAULT (0),
+        ImageFile NVARCHAR(50) NULL DEFAULT (SPACE(0)),
+        IsActive BIT NULL DEFAULT (0),
+        Remark NVARCHAR(250) NULL DEFAULT (SPACE(0)),
+        CreateTime DATETIME2 NULL DEFAULT (GETDATE())
+    );
+    ALTER TABLE dbo.Products ADD CONSTRAINT FK_Products_CategoryNo
+        FOREIGN KEY (CategoryNo) REFERENCES dbo.ProductCategories (CategoryNo)
+        ON DELETE NO ACTION ON UPDATE NO ACTION;
+    ALTER TABLE dbo.Products ADD CONSTRAINT CK_Products_ProductNo
+        CHECK (ProductNo IS NULL OR LEN(LTRIM(RTRIM(ProductNo))) > 0);
+    ALTER TABLE dbo.Products ADD CONSTRAINT CK_Products_UnitPrice CHECK (UnitPrice >= 0);
+    CREATE INDEX IX_Products_CategoryNo ON dbo.Products (CategoryNo);
+END;
+GO

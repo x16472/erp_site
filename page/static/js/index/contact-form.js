@@ -1,4 +1,4 @@
-import { jsonRequest } from './api.js';
+import { jsonRequest } from "../api.js";
 import { ImageCaptcha } from './captcha.js';
 
 export const ContactForm = {

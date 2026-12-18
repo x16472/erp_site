@@ -59,7 +59,11 @@ pipeline {
                     # 實際掛載來源必須與 Docker 主機一致，不能使用 Jenkins 工作區代替。
                     OMV_DEPLOY_DIR=$(cd "$OMV_DEPLOY_DIR" && pwd -P)
                     test -r "$OMV_DEPLOY_DIR/.env" || { echo '無法讀取既有部署的 .env。' >&2; exit 1; }
-                    test -d "$OMV_DEPLOY_DIR/data" || { echo '找不到既有部署的 data 目錄。' >&2; exit 1; }
+                    test -d "$OMV_DEPLOY_DIR/database" || { echo '找不到既有部署的 database 目錄。' >&2; exit 1; }
+                    test -w "$OMV_DEPLOY_DIR/database" || { echo 'Jenkins 無法寫入 SQLite 所在的 database 目錄。' >&2; exit 1; }
+                    for seed in SeedEmployees.sql SeedOperationCategories.sql; do
+                        test -r "$OMV_DEPLOY_DIR/database/$seed" || { echo '部署目錄缺少啟動所需的種子 SQL。' >&2; exit 1; }
+                    done
                     test -w "$OMV_DEPLOY_DIR" || { echo 'Jenkins 無法寫入部署目錄的發布紀錄。' >&2; exit 1; }
                     test "$(docker info --format '{{.OSType}}')" = linux
                     case "$(docker info --format '{{.Architecture}}')" in
@@ -72,17 +76,10 @@ pipeline {
                         || { echo 'ERP_Site 的 Compose project 與參數不符。' >&2; exit 1; }
                     test "$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' ERP_Site)" = erp_service \
                         || { echo 'ERP_Site 不是預期的 erp_service 服務。' >&2; exit 1; }
-                    test "$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/app/.env"}}{{.Source}}{{end}}{{end}}' ERP_Site)" = "$OMV_DEPLOY_DIR/.env" \
-                        || { echo '.env 實際掛載來源與部署目錄不符。' >&2; exit 1; }
-                    test "$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Source}}{{end}}{{end}}' ERP_Site)" = "$OMV_DEPLOY_DIR/data" \
-                        || { echo 'data 實際掛載來源與部署目錄不符。' >&2; exit 1; }
-                    test "$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/app/page/static/staff"}}{{.Name}}{{end}}{{end}}' ERP_Site)" = "${OMV_COMPOSE_PROJECT}_staff_photos" \
-                        || { echo '照片 volume 與既有 project 預期名稱不符，停止更新。' >&2; exit 1; }
-
                     docker inspect --format '{{.Id}}' ERP_Site > previous-container-id.txt
                     docker inspect --format '{{.Image}}' ERP_Site > previous-image-id.txt
                     # 只驗證配置；不把含帳密的 .env 當作 Compose 插值來源或印出展開結果。
-                    docker compose --env-file /dev/null --project-name "$OMV_COMPOSE_PROJECT" \
+                    CLOUDFLARED_TOKEN= docker compose --env-file /dev/null --project-name "$OMV_COMPOSE_PROJECT" \
                         --project-directory "$OMV_DEPLOY_DIR" -f docker-compose.yml config --quiet
                 '''
             }
@@ -107,6 +104,65 @@ pipeline {
             }
         }
 
+        stage('Verify persistent mounts') {
+            steps {
+                sh '''#!/bin/sh
+                    set -eu
+                    OMV_DEPLOY_DIR=$(cd "$OMV_DEPLOY_DIR" && pwd -P)
+                    # 以 Compose 正規化結果為準，不再假定 /app/data 必定是 bind mount。
+                    configuration=$(CLOUDFLARED_TOKEN= docker compose --env-file /dev/null \
+                        --project-name "$OMV_COMPOSE_PROJECT" --project-directory "$OMV_DEPLOY_DIR" \
+                        -f docker-compose.yml config --format json)
+                    mounts=$(docker inspect --format '{{json .Mounts}}' ERP_Site)
+
+                    # 只用新映像內的 Python 比對 JSON；不掛載資料、不連網、不啟動網站。
+                    # 完整配置只經 stdin 傳遞，不寫入 Jenkins artifact 或列印。
+                    printf '[%s,%s]' "$configuration" "$mounts" | docker run --rm -i --pull never \
+                        --read-only --network none --entrypoint /app/.venv/bin/python "$ERP_IMAGE" -c '
+import json
+import sys
+
+def verify(configuration, mounts):
+    service = configuration["services"]["erp_service"]
+    planned = {item["target"]: item for item in service.get("volumes", [])}
+    existing = {item["Destination"]: item for item in mounts}
+    required = {"/app/.env", "/app/data", "/app/database", "/app/page/static/staff"}
+    if not required.issubset(planned) or not required.issubset(existing):
+        raise ValueError("新版配置或既有容器缺少必要持久化掛載，需先人工確認資料位置。")
+    if set(existing) - set(planned):
+        raise ValueError("新版配置將移除既有掛載，停止更新以避免遺失資料入口。")
+    for target, item in planned.items():
+        kind = item["type"]
+        if kind == "volume":
+            source = configuration["volumes"][item["source"]]["name"]
+        elif kind == "bind":
+            source = item["source"]
+        else:
+            raise ValueError("網站存在未支援的掛載型別，請人工核對。")
+        current = existing.get(target)
+        if current is None:
+            if target == "/app/page/static/product-images" and kind == "volume":
+                print("新版配置新增 product_images 掛載；應用程式商品圖仍儲存在 /app/data/product-images。")
+                continue
+            raise ValueError("新版配置新增資料掛載，需先人工核對：" + target)
+        actual_source = current.get("Name") if kind == "volume" else current.get("Source")
+        if (current["Type"] != kind or actual_source != source
+                or (not current["RW"]) != bool(item.get("read_only", False))):
+            raise ValueError("掛載型別、來源或讀寫模式不同，停止更新：" + target)
+    print("既有資料、SQLite、照片及新版配置的掛載比對通過。")
+
+try:
+    configuration, mounts = json.load(sys.stdin)
+    verify(configuration, mounts)
+except (KeyError, TypeError, ValueError) as error:
+    message = str(error) if isinstance(error, ValueError) and not isinstance(error, json.JSONDecodeError) else "配置或掛載 JSON 不完整。"
+    print(message, file=sys.stderr)
+    sys.exit(1)
+'
+                '''
+            }
+        }
+
         stage('Update OMV website') {
             steps {
                 sh '''#!/bin/sh
@@ -124,8 +180,9 @@ pipeline {
                     cp previous-image-id.txt "$release_dir/previous-image-id.txt"
 
                     # 只更新網站，不停止 Tunnel、不操作 MSSQL，也不刪除任何 volume。
-                    # --project-directory 固定 .env/data 的相對路徑；--wait 確認新網站健康。
-                    docker compose --env-file "$release_dir/image.env" --project-name "$OMV_COMPOSE_PROJECT" \
+                    # --project-directory 固定 bind 來源；volume 名稱依同一 project 計算。
+                    # Tunnel 不在更新範圍，清空其額外插值變數，不另存 token。
+                    CLOUDFLARED_TOKEN= docker compose --env-file "$release_dir/image.env" --project-name "$OMV_COMPOSE_PROJECT" \
                         --project-directory "$OMV_DEPLOY_DIR" -f "$release_dir/docker-compose.yml" \
                         up -d --no-deps --no-build --pull never --wait --wait-timeout 300 erp_service
 

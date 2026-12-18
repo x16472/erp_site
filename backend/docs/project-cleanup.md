@@ -1,6 +1,6 @@
 # 專案檔案盤點與精簡紀錄
 
-本次文件核對：2026-12-17。以下數量與清理結果屬於 2026-12-13 的歷史紀錄；現況差異見文末，本次未刪除檔案。
+本次文件核對：2026-12-18。以下數量與清理結果屬於 2026-12-13 的歷史紀錄；現況差異見文末，本次未刪除檔案。
 
 盤點日期：2026-12-13。範圍為目前工作區、Git 追蹤檔案、Go／Python 匯入、HTML／CSS／JavaScript 引用、啟動與容器建置設定，以及本機工具目錄。沒有連線正式資料庫、更新容器或停止既有網站。Phoenix 指定員工 CSV 不得更動，本次保留所有 CSV 與包含它們的備份。
 
@@ -104,3 +104,30 @@ Go 編譯與 Python 匯入使用上述產生檔，因此啟動時不需要讀取
 | 部署差異 | Compose 對 /app/data 重複宣告，正規化選 named volume，但 Jenkins 檢查仍要求 bind；資料與程式不可因配置衝突而直接刪除或搬移 |
 
 新功能與資料維護詳見 [SQLite](../../page/docs/sql-playground.md)、[CRM](crm.md)、[SOP 上傳](sop-upload.md) 與 [部署差異](jenkins-omv.md)。.deps、.venv、data、secrets、.env 及員工照片仍不能僅憑未被文字搜尋命中就判定可刪。
+
+## 2026-12-18 來源再核對
+
+本輪僅允許修改 Readme.md 與 docs Markdown；Jenkinsfile、agents/history.md 與其他檔案均未修改，也未執行清理或搬移。上方 2026-12-13 的刪除數量及 2026-12-17 的盤點／驗證均保留原日期，並非本輪重新執行的結果。
+
+- 目前已有 backend/src/erp/catalog.py、page/static/js/crm/record-editor.js、page/static/js/index/public-catalog.js 及 page/static/css/crm/record-editor.css，分別支援公告／商品業務、共用清單／明細與官網顯示；sales-catalog.md 為目前新維護說明。
+- 一般素材由 page/static 根目錄搬至 png/，新增 character.png；原 static/appicon.png 等路徑不存在，不應恢復舊引用。商品圖在 data/product-images，與一般素材分開。
+- Compose 保留重複 data 目標與新增 product_images volume；後者掛載位置不同於程式實際保存路徑。Jenkins 已加入正規化掛載比對，不自行遷移來源或刪除 volume。
+- 原有未提交的 Python、SQL、HTML、CSS、JavaScript 及圖片更動維持原狀；本次只核對文件、模組／靜態引用及檔案雜湊，沒有重跑先前的隔離掛載案例，未替正式環境驗收。
+
+目前來源與新限制詳見 [營運／公告／商品](sales-catalog.md)、[前端版面](../../page/docs/frontend-layout.md) 及 [Jenkins／OMV](jenkins-omv.md)。
+
+### 目前前端路徑對照
+
+以下為工作區現況，不是本輪執行的搬移或刪除：
+
+| 舊模組位置（相對於 page/static/js/） | 目前位置 |
+| --- | --- |
+| contact-form.js、captcha.js | index/ 下的同名檔案 |
+| manuals.js | exam/manuals.js |
+| adventure-editor.js、adventure-form.js | mis/ 下的同名檔案 |
+| adventure.js、sd_prompt.js、ipmask.js | workflow/ 下的同名檔案 |
+| canvas/golang.js、golang-worker.js、python.js、python-worker.js、sql.js | workflow/canvas/ 下的對應檔案 |
+| canvas/fight.js、pacman.js、teris.js、setup.js | game/canvas/ 下的對應檔案 |
+| media/ | game/media/ |
+
+另有共用 api/template-view.js 與 crm/record-editor.js。HTML template 是部分控制器的執行相依；不能因為範本在瀏覽器初始畫面未顯示，便視為未使用。歷史空白 sql-worker.js 的移除紀錄保留原路徑；目前 SQL 控制器不使用該 Worker。

@@ -32,104 +32,413 @@
         <main class="portal-main">
             <header class="portal-topbar">
                 <span class="top-kicker">Daily&nbsp;Report</span>
-                <h1>營運日報</h1>
-                <span class="api-state" id="apiState">準備填報</span>
+                <nav class="admin-tabs" id="salesTabs">
+                    <button class="active" data-panel="dailyReportPanel">營運日報</button>
+                    <button data-panel="blogPanel">公告維護</button>
+                    <button data-panel="productPanel">商品維護</button>
+                </nav>
+                <span class="api-state" id="apiState">檢查登入狀態</span>
                 <button class="theme-toggle" type="button" data-theme-toggle aria-label="切換為深色模式"
                     aria-pressed="false">切換深色</button>
             </header>
-            <div class="portal-content">
-                <section class="admin-panel active">
-                    <div class="portal-grid workspace-layout">
-                        <section class="portal-card wide">
-                            <div class="card-head">
-                                <h2>新增營運日報</h2>
-                                <span class="eyebrow">DAILY&nbsp;REPORT</span>
-                                <div class="success-note">
-                                    <p>填寫據點作業摘要；送出後進入管理審閱佇列。</p>
-                                </div>
+            <section class="portal-content">
+                <section class="admin-panel active" id="dailyReportPanel">
+                    <p id="salesScope" role="status">正在確認員工權限…</p>
+                    <section class="record-editor" id="dailyEditor" data-record-key="id">
+                        <div class="card-head">
+                            <div>
+                                <h2>營運日報</h2>
+                                <p>選取清單查看明細及審閱歷程。備註請勿填寫個人資料。</p>
                             </div>
-                            <form id="operationForm">
-                                <div class="form-grid">
+                            <div class="actions">
+                                <button class="btn" type="button" data-new disabled>新增</button>
+                                <button class="btn second" type="button" data-refresh disabled>重新整理</button>
+                            </div>
+                        </div>
+                        <div class="record-layout">
+                            <section class="record-list-pane" aria-label="營運日報清單">
+                                <form class="record-filters">
+                                    <label class="field"><span>搜尋</span><input name="search" type="search" maxlength="100" placeholder="輸入關鍵字"></label>
                                     <label class="field">
-                                        <span>日期</span>
-                                        <input type="date" name="date" required>
+                                        <span>審閱狀態</span>
+                                        <select name="status" >
+                                            <option value="">全部</option>
+                                            <option value="待審核">待審核</option>
+                                            <option value="要求補件">要求補件</option>
+                                            <option value="員工已回覆">員工已回覆</option>
+                                            <option value="審核通過">審核通過</option>
+                                            <option value="已退回">已退回</option>
+                                        </select>
                                     </label>
                                     <label class="field">
-                                        <span>區域</span>
-                                        <select name="campus" id="campus" required>
-                                            <option value="">載入區域中…</option>
+                                        <span>起始日期</span>
+                                        <input name="from" type="date" >
+                                    </label>
+                                    <label class="field">
+                                        <span>結束日期</span>
+                                        <input name="to" type="date" >
+                                    </label>
+                                    <div class="actions">
+                                        <button class="btn second" type="submit">查詢</button>
+                                        <button class="btn second" type="reset">清除篩選</button>
+                                    </div>
+                                </form>
+                                <p data-list-status role="status">正在讀取…</p>
+                                <div class="table-scroll">
+                                    <table class="data-table staff-directory-table">
+                                        <thead><tr>
+                                            <th scope="col">日期</th>
+                                            <th scope="col">據點</th>
+                                            <th scope="col">類別</th>
+                                            <th scope="col">數量</th>
+                                            <th scope="col">狀態</th>
+                                            <th scope="col">填報人</th>
+                                            <th scope="col">操作</th>
+                                        </tr></thead>
+                                        <tbody data-records aria-busy="true">
+                                            <tr><td colspan="7" class="empty">正在載入資料…</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="actions" data-pager hidden>
+                                    <button class="btn second" type="button" data-prev disabled>上一頁</button>
+                                    <span data-page>第 1 頁</span>
+                                    <button class="btn second" type="button" data-next disabled>下一頁</button>
+                                </div>
+                            </section>
+                            <form class="record-detail-pane">
+                                <div class="staff-detail-title"><h3>明細與編輯</h3><span data-mode>等待驗證</span></div>
+                                <label class="field"><span>單號／編號（儲存後由系統產生）</span><input data-key readonly aria-readonly="true"></label>
+                                <fieldset class="form-grid record-fields" disabled>
+                                    <label class="field">
+                                        <span>日期</span>
+                                        <input name="date" type="date" required>
+                                    </label>
+                                    <label class="field">
+                                        <span>據點</span>
+                                        <select name="campus" required>
+                                            <option value="">請選擇</option>
                                         </select>
                                     </label>
                                     <label class="field">
                                         <span>資料類別</span>
-                                        <select name="category" required disabled>
-                                            <option value="">載入類別中…</option>
+                                        <select name="category" required>
+                                            <option value="">請選擇</option>
                                         </select>
                                     </label>
                                     <label class="field">
                                         <span>數量</span>
-                                        <input type="number" name="count" min="0" max="9999" value="0" required>
+                                        <input name="count" type="number" min="0" max="9999" step="1" value="0" required>
+                                    </label>
+                                    <label class="field full">
+                                        <span>備註（不得包含個人資料）</span>
+                                        <textarea name="note" rows="5" maxlength="200"></textarea>
+                                    </label>
+                                </fieldset>
+                                <section data-operation-detail hidden>
+                                    <h3>審閱與補件歷程</h3>
+                                    <p data-operation-meta></p>
+                                    <div class="record-activities" data-activities></div>
+                                    <div class="record-reply" data-reply hidden>
+                                        <label class="field"><span>補充回覆</span><textarea data-reply-message maxlength="1000"></textarea></label>
+                                        <button class="btn second" type="button" data-reply-submit>送出回覆</button>
+                                        <p data-reply-status role="status"></p>
+                                    </div>
+                                </section>
+                                <template data-activity-row>
+                                    <div class="record-activity"><b data-action></b><p data-message></p><small data-actor></small></div>
+                                </template>
+                                <p data-status role="status" aria-live="polite"></p>
+                                <div class="actions">
+                                    <button class="btn" type="submit" data-save disabled>新增資料</button>
+                                    <button class="btn red" type="button" data-delete hidden>刪除資料</button>
+                                </div>
+                            </form>
+                        </div>
+                        <template data-record-row>
+                            <tr>
+                                <td data-column="date"></td>
+                                <td data-column="campus"></td>
+                                <td data-column="category"></td>
+                                <td data-column="count"></td>
+                                <td data-column="status"></td>
+                                <td data-column="submitted_by_name"></td>
+                                <td><button class="btn second" type="button" data-open>開啟明細</button></td>
+                            </tr>
+                        </template>
+                        <template data-empty-row>
+                            <tr><td colspan="7" class="empty">目前沒有符合條件的資料。</td></tr>
+                        </template>
+                    </section>
+                </section>
+                <section class="admin-panel" id="blogPanel">
+                    <section class="record-editor" id="announcementEditor" data-record-key="no">
+                        <div class="card-head">
+                            <div>
+                                <h2>公告維護</h2>
+                                <p>可新增資料；資訊部可修改與刪除。勾選發布／啟用後才會顯示於官網。</p>
+                            </div>
+                            <div class="actions">
+                                <button class="btn" type="button" data-new disabled>新增</button>
+                                <button class="btn second" type="button" data-refresh disabled>重新整理</button>
+                            </div>
+                        </div>
+                        <div class="record-layout">
+                            <section class="record-list-pane" aria-label="公告維護清單">
+                                <form class="record-filters">
+                                    <label class="field"><span>搜尋</span><input name="search" type="search" maxlength="100" placeholder="輸入關鍵字"></label>
+
+                                    <div class="actions">
+                                        <button class="btn second" type="submit">查詢</button>
+                                        <button class="btn second" type="reset">清除篩選</button>
+                                    </div>
+                                </form>
+                                <p data-list-status role="status">正在讀取…</p>
+                                <div class="table-scroll">
+                                    <table class="data-table staff-directory-table">
+                                        <thead><tr>
+                                            <th scope="col">公告標題</th>
+                                            <th scope="col">狀態</th>
+                                            <th scope="col">操作</th>
+                                        </tr></thead>
+                                        <tbody data-records aria-busy="true">
+                                            <tr><td colspan="3" class="empty">正在載入資料…</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="actions" data-pager hidden>
+                                    <button class="btn second" type="button" data-prev disabled>上一頁</button>
+                                    <span data-page>第 1 頁</span>
+                                    <button class="btn second" type="button" data-next disabled>下一頁</button>
+                                </div>
+                            </section>
+                            <form class="record-detail-pane">
+                                <div class="staff-detail-title"><h3>明細與編輯</h3><span data-mode>等待驗證</span></div>
+                                <label class="field"><span>單號／編號（儲存後由系統產生）</span><input data-key readonly aria-readonly="true"></label>
+                                <fieldset class="form-grid record-fields" disabled>
+                                    <label class="field">
+                                        <span>公告標題</span>
+                                        <input name="title" type="text" maxlength="250" required>
+                                    </label>
+                                    <label class="field full">
+                                        <span>公告內文</span>
+                                        <textarea name="body" rows="5" maxlength="20000" required></textarea>
                                     </label>
                                     <label class="field">
-                                        <span>備註</span>
-                                        <textarea name="note" maxlength="200"
-                                            placeholder="只填寫摘要，請勿輸入個人資料、敏感資訊。"></textarea>
+                                        <span>發布／啟用</span>
+                                        <input name="is_active" type="checkbox" >
                                     </label>
-                                </div>
-                                <label class="field">
-                                    <h3>送出</h3>
-                                    <button class="btn" type="submit" disabled>送出&nbsp;審核</button>
-                                    <button class="btn red" type="reset">清除</button>
-                                    <p id="formStatus" aria-live="polite"></p>
-                                </label>
-                            </form>
-                        </section>
-                        <section class="portal-card narrow">
-                            <div class="card-head">
-                                <h2>填報提醒</h2>
-                                <div class="success-note">
-                                    <p>嚴禁輸入任何隱私資訊。<br>資料會寫入專用待審資料表。<br>由後台管理員確認後再處理。</p>
-                                </div>
-                            </div>
-                            <div id="lastSubmission">
-                            </div>
-                            <div class="process-list compact" id="process">
-                                <div class="empty">正在讀取填報摘要…</div>
-                            </div>
-                        </section>
-                    </div>
-                </section>
+                                    <label class="field full">
+                                        <span>內部備註（官網不顯示）</span>
+                                        <textarea name="remark" rows="5" maxlength="250"></textarea>
+                                    </label>
+                                </fieldset>
 
-                <section class="portal-card full operation-history">
-                    <div class="card-head">
-                        <div><span class="eyebrow">MY&nbsp;SUBMISSIONS</span>
-                            <h2>我的填報與審閱回覆</h2>
-                            <p>查看管理員審閱意見；收到補件要求時，可直接補充回覆。</p>
-                            <p id="historyStatus" aria-live="polite"></p>
+                                <p data-status role="status" aria-live="polite"></p>
+                                <div class="actions">
+                                    <button class="btn" type="submit" data-save disabled>新增資料</button>
+                                    <button class="btn red" type="button" data-delete hidden>刪除資料</button>
+                                </div>
+                            </form>
                         </div>
-                    </div>
-                    <form class="form-grid" id="historyFilters">
-                        <label class="field"><span>搜尋紀錄</span><input name="search" type="search"
-                                placeholder="單號、據點、類別或備註"></label>
-                        <label class="field"><span>審閱狀態</span><select name="status">
-                                <option value="">全部狀態</option>
-                                <option>待審核</option>
-                                <option>要求補件</option>
-                                <option>員工已回覆</option>
-                                <option>審核通過</option>
-                                <option>已退回</option>
-                            </select></label>
-                        <label class="field"><span>起始日期</span><input name="from" type="date"></label>
-                        <label class="field"><span>結束日期</span><input name="to" type="date"></label>
-                        <div class="actions"><button class="btn second" type="button"
-                                id="refreshHistory">重新整理紀錄</button><button class="btn second" type="reset">清除篩選</button>
-                        </div>
-                    </form>
-                    <div class="result-list" id="mySubmissions">
-                        <div class="empty">正在讀取填報紀錄…</div>
-                    </div>
+                        <template data-record-row>
+                            <tr>
+                                <td data-column="title"></td>
+                                <td data-column="is_active"></td>
+                                <td><button class="btn second" type="button" data-open>開啟明細</button></td>
+                            </tr>
+                        </template>
+                        <template data-empty-row>
+                            <tr><td colspan="3" class="empty">目前沒有符合條件的資料。</td></tr>
+                        </template>
+                    </section>
+                    <a class="btn second" href="index.html#service-1" target="_blank" rel="noopener">官網檢視公告</a>
                 </section>
-            </div>
+                <section class="admin-panel" id="productPanel">
+                    <section class="record-editor" id="categoryEditor" data-record-key="no">
+                        <div class="card-head">
+                            <div>
+                                <h2>商品分類維護</h2>
+                                <p>可新增資料；資訊部可修改與刪除。勾選發布／啟用後才會顯示於官網。</p>
+                            </div>
+                            <div class="actions">
+                                <button class="btn" type="button" data-new disabled>新增</button>
+                                <button class="btn second" type="button" data-refresh disabled>重新整理</button>
+                            </div>
+                        </div>
+                        <div class="record-layout">
+                            <section class="record-list-pane" aria-label="商品分類維護清單">
+                                <form class="record-filters">
+                                    <label class="field"><span>搜尋</span><input name="search" type="search" maxlength="100" placeholder="輸入關鍵字"></label>
+
+                                    <div class="actions">
+                                        <button class="btn second" type="submit">查詢</button>
+                                        <button class="btn second" type="reset">清除篩選</button>
+                                    </div>
+                                </form>
+                                <p data-list-status role="status">正在讀取…</p>
+                                <div class="table-scroll">
+                                    <table class="data-table staff-directory-table">
+                                        <thead><tr>
+                                            <th scope="col">分類名稱</th>
+                                            <th scope="col">狀態</th>
+                                            <th scope="col">操作</th>
+                                        </tr></thead>
+                                        <tbody data-records aria-busy="true">
+                                            <tr><td colspan="3" class="empty">正在載入資料…</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="actions" data-pager hidden>
+                                    <button class="btn second" type="button" data-prev disabled>上一頁</button>
+                                    <span data-page>第 1 頁</span>
+                                    <button class="btn second" type="button" data-next disabled>下一頁</button>
+                                </div>
+                            </section>
+                            <form class="record-detail-pane">
+                                <div class="staff-detail-title"><h3>明細與編輯</h3><span data-mode>等待驗證</span></div>
+                                <label class="field"><span>單號／編號（儲存後由系統產生）</span><input data-key readonly aria-readonly="true"></label>
+                                <fieldset class="form-grid record-fields" disabled>
+                                    <label class="field">
+                                        <span>分類名稱</span>
+                                        <input name="title" type="text" maxlength="50" required>
+                                    </label>
+                                    <label class="field">
+                                        <span>發布／啟用</span>
+                                        <input name="is_active" type="checkbox" >
+                                    </label>
+                                    <label class="field full">
+                                        <span>內部備註（官網不顯示）</span>
+                                        <textarea name="remark" rows="5" maxlength="250"></textarea>
+                                    </label>
+                                </fieldset>
+
+                                <p data-status role="status" aria-live="polite"></p>
+                                <div class="actions">
+                                    <button class="btn" type="submit" data-save disabled>新增資料</button>
+                                    <button class="btn red" type="button" data-delete hidden>刪除資料</button>
+                                </div>
+                            </form>
+                        </div>
+                        <template data-record-row>
+                            <tr>
+                                <td data-column="title"></td>
+                                <td data-column="is_active"></td>
+                                <td><button class="btn second" type="button" data-open>開啟明細</button></td>
+                            </tr>
+                        </template>
+                        <template data-empty-row>
+                            <tr><td colspan="3" class="empty">目前沒有符合條件的資料。</td></tr>
+                        </template>
+                    </section>
+                    <section class="record-editor" id="productEditor" data-record-key="no">
+                        <div class="card-head">
+                            <div>
+                                <h2>商品維護</h2>
+                                <p>可新增資料；資訊部可修改與刪除。勾選發布／啟用後才會顯示於官網。</p>
+                            </div>
+                            <div class="actions">
+                                <button class="btn" type="button" data-new disabled>新增</button>
+                                <button class="btn second" type="button" data-refresh disabled>重新整理</button>
+                            </div>
+                        </div>
+                        <div class="record-layout">
+                            <section class="record-list-pane" aria-label="商品維護清單">
+                                <form class="record-filters">
+                                    <label class="field"><span>搜尋</span><input name="search" type="search" maxlength="100" placeholder="輸入關鍵字"></label>
+                                    <label class="field">
+                                        <span>商品分類</span>
+                                        <select name="category_no" >
+                                            <option value="">全部</option>
+                                        </select>
+                                    </label>
+                                    <div class="actions">
+                                        <button class="btn second" type="submit">查詢</button>
+                                        <button class="btn second" type="reset">清除篩選</button>
+                                    </div>
+                                </form>
+                                <p data-list-status role="status">正在讀取…</p>
+                                <div class="table-scroll">
+                                    <table class="data-table staff-directory-table">
+                                        <thead><tr>
+                                            <th scope="col">商品名稱</th>
+                                            <th scope="col">分類</th>
+                                            <th scope="col">單價</th>
+                                            <th scope="col">狀態</th>
+                                            <th scope="col">操作</th>
+                                        </tr></thead>
+                                        <tbody data-records aria-busy="true">
+                                            <tr><td colspan="5" class="empty">正在載入資料…</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="actions" data-pager hidden>
+                                    <button class="btn second" type="button" data-prev disabled>上一頁</button>
+                                    <span data-page>第 1 頁</span>
+                                    <button class="btn second" type="button" data-next disabled>下一頁</button>
+                                </div>
+                            </section>
+                            <form class="record-detail-pane">
+                                <div class="staff-detail-title"><h3>明細與編輯</h3><span data-mode>等待驗證</span></div>
+                                <label class="field"><span>單號／編號（儲存後由系統產生）</span><input data-key readonly aria-readonly="true"></label>
+                                <fieldset class="form-grid record-fields" disabled>
+                                    <label class="field">
+                                        <span>商品名稱</span>
+                                        <input name="title" type="text" maxlength="250" required>
+                                    </label>
+                                    <label class="field">
+                                        <span>商品分類</span>
+                                        <select name="category_no" required>
+                                            <option value="">請選擇</option>
+                                        </select>
+                                    </label>
+                                    <label class="field">
+                                        <span>單價（元）</span>
+                                        <input name="price" type="number" min="0" step="0.0001" required>
+                                    </label>
+                                    <label class="field full">
+                                        <span>商品說明</span>
+                                        <textarea name="body" rows="5" maxlength="20000" required></textarea>
+                                    </label>
+                                    <label class="field">
+                                        <span>商品圖片（未選擇即保留原圖）</span>
+                                        <input name="image" type="file" accept="image/jpeg,image/png,image/webp">
+                                        <img class="record-image" alt="商品圖片預覽" hidden>
+                                    <small>JPEG、PNG、WebP，最大 5 MB</small>
+                                    </label>
+                                    <label class="field">
+                                        <span>發布／啟用</span>
+                                        <input name="is_active" type="checkbox" >
+                                    </label>
+                                    <label class="field full">
+                                        <span>內部備註（官網不顯示）</span>
+                                        <textarea name="remark" rows="5" maxlength="250"></textarea>
+                                    </label>
+                                </fieldset>
+
+                                <p data-status role="status" aria-live="polite"></p>
+                                <div class="actions">
+                                    <button class="btn" type="submit" data-save disabled>新增資料</button>
+                                    <button class="btn red" type="button" data-delete hidden>刪除資料</button>
+                                </div>
+                            </form>
+                        </div>
+                        <template data-record-row>
+                            <tr>
+                                <td data-column="title"></td>
+                                <td data-column="category_no"></td>
+                                <td data-column="price"></td>
+                                <td data-column="is_active"></td>
+                                <td><button class="btn second" type="button" data-open>開啟明細</button></td>
+                            </tr>
+                        </template>
+                        <template data-empty-row>
+                            <tr><td colspan="5" class="empty">目前沒有符合條件的資料。</td></tr>
+                        </template>
+                    </section>
+                    <a class="btn second" href="index.html#service-2" target="_blank" rel="noopener">官網檢視商品</a>
+                </section>
+            </section>
         </main>
     </div>
     <div class="toast" id="toast" role="status"></div>

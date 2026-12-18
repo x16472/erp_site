@@ -82,3 +82,38 @@ def detail(sheet_no: str) -> dict[str, Any]:
     result = _dto(rows[0])
     result["contact_departments"] = list(CONTACT_DEPARTMENTS.get(rows[0]["Topic"], ()))
     return result
+
+
+def save(payload: dict[str, Any]) -> dict[str, str]:
+    """員工建檔與資訊部更正沿用公開表單的欄位驗證。"""
+    sheet_no = user_input._text(payload.get("sheet_no"), "諮詢單號", 50, False)
+    item = user_input.validate_contact({**payload, "request_id": payload.get("request_id") or str(uuid.uuid4())})
+    if not sheet_no:
+        return submit(item)
+    try:
+        with data.connect(read_only=False, autocommit=False) as db:
+            cursor = db.cursor()
+            if not cursor.execute("crm.edit.lock", sheet_no).fetchone():
+                raise ValueError("找不到諮詢單")
+            cursor.execute("crm.update", *(item[field] for field in (
+                "contact_name", "company", "salutation", "phone", "email", "social_platform",
+                "social_account", "contact_period", "region", "topic", "message")), sheet_no)
+            db.commit()
+        return {"sheet_no": sheet_no}
+    except data.database.Error as exc:
+        raise data.DatabaseUnavailable("諮詢資料儲存失敗") from exc
+
+
+def delete(sheet_no: str) -> dict[str, str]:
+    """刪除前確認單號仍存在，不變動公開表單的驗證流程。"""
+    sheet_no = user_input._text(sheet_no, "諮詢單號", 50)
+    try:
+        with data.connect(read_only=False, autocommit=False) as db:
+            cursor = db.cursor()
+            if not cursor.execute("crm.edit.lock", sheet_no).fetchone():
+                raise ValueError("找不到諮詢單")
+            cursor.execute("crm.delete", sheet_no)
+            db.commit()
+        return {"sheet_no": sheet_no}
+    except data.database.Error as exc:
+        raise data.DatabaseUnavailable("諮詢資料刪除失敗") from exc
